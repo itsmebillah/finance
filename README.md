@@ -4,6 +4,10 @@ An installable personal finance dashboard (PWA): income, expenses, budget, inves
 
 **Live app:** https://itsmebillah.github.io/finance/
 
+## Login
+
+The app asks for a password before showing anything. The password lives in the private Google Sheet's **Settings** tab (cell B1) — it is never in this repo. Change it from the app after login (header → Change password), or edit B1 in the Sheet directly if you forget it.
+
 ## What it shows
 
 - Monthly income, expenses and savings, with a savings rate
@@ -12,16 +16,17 @@ An installable personal finance dashboard (PWA): income, expenses, budget, inves
 - Loans: who owes you, and who you owe
 - Daan fund: 20 taka/day auto-donation to As Sunnah Foundation from a separate City Bank account, never counted in the main balance
 - Recent transactions, weekly and monthly reports
+- Coming Up (SIP and dividend dates) also runs in the reminder line at the bottom
 
 ## Install
 
-Open the live link on your phone, then **Install app** (Android/Chrome) or **Add to Home Screen**. It works offline as an app; live numbers always come fresh from the sheet.
+Open the live link on your phone, then **Install app** (Android/Chrome) or **Add to Home Screen**. It opens as a full-screen app.
 
 ## How it works
 
-Data lives in a private Google Sheet. A Google Apps Script web app reads the sheet and serves the dashboard as JSON. This PWA fetches that JSON, so the numbers are always live. The app itself stores no financial data.
+Data lives in a private Google Sheet. A Google Apps Script web app reads the sheet and serves the dashboard. This page is a thin installable shell that frames the live dashboard, so the numbers are always live and the login gate applies everywhere. The app itself stores no financial data.
 
-- `index.html` — the dashboard (single-file app)
+- `index.html` — installable shell framing the live dashboard
 - `manifest.json` + `sw.js` — makes it installable and offline-ready (app shell cached, live data never cached)
 - `icon.svg` — app icon
 
