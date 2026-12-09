@@ -87,6 +87,8 @@ button.refresh:disabled{opacity:.6;cursor:default}
 .kpis.three.compact .kpi .k-hint{font-size:11.5px;margin-top:2px}
 .kpi{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(15,42,67,.08);border:0;border-top:4px solid var(--teal);position:relative;min-width:0;text-align:left;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;color:var(--ink)}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,42,67,.14)}
+.kpi.no-tap{cursor:default}
+.kpi.no-tap:hover{transform:none;box-shadow:0 2px 10px rgba(15,42,67,.08)}
 .kpi.active{outline:2px solid var(--teal);outline-offset:2px}
 .kpi.c-amber{border-top-color:var(--amber)} .kpi.c-coral{border-top-color:var(--coral)}
 .kpi.c-green{border-top-color:var(--green)} .kpi.c-purple{border-top-color:var(--purple)}
@@ -193,8 +195,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 .acct-bar .a-val{width:110px;text-align:right;font-weight:700;white-space:nowrap}
 .daan-pill{display:inline-block;background:#eef2f7;border-radius:9px;padding:8px 12px;margin:0 6px 8px 0;font-size:13.5px}
 .daan-pill b{display:block;font-size:16px}
+.chart-bar{display:flex;align-items:flex-end;gap:8px}
 .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .chart-col .cb{width:100%;max-width:44px;border-radius:5px 5px 0 0}
+.chart-col .cl{text-align:center;font-size:12px;color:var(--muted);line-height:1.25}
 @media (max-width:900px){
   .kpis, .kpis.four, .kpis.three, .kpis.six{grid-template-columns:repeat(2, minmax(0,1fr))}
   .kpis:not(.compact) .kpi:last-child:nth-child(odd){grid-column:1 / -1}
@@ -232,7 +236,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   <div class="login-card">
     <h1>Masum's <span>Personal Finance</span></h1>
     <p>Enter your password to open the app.</p>
-    <input id="loginPass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••">
     <button id="loginBtn">Login</button>
     <div id="loginErr"></div>
     <p style="font-size:12px;text-align:center">First time: create an account below with your email, then log in.</p>
@@ -602,7 +606,7 @@ function compute(){
 
 /* ================= render ================= */
 function kpiCard(id, label, value, hint, tap, cls){
-  return '<button class="kpi '+(cls||'')+'" data-kpi="'+id+'"><div class="k-label">'+esc(label)+'</div><div class="k-value">'+esc(value)+'</div><div class="k-hint">'+esc(hint)+'</div>'+(tap?'<div class="k-tap">Tap for details</div>':'')+'</button>';
+  return '<button class="kpi '+(!tap?'no-tap ':'')+(cls||'')+'" data-kpi="'+id+'"><div class="k-label">'+esc(label)+'</div><div class="k-value">'+esc(value)+'</div><div class="k-hint">'+esc(hint)+'</div>'+(tap?'<div class="k-tap">Tap for details</div>':'')+'</button>';
 }
 function renderAll(){
   const C = compute();
@@ -631,7 +635,7 @@ function renderAll(){
   if(C.oweTotal>=1) at += kpiCard('owe','You Owe',fmt(C.oweTotal),'You owe people',true,'c-red');
   $('#allTimeKpis').innerHTML = at;
   // budget card
-  $('#paceBox').innerHTML = C.paceAlerts.length>1
+  $('#paceBox').innerHTML = C.paceAlerts.length
     ? '<div class="pace-box"><b>Pace Warning</b><br>'+C.paceAlerts.map(a=>esc(a.category)+': '+bn(fmt(a.spent))+' Taka spent of '+bn(fmt(a.budget))+' Taka budget, in just '+bn(a.daysElapsed)+' days, '+bn(a.pct)+'% used. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.').join('<br>')+'</div>' : '';
   $('#budgetBars').innerHTML = Object.entries(C.perCat).map(([name,c])=>{
     const pct = c.budget>0 ? Math.min(100, Math.round(c.spent/c.budget*100)) : 0;
@@ -781,7 +785,7 @@ function renderInvestTab(C){
   $('#investKpis').innerHTML =
     kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',false,'c-navy') +
     kpiCard('invval2','Current Value',fmt(C.invVal),'',false,'c-teal') +
-    kpiCard('invgain','Gain / Loss',(gain>=0?'+ ':'- ')+fmt(Math.abs(gain)),'Unrealised ('+pct+'%) vs total cost',false,'c-red') +
+    kpiCard('invgain','Gain / Loss',(gain>=0?'+ ':'- ')+fmt(Math.abs(gain)),'Unrealised ('+pct+'%) vs total cost',false,gain>=0?'c-green':'c-red') +
     kpiCard('daan','Daan Fund (City Bank)',fmt(C.cityBal),fmt(C.daanMonthly)+' per month from Dec 2026',false,'c-amber');
   const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
   $('#sipCard').innerHTML = sip.name ? '<div class="pill"><span>Units</span><b>'+fmt(sip.shares)+'</b></div><div class="pill"><span>Avg. price</span><b>'+fmt(sip.avg_cost)+'</b></div><div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div><div class="pill"><span>Total cost</span><b>'+fmt(Number(sip.shares||0)*Number(sip.avg_cost||0))+'</b></div><div class="pill"><span>Current value</span><b>'+fmt(Number(sip.shares||0)*Number(sip.current_price||0))+'</b></div><div class="note">SIP '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' Taka every month, on the '+settingsGet('sip_day','15')+'th.</div>' : '<div class="empty">SIP data not migrated yet.</div>';
@@ -854,7 +858,7 @@ function renderMarket(C){
     kpiCard('ds30','DS30',fmt(idx[2].value),idx[2].change,false,'c-purple') +
     kpiCard('turn','Turnover',fmt(idx[3].value)+' mn',idx[3].change,false,'c-amber');
   const srcNote = useLive ? 'Live data from the database.' : 'Snapshot as of '+MARKET_SNAPSHOT.date+' (from the Sheet). The database market table is empty, so live updates are pending.';
-  $('#marketSummary').innerHTML = '<div class="note">'+srcNote+'</div><div class="pill"><span>Market status</span><b>DSE closed Fri-Sat</b></div><div class="pill"><span>Watchlist symbols</span><b>'+wl.length+'</b></div><div class="pill"><span>Your holdings</span><b>'+S.investments.filter(x=>x.kind==='share').length+' shares</b></div>';
+  $('#marketSummary').innerHTML = '<div class="note">'+srcNote+'</div><div class="pill"><span>Market status</span><b>DSE closed Fri-Sat</b></div><div class="pill"><span>Watchlist symbols</span><b>'+wl.length+'</b></div><div class="pill"><span>Your holdings</span><b>'+fmt0(S.investments.filter(x=>x.kind==='share').reduce((a,x)=>a+Number(x.shares||0),0))+' shares</b></div>';
   $('#marketBuy').innerHTML = wl.length ? wl.map(r=>{
     const halalTag = r.halal ? 'Halal' : 'Not halal';
     return '<div class="pill"><span>'+esc(r.symbol)+(r.price!=null?' · '+fmt(r.price):'')+' ('+(r.sessions||'')+' sessions)</span><b>'+esc(r.verdict)+'</b></div><div class="note">'+esc(r.reason)+' · '+halalTag+'</div>';
@@ -1351,6 +1355,10 @@ function openNotes(){
   openModal('<h2>Important Notes</h2><input id="noteSearch" placeholder="Search..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
     + (list.length ? list.map(n=>'<div class="card" style="margin:10px 0"><h3>'+esc(n.title)+'</h3><div class="note">'+esc(n.body).replace(/;/g,'<br>')+'</div><button class="btn-ghost" style="margin-top:8px" onclick="editNote(\''+n.id+'\')">Edit</button></div>').join('') : '<div class="empty">No notes.</div>')
     + '<h3>New note / update</h3><label>Title</label><input id="noteTitle"><label>Details (use ; for separate lines)</label><textarea id="noteBody" rows="3"></textarea><button class="btn-primary" onclick="saveNote()">Save</button>');
+  // Re-rendering the modal on every keystroke destroys the search input, so
+  // restore focus (cursor at the end) or the user can only type one letter.
+  const ns = $('#noteSearch');
+  if(ns && q){ ns.focus(); try{ ns.setSelectionRange(ns.value.length, ns.value.length); }catch(e){} }
 }
 async function editNote(id){
   const n = S.notes.find(x=>x.id===id); if(!n) return;
@@ -1359,7 +1367,7 @@ async function editNote(id){
 }
 async function saveNote(){
   const title=$('#noteTitle').value.trim(), body=$('#noteBody').value.trim();
-  if(!title){ toast('Title dao.'); return; }
+  if(!title){ toast('Enter a title.'); return; }
   const ex = S.notes.find(n=>n.title===title);
   if(ex) await sb.from('notes').update({body, updated_at:new Date().toISOString()}).eq('id', ex.id);
   else await sb.from('notes').insert({title, body});
@@ -1382,7 +1390,7 @@ async function saveProfile(){
   for(const [k,v] of Object.entries(vals)){
     await sb.from('settings').upsert({key:k, value:v}, {onConflict:'key'});
   }
-  toast('Profile save hoye geche.'); closeModal(); await loadAll();
+  toast('Profile saved.'); closeModal(); await loadAll();
 }
 async function changePassword(){
   const pw = $('#pf_newpw').value.trim();
