@@ -1405,6 +1405,16 @@ function init(){
   $('#monthSel').onchange = e=>{ S.selectedMonth=e.target.value; renderAll(); };
   $('#menuBtn').onclick = e=>{ e.stopPropagation(); $('#menu').classList.toggle('hidden'); };
   document.addEventListener('click', ()=>$('#menu').classList.add('hidden'));
+  // Block pull-to-refresh (swipe down from the very top) without blocking normal scrolling.
+  // CSS overscroll-behavior blocked all touch scrolling on mobile, so this JS approach
+  // only stops the refresh gesture: at the top of the page AND pulling down.
+  let ptrLastY = 0;
+  document.addEventListener('touchstart', e=>{ ptrLastY = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    const y = e.touches[0].clientY;
+    if(window.scrollY <= 0 && y > ptrLastY){ e.preventDefault(); }
+    ptrLastY = y;
+  }, {passive:false});
   $('#mNotes').onclick = ()=>{ openNotes(); };
   $('#mProfile').onclick = ()=>{ openProfile(); };
   $('#mSettings').onclick = ()=>{ openSettings(); };
