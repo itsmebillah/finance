@@ -162,16 +162,16 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .fabmenu-bg{position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:100}
 .fabmenu{position:fixed;right:16px;bottom:172px;z-index:101;animation:fabPop .15s ease}
 @keyframes fabPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-/* FAB + / - menu: small glossy-glass pills, stacked vertically, right side (right thumb) */
+/* FAB + / - menu: Liquid Glass pills, stacked vertically, right side (right thumb) - very translucent, strong blur, top-edge specular highlight */
 .pm-row{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-.pm-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-width:158px;padding:12px 20px;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px rgba(15,42,67,.16)}
+.pm-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-width:158px;padding:12px 20px;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20)}
 .pm-btn:active{transform:scale(.96)}
 .pm-sign{font-size:26px;font-weight:800;line-height:1}
 .pm-label{font-size:15px;font-weight:700}
-.pm-in{background:linear-gradient(180deg,rgba(233,247,239,.88),rgba(233,247,239,.55));border:1px solid rgba(191,230,207,.95)}
+.pm-in{background:linear-gradient(180deg,rgba(214,242,224,.42),rgba(214,242,224,.16));border:1px solid rgba(255,255,255,.7)}
 .pm-in .pm-sign{color:#157347}
 .pm-in .pm-label{color:#157347}
-.pm-out{background:linear-gradient(180deg,rgba(253,236,235,.88),rgba(253,236,235,.55));border:1px solid rgba(245,198,192,.95)}
+.pm-out{background:linear-gradient(180deg,rgba(252,226,223,.42),rgba(252,226,223,.16));border:1px solid rgba(255,255,255,.7)}
 .pm-out .pm-sign{color:#c0392b}
 .pm-out .pm-label{color:#c0392b}
 /* ticker */
@@ -208,9 +208,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .modal{padding:18px}
   .banner{flex-direction:column;align-items:flex-start;gap:10px}
   .tabs{display:none}
-  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid rgba(255,255,255,.65);box-shadow:0 -4px 24px rgba(15,42,67,.14);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
-  .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
-  .bottomnav button.active{background:transparent;color:var(--teal-d);border-color:transparent}
+  /* bottom nav: Liquid Glass bar - very light/translucent, strong blur so page content behind shows through faintly, labels stay crisp and clear */
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-top:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 -8px 28px rgba(15,42,67,.10);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
+  .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+  .bottomnav button.active{background:transparent;color:var(--teal-d);border-color:transparent;font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
   body.has-ticker #ticker{bottom:57px}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
