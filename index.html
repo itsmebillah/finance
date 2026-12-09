@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box}
 html, body{overflow-x:hidden}
-body{margin:0;font-family:'Segoe UI', system-ui, -apple-system, Arial, sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font-family:'Segoe UI', system-ui, -apple-system, Arial, sans-serif;background:var(--bg);color:var(--ink);overscroll-behavior-y:none}
 h1,h2,h3{margin:0}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:15px;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;width:100%;background:#fff;color:var(--ink)}
@@ -175,7 +175,7 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .pm-out .pm-sign{color:#c0392b}
 .pm-out .pm-label{color:#c0392b}
 /* ticker: Liquid Glass pill strip (same glass as nav pills + FAB) - fixed height + flex centring so the text can never spill above/below */
-#ticker{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;width:min(720px,calc(100% - 20px));height:32px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:clamp(11px,3.2vw,13px);font-weight:700;line-height:1;color:#c0392b;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20)}
+#ticker{position:fixed;left:10px;bottom:0;z-index:50;width:min(720px,calc(100% - 92px));height:32px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:clamp(11px,3.2vw,13px);font-weight:700;line-height:1;color:#c0392b;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20)}
 #ticker.amber{color:#b7791f}
 #tickerText{flex:none;display:inline-block;padding-left:100%;line-height:1;white-space:nowrap;will-change:transform;animation:tick 22s linear infinite}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
@@ -215,7 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20);color:var(--muted);cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.6)}
   .bottomnav button.active{background:linear-gradient(180deg,rgba(14,124,134,.20),rgba(14,124,134,.10));color:var(--teal-d);font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
   .bottomnav button:active{transform:scale(.97)}
-  body.has-ticker #ticker{bottom:calc(90px + env(safe-area-inset-bottom))}
+  body.has-ticker #ticker{bottom:calc(80px + env(safe-area-inset-bottom))}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
   footer{padding-bottom:70px}
@@ -277,7 +277,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
     <div class="kpis six" id="monthKpis"></div>
     <div class="kpis four" id="allTimeKpis"></div>
 
-    <div class="card">
+    <div class="card" id="budgetSection" style="scroll-margin-top:16px">
       <h2>Monthly Budget</h2>
       <div id="paceBox"></div>
       <div id="budgetBars"></div>
@@ -507,6 +507,9 @@ function compute(){
   const totalExpense = round2(mExp.reduce((a,e)=>a+Number(e.amount||0),0));
   const perCat = {};
   allCats.forEach(c=>{ perCat[c.name]={budget:Number(c.monthly_budget||0),spent:0,isFixed:!!c.is_fixed}; });
+  // Any expense category not in the Budget tab (e.g. an older category) still
+  // gets a bar (budget 0) so the bars always add up to the month total.
+  mExp.forEach(e=>{ if(!perCat[e.category]) perCat[e.category]={budget:0,spent:0,isFixed:false}; });
   mExp.forEach(e=>{ if(perCat[e.category]) perCat[e.category].spent=round2(perCat[e.category].spent+Number(e.amount||0)); });
   const budgetSpent = round2(totalExpense);
   const budgetRemaining = round2(budgetTotal-budgetSpent);
@@ -555,6 +558,17 @@ function compute(){
   const daysCover = cityBal>0 ? Math.floor(cityBal/dailyAuto) : 0;
   const daanDeposits = round2(S.daan.filter(d=>d.type==='deposit').reduce((a,d)=>a+Number(d.amount||0),0));
   const daanGiven = round2(S.daan.filter(d=>d.type==='donation').reduce((a,d)=>a+Number(d.amount||0),0));
+  const daanFees = round2(S.daan.filter(d=>d.type==='fee').reduce((a,d)=>a+Number(d.amount||0),0));
+  // Auto-deductions are NOT rows in daan_fund (they are derived in the Sheet:
+  // 20/day from 2026-12-01, 9 days = 180 by 9 Dec). The settings table stores
+  // the snapshot (daan_auto_deducted_total=180, daan_auto_days=9) but the app
+  // never read it, so "Total deducted" showed 0. Compute the running total
+  // from the auto-start date so it stays correct as days pass.
+  const autoStart = settingsGet('daan_auto_start','2026-12-01');
+  const autoStartMs = new Date(autoStart+'T00:00:00Z').getTime();
+  const todayMs = new Date(dstr(t)+'T00:00:00Z').getTime();
+  const autoDays = !isNaN(autoStartMs) && todayMs>=autoStartMs ? Math.floor((todayMs-autoStartMs)/86400000)+1 : 0;
+  const daanAutoTotal = round2(autoDays*dailyAuto);
   // dividends upcoming (hide if a Dividend income row starts with the company code)
   const divReceived = new Set();
   S.income.forEach(r=>{ if(String(r.category||'').toLowerCase()==='dividend'){ const code=String(r.details||'').trim().split(/\s+/)[0].toUpperCase(); if(code) divReceived.add(code); }});
@@ -580,7 +594,7 @@ function compute(){
   return { isCur, dim, dayN, daysLeft, budgetTotal, budgetSpent, budgetRemaining, budgetDaily,
     personalExpense, personalBudgetTotal, personalBudgetSpent, totalExpense, perCat, incomeM, investM, savingsM, rate, cashInHand,
     allInc, allExp, allInv, allBal, owedList, oweList, owedTotal, oweTotal, netOwe,
-    invCost, invVal, salary, daanMonthly, dailyAuto, cityBal, daysCover, daanDeposits, daanGiven,
+    invCost, invVal, salary, daanMonthly, dailyAuto, cityBal, daysCover, daanDeposits, daanGiven, daanAutoTotal,
     upcomingDivs, pace, paceAlerts, smCount, smAmt, smBudget, mExp, mInc, mInv };
 }
 
@@ -650,7 +664,7 @@ function renderBanner(C){
     const a=C.paceAlerts[0];
     cls='warn';
     msg='Pace warning: '+a.category+' spent '+bn(fmt(a.spent))+' Taka, '+bn(a.pct)+'% of budget used in just '+bn(a.daysElapsed)+' days. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.';
-    btn='View Budget'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
+    btn='View Budget'; act="document.querySelector('#budgetSection').scrollIntoView({behavior:'smooth'})";
   } else if(C.daysCover<7){
     cls='warn';
     msg='Only '+bn(C.daysCover)+' days of donation money left in the fund. Remember to send this month\'s donation from City Bank.';
@@ -667,7 +681,7 @@ function renderBanner(C){
   } else {
     cls='';
     msg='All on track. Savings so far this month: '+bn(fmt(C.savingsM))+' Taka.';
-    btn='View Budget'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
+    btn='View Budget'; act="document.querySelector('#budgetSection').scrollIntoView({behavior:'smooth'})";
   }
   el.innerHTML = '<div class="banner '+cls+'"><div class="b-text">'+msg+'</div><div class="b-btns"><button onclick="'+act+'">'+btn+'</button><button onclick="openTodayModal()">Today\'s Expense</button></div></div>';
 }
@@ -705,7 +719,9 @@ function renderCharts(C){
   const byCat = {};
   monthRows(S.expenses).forEach(e=>{ byCat[e.category]=round2((byCat[e.category]||0)+Number(e.amount||0)); });
   const top = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  const tot = top.reduce((a,x)=>a+x[1],0)||1;
+  // Percentages are of the full month total, not of the top-8 sum, so the
+  // bars always add up to 100% of the month even with more than 8 categories.
+  const tot = C.totalExpense||1;
   $('#donutTitle').textContent = 'Where the money went ('+monthLabel(S.selectedMonth)+')';
   $('#donut').innerHTML = top.length ? top.map(([n,v])=>{
     const pct=Math.round(v/tot*100);
@@ -739,7 +755,7 @@ function renderRecent(C){
 function renderDaan(C){
   const pills =
     '<span class="daan-pill">Auto-deducted today<b>'+fmt(C.dailyAuto)+'</b></span>'+
-    '<span class="daan-pill">Total deducted<b>'+fmt(C.daanGiven)+'</b></span>'+
+    '<span class="daan-pill">Total deducted<b>'+fmt(C.daanAutoTotal)+'</b></span>'+
     '<span class="daan-pill">Balance (City Bank)<b>'+fmt(C.cityBal)+'</b></span>'+
     '<span class="daan-pill">Days it will last<b>'+C.daysCover+' days</b></span>';
   $('#daanStrip').innerHTML = pills;
@@ -749,7 +765,7 @@ function renderDaan(C){
     '<div class="pill"><span>Auto to As-Sunnah</span><b>'+fmt(C.dailyAuto)+' / day</b></div>'+
     '<div class="pill"><span>Current balance will last about</span><b>'+C.daysCover+' days</b></div>'+
     '<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'+
-    '<div class="pill"><span>Total donated</span><b>'+fmt(C.daanGiven)+'</b></div>';
+    '<div class="pill"><span>Total donated</span><b>'+fmt(C.daanAutoTotal + C.daanGiven)+'</b></div>';
 }
 function renderInvestTab(C){
   const gain = round2(C.invVal-C.invCost);
@@ -786,35 +802,109 @@ function renderLoans(C){
   $('#owedList').innerHTML = list(C.owedList) + (C.owedList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>':'');
   $('#oweList').innerHTML = list(C.oweList) + (C.oweList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div><div class="note">Loan movements this month are tracked in the Loan section.</div>':'');
 }
-function renderMarket(C){
-  const get = label => S.market.find(r=>String(r.label||r.symbol||'')===label);
-  const dsex=get('DSEX'), dses=get('DSES'), ds30=get('DS30'), turn=get('মোট টার্নওভার (মিলিয়ন টাকা)');
-  $('#marketKpis').innerHTML =
-    kpiCard('dsex','DSEX',dsex?fmt(dsex.value):'-',dsex?String(dsex.change||''):'',false,'c-navy') +
-    kpiCard('dses','DSES',dses?fmt(dses.value):'-',dses?String(dses.change||''):'',false,'c-teal') +
-    kpiCard('ds30','DS30',ds30?fmt(ds30.value):'-',ds30?String(ds30.change||''):'',false,'c-purple') +
-    kpiCard('turn','Turnover',turn?fmt(turn.value)+' mn':'-',turn?String(turn.note||turn.change||''):'',false,'c-amber');
-  if(!S.market.length){
-    $('#marketSummary').innerHTML='<div class="empty">Market data not migrated yet - coming in Phase 3.</div>';
-    $('#marketBuy').innerHTML='<div class="empty">Coming in Phase 3.</div>';
-    $('#marketHoldings').innerHTML='<div class="empty">Coming in Phase 3.</div>';
-    return;
+// Market snapshot: REAL data from the Sheet's Market Analysis tab, 9 Dec 2026 18:00.
+// The Supabase market_analysis table is EMPTY (the migration never populated
+// it), so this snapshot is shown until the table is filled. It is real data,
+// not invented, and it is clearly labelled with its date in the summary below.
+// When live rows exist, the app prefers them and only uses the snapshot for
+// the indices (the table has no index columns).
+const MARKET_SNAPSHOT = {
+  date: '9 Dec 2026, 18:00',
+  indices: [
+    {label:'DSEX', value:5614.95, change:'-6.68 (-0.12%)'},
+    {label:'DSES', value:1078.31, change:'+0.71 (+0.07%)'},
+    {label:'DS30', value:2109.59, change:'+2.00 (+0.10%)'},
+    {label:'Turnover', value:12105.54, change:'mn, 336.95 mn shares traded'}
+  ],
+  watchlist: [
+    {symbol:'BRACBANK', price:67, sessions:481, verdict:'Worth watching', halal:false, reason:'Price 0.65% below SMA20 67.44, 0.49% above SMA50 66.67, up 2.13% in 1 month. P/E 7.35, EPS rising (4.73 to 9.12). News positive.'},
+    {symbol:'IPDC', price:29.8, sessions:481, verdict:'Worth watching', halal:false, reason:'Price 3.79% below SMA20 30.98, 2.59% below SMA50 30.59. Up 3.11% in 1 month. P/E 26.85, quarterly EPS rising (0.16, 0.33, 0.34). News positive.'},
+    {symbol:'ADNTEL', price:61.9, sessions:481, verdict:'Worth watching', halal:true, reason:'Price 8.45% above SMA20 57.08, 10.94% above SMA50 55.80. Up 13.16% in 1 month. P/E 24.27, EPS steady 2.55, dividend 10%. News negative.'},
+    {symbol:'HWAWELLTEX', price:91, sessions:481, verdict:'Caution', halal:true, reason:'Price 37.81% above SMA20 66.03, up 84.58% in 1 month. Near 52-week high 97.40. P/E 25.00, EPS 3.64. News negative (director selling shares).'},
+    {symbol:'DAFODILCOM', price:192.9, sessions:481, verdict:'Not for buying now', halal:true, reason:'Price 17.61% above SMA20 164.01, up 23.57% in 1 month. P/E 1205.62, EPS falling (2.18 to 0.16), price 14.95x NAV. Audit objections.'}
+  ],
+  holdings: {
+    LHB: {verdict:'Hold', halal:true, reason:'Near the averages, direction unclear; can hold, not for new buying now.'},
+    OLYMPIC: {verdict:'Hold', halal:true, reason:'Above both averages, up 4.25% in 1 month; can hold.'},
+    SQURPHARMA: {verdict:'Hold', halal:false, reason:'Below the averages, down 2.64% in 1 month; can hold with patience.'}
   }
-  $('#marketSummary').innerHTML='<div class="empty">Showing market summary.</div>';
-  const buys = S.market.filter(r=>r.verdict && /^(নজরে রাখার মতো|শক্তিশালী|কেনা)/.test(String(r.verdict)));
-  $('#marketBuy').innerHTML = buys.length ? buys.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+' ('+esc(r.history||'')+' history)</span></div><div class="note">'+esc(String(r.reason||'').split('।')[0]+'।')+'<br>Verdict: '+esc(r.verdict)+'</div>').join('') : '<div class="empty">No strong buy suggestions today.</div>';
-  const holds = S.market.filter(r=>r.section==='holdings');
-  $('#marketHoldings').innerHTML = holds.length ? holds.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+'</span><b>'+esc(r.gain_pct||'')+'</b></div>').join('') : '<div class="empty">No data.</div>';
+};
+function verdictEn(v){
+  const s=String(v||'');
+  if(/নজরে রাখার মতো/.test(s)) return 'Worth watching';
+  if(/শক্তিশালী/.test(s)) return 'Strong';
+  if(/সতর্কতা/.test(s)) return 'Caution';
+  if(/এখন কেনার মতো না/.test(s)) return 'Not for buying now';
+  if(/কেনা/.test(s)) return 'Buy';
+  if(/ধরে রাখা/.test(s)) return 'Hold';
+  return s.replace(/ · হালাল.*$/,'');
+}
+function renderMarket(C){
+  // Live rows from Supabase use the real columns: symbol, sessions, verdict,
+  // is_halal. The table is currently empty, so the snapshot above is used.
+  const live = (S.market||[]).filter(r=>r.symbol);
+  const useLive = live.length>0;
+  const wl = useLive ? live.map(r=>({symbol:r.symbol, price:null, sessions:r.sessions, verdict:verdictEn(r.verdict), halal:!!r.is_halal, reason:String(r.verdict||'')})) : MARKET_SNAPSHOT.watchlist;
+  const idx = MARKET_SNAPSHOT.indices;
+  $('#marketKpis').innerHTML =
+    kpiCard('dsex','DSEX',fmt(idx[0].value),idx[0].change,false,'c-navy') +
+    kpiCard('dses','DSES',fmt(idx[1].value),idx[1].change,false,'c-teal') +
+    kpiCard('ds30','DS30',fmt(idx[2].value),idx[2].change,false,'c-purple') +
+    kpiCard('turn','Turnover',fmt(idx[3].value)+' mn',idx[3].change,false,'c-amber');
+  const srcNote = useLive ? 'Live data from the database.' : 'Snapshot as of '+MARKET_SNAPSHOT.date+' (from the Sheet). The database market table is empty, so live updates are pending.';
+  $('#marketSummary').innerHTML = '<div class="note">'+srcNote+'</div><div class="pill"><span>Market status</span><b>DSE closed Fri-Sat</b></div><div class="pill"><span>Watchlist symbols</span><b>'+wl.length+'</b></div><div class="pill"><span>Your holdings</span><b>'+S.investments.filter(x=>x.kind==='share').length+' shares</b></div>';
+  $('#marketBuy').innerHTML = wl.length ? wl.map(r=>{
+    const halalTag = r.halal ? 'Halal' : 'Not halal';
+    return '<div class="pill"><span>'+esc(r.symbol)+(r.price!=null?' · '+fmt(r.price):'')+' ('+(r.sessions||'')+' sessions)</span><b>'+esc(r.verdict)+'</b></div><div class="note">'+esc(r.reason)+' · '+halalTag+'</div>';
+  }).join('') : '<div class="empty">No watchlist data.</div>';
+  // Your shares: live prices from the investments table, verdict and halal
+  // from the live rows or the snapshot.
+  const holds = S.investments.filter(x=>x.kind==='share');
+  $('#marketHoldings').innerHTML = holds.length ? holds.map(x=>{
+    const sym = String(x.symbol||x.name||'').toUpperCase();
+    const liveRow = useLive ? live.find(r=>String(r.symbol||'').toUpperCase()===sym) : null;
+    const snap = MARKET_SNAPSHOT.holdings[sym];
+    const verdict = liveRow ? verdictEn(liveRow.verdict) : (snap ? snap.verdict : '');
+    const halal = liveRow ? !!liveRow.is_halal : (snap ? snap.halal : null);
+    const val = round2(Number(x.shares||0)*Number(x.current_price||0));
+    const cost = round2(Number(x.shares||0)*Number(x.avg_cost||0));
+    const gpct = cost ? Math.round((val-cost)/cost*1000)/10 : 0;
+    const halalTag = halal===null ? '' : (halal ? ' · Halal' : ' · Not halal');
+    const reason = liveRow ? String(liveRow.verdict||'') : (snap ? snap.reason : '');
+    return '<div class="pill"><span>'+esc(sym)+' · '+fmt(x.current_price)+' ('+fmt(x.shares)+' shares)</span><b>'+(gpct>=0?'+':'')+gpct+'%</b></div><div class="note">Value '+fmt(val)+' · Cost '+fmt(cost)+' · '+esc(verdict)+halalTag+(reason?' · '+esc(reason):'')+'</div>';
+  }).join('') : '<div class="empty">No share holdings.</div>';
+}
+function shortDate(ds){
+  const d=new Date(String(ds||'')+'T00:00:00');
+  if(isNaN(d)) return String(ds||'');
+  const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  return d.getDate()+' '+mon+(d.getFullYear()!==todayDhaka().getFullYear()?' '+d.getFullYear():'');
 }
 function renderTicker(C){
   const msgs=[];
   if(C.daysCover<7) msgs.push("Only "+C.daysCover+" days of daan money left! 20 taka goes to As Sunnah every day. Remember to send this month's "+fmt(C.daanMonthly)+" taka to City Bank.");
   if(C.budgetRemaining<0) msgs.push('Budget over by '+fmt(Math.abs(C.budgetRemaining))+' this month.');
+  // Every upcoming item from the data, nearest first. An item drops off
+  // once its date has passed. Nothing is hardcoded to two shares.
+  const today = dstr(todayDhaka());
+  const t = todayDhaka();
+  const up=[];
+  // SIP: monthly on sip_day, if nothing was invested yet this month.
   const sipDay = Number(settingsGet('sip_day','15'))||15;
-  const sipIn = sipDay - todayDhaka().getDate();
-  if(sipIn>=0&&sipIn<=3) msgs.push('SIP date is coming: '+sipDay+'th, '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' taka will go to '+settingsGet('sip_fund','Shanta Amanah Shariah Fund')+'.');
-  C.upcomingDivs.forEach(d=>{ const dd=Math.round((new Date(d.payment_date)-new Date(dstr(todayDhaka())))/86400000); if(dd>=0&&dd<=7) msgs.push('Dividend coming: '+d.company+' '+fmt(d.amount)+' on '+d.payment_date+'.'); });
-  if(C.upcomingDivs.length) msgs.push('Coming up: '+C.upcomingDivs.map(d=>d.company+' '+fmt(d.amount)).join(' • '));
+  const sipAmt = Number(settingsGet('sip_amount','2000'))||2000;
+  const sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
+  const paidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===today.slice(0,7));
+  if(!paidThisMonth){
+    let sd = new Date(t.getFullYear(), t.getMonth(), sipDay);
+    if(dstr(sd)<today) sd = new Date(t.getFullYear(), t.getMonth()+1, sipDay);
+    up.push({date:dstr(sd), text:'SIP '+fmt(sipAmt)+' to '+sipFund+' on '+shortDate(dstr(sd))});
+  }
+  // Dividends not yet received (LHB is already received, so it is excluded).
+  C.upcomingDivs.forEach(d=>{ if(d.payment_date&&d.payment_date>=today) up.push({date:d.payment_date, text:d.company+' dividend '+fmt(d.amount)+' on '+shortDate(d.payment_date)}); });
+  // Special days.
+  (S.specialDays||[]).forEach(s=>{ if(s.date&&s.date>=today) up.push({date:s.date, text:(s.title||s.type||'Special day')+' on '+shortDate(s.date)}); });
+  up.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(up.length) msgs.push('Coming up: '+up.map(x=>x.text).join(' • '));
   const el=$('#ticker');
   document.body.classList.toggle('has-ticker', msgs.length>0);
   if(!msgs.length){ el.classList.add('hidden'); return; }
