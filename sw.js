@@ -1,7 +1,7 @@
 // Personal Finance App - service worker (PWA)
 // Cache-first for the app shell so the app opens fast and works offline
 // for the shell; data always comes live from Supabase.
-const CACHE = "masum-finance-v1";
+const CACHE = "masum-finance-v2";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
