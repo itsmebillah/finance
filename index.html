@@ -178,6 +178,8 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 #ticker{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;width:min(720px,calc(100% - 20px));height:32px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:clamp(11px,3.2vw,13px);font-weight:700;line-height:1;color:#c0392b;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20)}
 #ticker.amber{color:#b7791f}
 #tickerText{flex:none;display:inline-block;padding-left:100%;line-height:1;white-space:nowrap;will-change:transform;animation:tick 22s linear infinite}
+#tickerText .tick-chip{display:inline-block;background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:3px 10px;margin-right:14px;line-height:1.2}
+#tickerText .tick-label{display:inline-block;font-weight:800;margin-right:10px}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 /* bottom nav */
 .bottomnav{display:none}
@@ -881,9 +883,9 @@ function shortDate(ds){
   return d.getDate()+' '+mon+(d.getFullYear()!==todayDhaka().getFullYear()?' '+d.getFullYear():'');
 }
 function renderTicker(C){
-  const msgs=[];
-  if(C.daysCover<7) msgs.push("Only "+C.daysCover+" days of daan money left! 20 taka goes to As Sunnah every day. Remember to send this month's "+fmt(C.daanMonthly)+" taka to City Bank.");
-  if(C.budgetRemaining<0) msgs.push('Budget over by '+fmt(Math.abs(C.budgetRemaining))+' this month.');
+  const alerts=[];
+  if(C.daysCover<7) alerts.push("Only "+C.daysCover+" days of daan money left! 20 taka goes to As Sunnah every day. Remember to send this month's "+fmt(C.daanMonthly)+" taka to City Bank.");
+  if(C.budgetRemaining<0) alerts.push('Budget over by '+fmt(Math.abs(C.budgetRemaining))+' this month.');
   // Every upcoming item from the data, nearest first. An item drops off
   // once its date has passed. Nothing is hardcoded to two shares.
   const today = dstr(todayDhaka());
@@ -911,13 +913,17 @@ function renderTicker(C){
   // Special days.
   (S.specialDays||[]).forEach(s=>{ if(inWindow(s.date)) up.push({date:s.date, text:(s.title||s.type||'Special day')+' on '+shortDate(s.date)}); });
   up.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  if(up.length) msgs.push('Coming up: '+up.map(x=>x.text).join(' • '));
+  // Each notice is its own chip, so one notice is easy to tell apart from the next.
+  const coming = up.map(x=>x.text);
+  const all = alerts.concat(coming);
   const el=$('#ticker');
-  document.body.classList.toggle('has-ticker', msgs.length>0);
-  if(!msgs.length){ el.classList.add('hidden'); return; }
+  document.body.classList.toggle('has-ticker', all.length>0);
+  if(!all.length){ el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
   el.classList.toggle('amber', !(C.daysCover<7 || C.budgetRemaining<0));
-  $('#tickerText').textContent = msgs.join(' • ');
+  let html = alerts.map(c=>'<span class="tick-chip">'+esc(c)+'</span>').join('');
+  if(coming.length) html += '<span class="tick-label">Coming up:</span> ' + coming.map(c=>'<span class="tick-chip">'+esc(c)+'</span>').join('');
+  $('#tickerText').innerHTML = html;
 }
 
 /* ================= modals ================= */
