@@ -44,7 +44,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14p
 .login-card button:disabled{opacity:.6}
 #loginErr{color:var(--red);font-size:13px;font-weight:700;min-height:18px;margin-top:10px;text-align:center}
 /* ---------- header ---------- */
-header{background:linear-gradient(120deg, var(--navy) 0%, var(--navy2) 55%, #0b4f5c 100%);color:#fff;padding:22px 28px 18px}
+header{background:linear-gradient(120deg, var(--navy) 0%, var(--navy2) 55%, #0b4f5c 100%);color:#fff;padding:22px 16px 18px 28px}
 .head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;max-width:1240px;margin:0 auto}
 .head-row h1{font-size:28px;letter-spacing:.3px;font-weight:700;flex:1}
 .head-row h1 span{color:var(--amber)}
@@ -52,7 +52,7 @@ header{background:linear-gradient(120deg, var(--navy) 0%, var(--navy2) 55%, #0b4
 .head-sub .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse 1.6s infinite;vertical-align:middle}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 .head-sub .live-txt{color:#4ade80;font-weight:800}
-.head-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.head-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .head-controls label{font-size:13px;color:#b9c9d8;margin:0}
 header select{width:auto;font-size:14px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;outline:none;cursor:pointer}
 header select option{color:#1c2733}
@@ -92,6 +92,7 @@ button.refresh:disabled{opacity:.6;cursor:default}
 .kpi.c-green{border-top-color:var(--green)} .kpi.c-purple{border-top-color:var(--purple)}
 .kpi.c-red{border-top-color:var(--red)} .kpi.c-navy{border-top-color:var(--navy)}
 .kpi.c-teal{border-top-color:var(--teal)}
+.kpi.v-green .k-value{color:var(--green)} .kpi.v-red .k-value{color:var(--red)}
 .kpi .k-label{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
 .kpi .k-value{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:.2px;overflow-wrap:anywhere}
 .kpi .k-hint{font-size:12.5px;color:var(--muted);margin-top:4px}
@@ -164,15 +165,16 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .sheet-handle{width:44px;height:5px;border-radius:99px;background:#dbe2ea;margin:2px auto 12px}
 .sheet h2{font-size:18px;text-align:center;margin-bottom:14px;padding-right:0}
 .sheet .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
-.pm-row{display:flex;gap:12px}
-.pm-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 10px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.pm-btn:active{transform:scale(.97)}
-.pm-sign{font-size:38px;font-weight:800;line-height:1}
-.pm-label{font-size:16px;font-weight:700}
-.pm-in{background:#e9f7ef;border-color:#bfe6cf}
+/* FAB + / - menu: small glossy-glass pills, stacked vertically, right side (right thumb) */
+.pm-row{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.pm-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-width:158px;padding:12px 20px;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px rgba(15,42,67,.16)}
+.pm-btn:active{transform:scale(.96)}
+.pm-sign{font-size:26px;font-weight:800;line-height:1}
+.pm-label{font-size:15px;font-weight:700}
+.pm-in{background:linear-gradient(180deg,rgba(233,247,239,.88),rgba(233,247,239,.55));border:1px solid rgba(191,230,207,.95)}
 .pm-in .pm-sign{color:#157347}
 .pm-in .pm-label{color:#157347}
-.pm-out{background:#fdeceb;border-color:#f5c6c0}
+.pm-out{background:linear-gradient(180deg,rgba(253,236,235,.88),rgba(253,236,235,.55));border:1px solid rgba(245,198,192,.95)}
 .pm-out .pm-sign{color:#c0392b}
 .pm-out .pm-label{color:#c0392b}
 /* ticker */
@@ -202,7 +204,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .grid2, .grid2e{grid-template-columns:1fr}
   h1{font-size:23px}
   .head-row h1{font-size:23px}
-  header{padding:18px 16px 14px}
+  header{padding:18px 8px 14px 16px}
   .kpi{padding:14px}
   .kpi .k-value{font-size:24px}
   .modal-bg{padding:16px 10px}
@@ -211,9 +213,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   body.has-ticker .sheet{margin-bottom:97px}
   .banner{flex-direction:column;align-items:flex-start;gap:10px}
   .tabs{display:none}
-  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(15,42,67,.12);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid rgba(255,255,255,.65);box-shadow:0 -4px 24px rgba(15,42,67,.14);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
   .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
-  .bottomnav button.active{background:#e3f5ec;color:#157347;border-color:#bfe6cf}
+  .bottomnav button.active{background:rgba(227,245,236,.92);color:#157347;border-color:#bfe6cf}
   body.has-ticker #ticker{bottom:57px}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
@@ -255,6 +257,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
           <button id="mNotes">Important Notes</button>
           <button id="mProfile">Profile</button>
           <button id="mBudget">বাজেট সেটিংস (One-time মার্ক)</button>
+          <button id="mSettings">সেটিংস</button>
           <button id="mLogout">Log out</button>
         </div>
       </div>
@@ -316,6 +319,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 
   <!-- ===== INVEST ===== -->
   <div id="tab-invest" class="hidden">
+    <div class="kpis three compact" id="loanSumKpis"></div>
     <div class="kpis four" id="investKpis"></div>
     <div class="grid2">
       <div class="card"><h2>Shanta Amanah Shariah Fund (SIP)</h2><div id="sipCard"></div></div>
@@ -721,7 +725,8 @@ function renderAccounts(C){
 }
 function txRow(r, type){
   const badge = type==='Income'?'<span class="badge inc">Income</span>':type==='Expense'?'<span class="badge exp">Expense</span>':'<span class="badge inv">Invest</span>';
-  const doc = r.doc_url ? ' <a class="doc" href="'+esc(r.doc_url)+'" target="_blank" rel="noopener">ছবি</a>' : '';
+  const docUrl = r.doc_url || (/^https?:\/\//.test(String(r.note||'').trim()) ? String(r.note).trim() : '');
+  const doc = docUrl ? ' <a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener">ছবি</a>' : '';
   return '<tr><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+badge+'</td><td>'+esc(r.category||'')+'</td><td>'+esc(r.details||'')+doc+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>';
 }
 function renderRecent(C){
@@ -752,6 +757,12 @@ function renderDaan(C){
 function renderInvestTab(C){
   const gain = round2(C.invVal-C.invCost);
   const pct = C.invCost>0 ? Math.round(gain/C.invCost*1000)/10 : 0;
+  // loan summary cards (live from loans data, never hardcoded)
+  const net = round2(C.owedTotal - C.oweTotal);
+  $('#loanSumKpis').innerHTML =
+    kpiCard('owed','আমি পাই',fmt(C.owedTotal),'অন্যরা আমাকে দেবে',true,'c-green v-green') +
+    kpiCard('owe','আমি দেব',fmt(C.oweTotal),'আমি অন্যদের দেব',true,'c-red v-red') +
+    kpiCard('loanNet','নিট',(net>=0?'+ ':'- ')+fmt(Math.abs(net)),net>=0?'সব মিলিয়ে আমি পাবো':'সব মিলিয়ে আমি দেবো',true,net>=0?'c-green v-green':'c-red v-red');
   $('#investKpis').innerHTML =
     kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',false,'c-navy') +
     kpiCard('invval2','Current Value',fmt(C.invVal),'',false,'c-teal') +
@@ -835,7 +846,22 @@ function openKpiModal(id, C){
     const by={}; monthRows(S.expenses).forEach(r=>{ by[r.category]=round2((by[r.category]||0)+Number(r.amount||0)); });
     h='<h2>Expense - '+monthLabel(S.selectedMonth)+'</h2><div class="note">সব ক্যাটাগরি (ভাড়া, মেস খরচসহ) - মোট খরচ। গতির সতর্কতা শুধু পার্সোনাল ক্যাটাগরির জন্য।</div>'+pills(Object.entries(by).map(([k,v])=>[k,fmt(v)]))+'<h3>Last 5</h3>'+last5(monthRows(S.expenses)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>All time expense</span><b>'+fmt(C.allExp)+'</b></div>';
   } else if(id==='invest'){
-    h='<h2>Invested - '+monthLabel(S.selectedMonth)+'</h2>'+last5(monthRows(S.investTx)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>Investment value</span><b>'+fmt(C.invVal)+'</b></div><div class="pill"><span>Investment cost</span><b>'+fmt(C.invCost)+'</b></div>';
+    const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
+    const sipCost = round2(Number(sip.shares||0)*Number(sip.avg_cost||0));
+    const sipVal = round2(Number(sip.shares||0)*Number(sip.current_price||0));
+    const brac = S.investments.filter(x=>!/shanta/i.test(x.name||''));
+    const bracCost = round2(brac.reduce((a,x)=>a+Number(x.shares||0)*Number(x.avg_cost||0),0));
+    const bracVal = round2(brac.reduce((a,x)=>a+Number(x.shares||0)*Number(x.current_price||0),0));
+    const lastInv = last5(S.investTx);
+    h='<h2>মোট বিনিয়োগ</h2><div class="note">তোমার সব বিনিয়োগের মোট হিসাব (সব সময়ের)।</div>'
+      +'<div class="pill"><span>Shanta SIP খরচ</span><b>'+fmt(sipCost)+'</b></div>'
+      +'<div class="pill"><span>Shanta SIP বর্তমান মূল্য</span><b>'+fmt(sipVal)+'</b></div>'
+      +'<div class="pill"><span>BRAC EPL খরচ</span><b>'+fmt(bracCost)+'</b></div>'
+      +'<div class="pill"><span>BRAC EPL বর্তমান মূল্য</span><b>'+fmt(bracVal)+'</b></div>'
+      +'<div class="pill"><span><b>মোট খরচ</b></span><b>'+fmt(C.invCost)+'</b></div>'
+      +'<div class="pill"><span><b>মোট বর্তমান মূল্য</b></span><b>'+fmt(C.invVal)+'</b></div>'
+      +'<div class="pill"><span>'+monthLabel(S.selectedMonth)+' নতুন বিনিয়োগ</span><b>'+fmt(C.investM)+'</b></div>'
+      +'<h3>Last 5</h3>'+(lastInv.length?lastInv.map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join(''):'<div class="empty">এখনো কোনো বিনিয়োগের এন্ট্রি নেই।</div>');
   } else if(id==='savings'){
     const months=[...S.months].reverse();
     h='<h2>Savings per month</h2>'+months.map(k=>{ const inc=S.income.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const ex=S.expenses.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const iv=S.investTx.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); return '<div class="pill"><span>'+monthLabel(k)+'</span><b>'+fmt(inc-ex-iv)+'</b></div>'; }).join('');
@@ -851,6 +877,9 @@ function openKpiModal(id, C){
     h='<h2>People Who Owe You</h2>'+C.owedList.map(p=>'<div class="pill"><span>'+esc(p.name)+'</span><b>'+fmt(p.amount)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>';
   } else if(id==='owe'){
     h='<h2>People You Owe</h2>'+C.oweList.map(p=>'<div class="pill"><span>'+esc(p.name)+'</span><b>'+fmt(p.amount)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div>';
+  } else if(id==='loanNet'){
+    const net = round2(C.owedTotal - C.oweTotal);
+    h='<h2>নিট লোন</h2><div class="pill"><span>আমি পাই</span><b>'+fmt(C.owedTotal)+'</b></div><div class="pill"><span>আমি দেব</span><b>'+fmt(C.oweTotal)+'</b></div><div class="pill"><span><b>নিট</b></span><b>'+(net>=0?'+ ':'- ')+fmt(Math.abs(net))+'</b></div><div class="note">'+(net>=0?'সব মিলিয়ে তুমি পাবে।':'সব মিলিয়ে তুমি দেবে।')+'</div>';
   } else if(id==='budget' || id==='remaining'){
     h='<h2>Monthly Budget - all categories</h2>'+Object.entries(C.perCat).map(([n,c])=>'<div class="pill"><span>'+esc(n)+'</span><b>'+fmt(c.spent)+' / '+fmt(c.budget)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.budgetSpent)+' / '+fmt(C.budgetTotal)+'</b></div><div class="note">ভাড়া, মেস বাজার, মেস আদারস বাজেটে ধরা হয়, কিন্তু গতির সতর্কতা দেয় না (মাসে একবারের খরচ)। বদলাতে চাইলে মেনু → বাজেট সেটিংস।</div>';
   } else { return; }
@@ -884,6 +913,61 @@ function entryTabsHtml(){
   const types=[['expense','খরচ'],['income','আয়'],['transfer','ট্রান্সফার'],['loan','লোন'],['daan','দান']];
   return '<div class="entry-tabs" id="entryTabs">'+types.map(([v,l])=>'<button data-form="'+v+'"'+(v===entryType?' class="active"':'')+'>'+l+'</button>').join('')+'</div>';
 }
+/* ================= receipt image (Supabase Storage, compressed) ================= */
+// Receipts live in the public Supabase Storage bucket "receipts", so a memo link
+// opens directly with no Google sign-in. Images are compressed in the browser
+// before upload, readability-first: max 1600px on the long side, JPEG quality
+// 0.8, so bank names, amounts and transaction IDs stay sharp. A 2-5 MB phone
+// photo becomes roughly 200-500 KB. Already-small images (under 300 KB) are
+// uploaded as-is. If compression fails, the original is uploaded instead.
+const RECEIPTS_BUCKET = 'receipts';
+let entryImage = null; // File/Blob ready to upload (compressed if it was large)
+function loadImageFile(file){
+  return new Promise((resolve, reject)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{ URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+    img.src = url;
+  });
+}
+async function compressImage(file){
+  if(!file || !file.type || file.type.indexOf('image/')!==0) return file;
+  if(file.size <= 300*1024) return file; // already small, upload as-is
+  try{
+    const img = await loadImageFile(file);
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const cw = Math.max(1, Math.round(img.naturalWidth*scale));
+    const ch = Math.max(1, Math.round(img.naturalHeight*scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+    const blob = await new Promise(res=>canvas.toBlob(res, 'image/jpeg', 0.8));
+    if(!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '')+'.jpg', {type:'image/jpeg'});
+  }catch(e){ return file; } // compression failed: upload the original
+}
+function onEntryImagePicked(input){
+  const f = input.files && input.files[0];
+  const prev = $('#imgPreview');
+  if(!f){ entryImage = null; if(prev) prev.innerHTML=''; return; }
+  if(prev) prev.innerHTML = '<div class="note">ছবি প্রসেস হচ্ছে...</div>';
+  compressImage(f).then(blob=>{
+    entryImage = blob;
+    const url = URL.createObjectURL(blob);
+    if(prev) prev.innerHTML = '<img src="'+url+'" style="max-width:100%;border-radius:10px;margin-top:8px" alt="receipt preview"><div class="note">সাইজ: '+Math.round(blob.size/1024)+' KB (আগে '+Math.round(f.size/1024)+' KB) • লেখা পরিষ্কার আছে কি না দেখে নিন।</div>';
+  }).catch(()=>{ entryImage = f; if(prev) prev.innerHTML = '<div class="note">ছবি আপলোডের জন্য তৈরি।</div>'; });
+}
+async function uploadEntryImage(){
+  if(!entryImage) return null;
+  const ext = (entryImage.name||'receipt.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+  const path = Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  const { error } = await sb.storage.from(RECEIPTS_BUCKET).upload(path, entryImage, {contentType: entryImage.type||'image/jpeg', upsert:false});
+  if(error) throw error;
+  const { data } = sb.storage.from(RECEIPTS_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
 function openEntryMenu(){
   openSheet('<div class="sheet-handle"></div><button class="close" onclick="closeModal()">✕</button><h2>নতুন এন্ট্রি দিন</h2>'
     +'<div class="pm-row">'
@@ -904,6 +988,7 @@ function bindEntryModal(){
 function renderEntryForm(){
   const form = $('#entryForm');
   if(!form) return;
+  entryImage = null;
   const today = dstr(todayDhaka());
   let h='';
   if(entryType==='expense'){
@@ -945,6 +1030,7 @@ function renderEntryForm(){
       +'<label>সেকশন</label><input id="f_details" placeholder="যেমন: As-Sunnah / Skill Development">'
       +'<label>নোট</label><input id="f_note">';
   }
+  h += '<label>মেমো / রসিদের ছবি (যদি থাকে)</label><input type="file" id="f_img" accept="image/*" onchange="onEntryImagePicked(this)"><div id="imgPreview"></div>';
   h += '<button class="btn-primary" type="submit">এন্ট্রি সেভ করুন</button>';
   form.innerHTML = h;
 }
@@ -964,11 +1050,16 @@ async function submitEntry(e){
     const date = $('#f_date').value;
     const amount = Number($('#f_amount').value);
     if(!date || !(amount>0)){ toast('তারিখ আর টাকা ঠিক করে দিন।'); btn.disabled=false; return; }
+    let imgUrl = null;
+    if(entryImage){
+      try{ imgUrl = await uploadEntryImage(); }
+      catch(err){ toast('ছবি আপলোড হয়নি: '+err.message+'। এন্ট্রি ছবি ছাড়াই সেভ হচ্ছে।'); }
+    }
     if(entryType==='expense'){
       const category=$('#f_category').value, details=$('#f_details').value.trim(), method=$('#f_method').value, account=$('#f_account').value;
       if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
       if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
-      const one = $('#f_onetime').checked, doc=$('#f_doc').value.trim()||null;
+      const one = $('#f_onetime').checked, doc=imgUrl||($('#f_doc').value.trim()||null);
       const { error } = await sb.from('expenses').insert({date, category, details, amount, payment_method:method, account, is_one_time:one, doc_url:doc});
       if(error) throw error;
       await updateAccount(account, -amount);
@@ -976,11 +1067,12 @@ async function submitEntry(e){
       const category=$('#f_category').value.trim(), details=$('#f_details').value.trim(), account=$('#f_account').value;
       if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
       if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
-      const { error } = await sb.from('income').insert({date, category, details, amount, account});
+      const { error } = await sb.from('income').insert({date, category, details, amount, account, note: imgUrl});
       if(error) throw error;
       await updateAccount(account, amount);
     } else if(entryType==='transfer'){
-      const from=$('#f_from').value, to=$('#f_to').value, note=$('#f_details').value.trim();
+      const from=$('#f_from').value, to=$('#f_to').value, note0=$('#f_details').value.trim();
+      const note = imgUrl ? (note0 ? note0+' '+imgUrl : imgUrl) : note0;
       if(!from || !to){ toast('কোন অ্যাকাউন্ট থেকে আর কোন অ্যাকাউন্টে, দুটোই দিতে হবে।'); btn.disabled=false; return; }
       if(!acctExists(from) || !acctExists(to)){ toast('অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
       if(from===to){ toast('দুটো অ্যাকাউন্ট আলাদা হতে হবে।'); btn.disabled=false; return; }
@@ -989,7 +1081,7 @@ async function submitEntry(e){
       await updateAccount(from, -amount);
       await updateAccount(to, amount);
     } else if(entryType==='loan'){
-      const type=$('#f_type').value, person=$('#f_person').value.trim(), account=$('#f_account').value, note=$('#f_details').value.trim(), doc=$('#f_doc').value.trim()||null;
+      const type=$('#f_type').value, person=$('#f_person').value.trim(), account=$('#f_account').value, note=$('#f_details').value.trim(), doc=imgUrl||($('#f_doc').value.trim()||null);
       if(!person){ toast('ব্যক্তির নাম দিন।'); btn.disabled=false; return; }
       if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
       if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
@@ -1002,7 +1094,8 @@ async function submitEntry(e){
       const delta = (lt==='lent'||lt==='repayment') ? -amount : amount;
       await updateAccount(account, delta);
     } else if(entryType==='daan'){
-      const type=$('#f_type').value, section=$('#f_details').value.trim(), note=$('#f_note').value.trim();
+      const type=$('#f_type').value, section=$('#f_details').value.trim(), note0=$('#f_note').value.trim();
+      const note = imgUrl ? (note0 ? note0+' '+imgUrl : imgUrl) : note0;
       if(!acctExists('City Bank')){ toast('City Bank অ্যাকাউন্ট পাওয়া যায়নি, তাই দান সেভ করা যাবে না।'); btn.disabled=false; return; }
       const { error } = await sb.from('daan_fund').insert({date, type, amount, section, note});
       if(error) throw error;
@@ -1010,6 +1103,7 @@ async function submitEntry(e){
       await updateAccount('City Bank', delta);
     }
     toast('এন্ট্রি হয়েছে।');
+    entryImage = null;
     closeModal();
     await loadAll();
   }catch(err){ toast('হয়নি: '+err.message); }
@@ -1034,6 +1128,121 @@ async function saveBudgetSettings(){
   }
   await Promise.all(ups);
   closeModal(); toast('বাজেট সেটিংস সেভ হয়েছে।'); await loadAll();
+}
+/* ================= app settings (report / backup / about) ================= */
+function downloadFile(name, content, type){
+  const blob = new Blob([content], {type: type||'application/octet-stream'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csvCell(v){
+  const s = String(v==null?'':v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function downloadMonthReport(){
+  const C = compute();
+  const ml = monthLabel(S.selectedMonth);
+  const L = [];
+  L.push(['Masum Personal Finance - Monthly Report', ml]);
+  L.push([]);
+  L.push(['Summary']);
+  L.push(['Income', C.incomeM]);
+  L.push(['Expense', C.totalExpense]);
+  L.push(['Invested', C.investM]);
+  L.push(['Savings', C.savingsM]);
+  L.push(['Budget total', C.budgetTotal]);
+  L.push(['Budget spent', C.budgetSpent]);
+  L.push(['Budget remaining', C.budgetRemaining]);
+  L.push([]);
+  L.push(['Income']);
+  L.push(['Date','Category','Details','Amount','Account']);
+  monthRows(S.income).forEach(r=>L.push([r.date, r.category, r.details||'', r.amount, r.account||'']));
+  L.push([]);
+  L.push(['Expense']);
+  L.push(['Date','Category','Details','Amount','Payment Method','Account']);
+  monthRows(S.expenses).forEach(r=>L.push([r.date, r.category, r.details||'', r.amount, r.payment_method||'', r.account||'']));
+  L.push([]);
+  L.push(['Invest']);
+  L.push(['Date','Details','Amount']);
+  monthRows(S.investTx).forEach(r=>L.push([r.date, r.details||'', r.amount]));
+  L.push([]);
+  L.push(['Loans (this month)']);
+  L.push(['Date','Type','Person','Amount','Account','Note']);
+  monthRows(S.loans).forEach(r=>L.push([r.date, r.type, r.person, r.amount, r.account||'', r.note||'']));
+  L.push([]);
+  L.push(['Daan (this month)']);
+  L.push(['Date','Type','Amount','Section','Note']);
+  monthRows(S.daan).forEach(r=>L.push([r.date, r.type, r.amount, r.section||'', r.note||'']));
+  const csv = L.map(r=>r.map(csvCell).join(',')).join('\n');
+  downloadFile('finance-report-'+S.selectedMonth+'.csv', '\ufeff'+csv, 'text/csv;charset=utf-8');
+  toast('রিপোর্ট ডাউনলোড হচ্ছে।');
+}
+function exportAllData(){
+  const data = {
+    app: "Masum Personal Finance",
+    version: 1,
+    exported_at: new Date().toISOString(),
+    month: S.selectedMonth,
+    accounts: S.accounts, categories: S.categories, expenses: S.expenses,
+    income: S.income, invest_tx: S.investTx, transfers: S.transfers,
+    loans: S.loans, loan_people: S.loanPeople, daan_fund: S.daan,
+    investments: S.investments, dividends: S.dividends, notes: S.notes,
+    special_days: S.specialDays, market_analysis: S.market, settings: S.settings
+  };
+  downloadFile('finance-backup-'+dstr(todayDhaka())+'.json', JSON.stringify(data, null, 2), 'application/json');
+  toast('ব্যাকআপ ডাউনলোড হচ্ছে।');
+}
+async function importBackupFile(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  let data;
+  try{ data = JSON.parse(await f.text()); }
+  catch(e){ toast('ফাইলটা পড়া যায়নি। JSON ব্যাকআপ ফাইল দিন।'); input.value=''; return; }
+  const tables = ['accounts','categories','expenses','income','invest_tx','transfers','loans','loan_people','daan_fund','investments','dividends','notes','special_days','market_analysis'];
+  const ok = data && typeof data==='object' && tables.some(t=>Array.isArray(data[t]));
+  if(!ok){ toast('এটা সঠিক ব্যাকআপ ফাইল মনে হচ্ছে না।'); input.value=''; return; }
+  const counts = tables.filter(t=>Array.isArray(data[t])).map(t=>t+': '+data[t].length).join(', ');
+  if(!confirm('ব্যাকআপ থেকে ডেটা ফেরানো হবে? এখনকার সব ডেটা মুছে ব্যাকআপের ডেটা বসবে।\n\n'+counts)){ input.value=''; return; }
+  try{
+    for(const t of tables){
+      if(!Array.isArray(data[t])) continue;
+      const rows = data[t].map(r=>{ const c={...r}; delete c.created_at; delete c.updated_at; return c; });
+      const del = await sb.from(t).delete().neq('id','00000000-0000-0000-0000-000000000000');
+      if(del.error) throw new Error(t+' মুছতে সমস্যা: '+del.error.message);
+      if(rows.length){
+        const ins = await sb.from(t).insert(rows);
+        if(ins.error) throw new Error(t+' লিখতে সমস্যা: '+ins.error.message);
+      }
+    }
+    if(data.settings && typeof data.settings==='object'){
+      for(const [k,v] of Object.entries(data.settings)){
+        await sb.from('settings').upsert({key:k, value:String(v)}, {onConflict:'key'});
+      }
+    }
+    toast('ব্যাকআপ ফেরানো হয়েছে।');
+    closeModal();
+    await loadAll();
+  }catch(err){
+    toast('ইমপোর্ট হয়নি: '+err.message);
+  }
+  input.value='';
+}
+function openSettings(){
+  openModal('<h2>সেটিংস</h2>'
+    +'<h3>রিপোর্ট</h3>'
+    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="downloadMonthReport()">মাসের রিপোর্ট ডাউনলোড (CSV) - '+esc(monthLabel(S.selectedMonth))+'</button>'
+    +'<h3>ডেটা ব্যাকআপ</h3>'
+    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="exportAllData()">সব ডেটা এক্সপোর্ট (JSON)</button>'
+    +'<label>ব্যাকআপ ফাইল থেকে ডেটা ফেরান</label><input type="file" id="importFile" accept=".json,application/json" onchange="importBackupFile(this)">'
+    +'<div class="note">ইমপোর্ট করলে এখনকার সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। আগে এক্সপোর্ট করে রাখুন।</div>'
+    +'<h3>অ্যাকাউন্ট</h3>'
+    +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="closeModal();openProfile()">পাসওয়ার্ড বদলান (Profile)</button>'
+    +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="doLogout()">লগ আউট</button>'
+    +'<h3>অ্যাপ সম্পর্কে</h3>'
+    +'<div class="note">Masum\'s Personal Finance • সংস্করণ 1.0<br>লগইন: '+esc(ADMIN_EMAIL)+'<br>ডেটা Supabase-এ থাকে, লাইভ লোড হয়।</div>');
 }
 function openNotes(){
   const q = ($('#noteSearch')?$('#noteSearch').value:'').toLowerCase();
@@ -1104,6 +1313,7 @@ function init(){
   $('#mNotes').onclick = ()=>{ openNotes(); };
   $('#mProfile').onclick = ()=>{ openProfile(); };
   $('#mBudget').onclick = ()=>{ openBudgetSettings(); };
+  $('#mSettings').onclick = ()=>{ openSettings(); };
   $('#mLogout').onclick = ()=>{ doLogout(); };
   $$('.tabs button, .bottomnav button').forEach(b=>{ b.onclick=()=>switchTab(b.dataset.tab); });
   $('#fabAdd').onclick = ()=>openEntryMenu();
