@@ -208,10 +208,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .modal{padding:18px}
   .banner{flex-direction:column;align-items:flex-start;gap:10px}
   .tabs{display:none}
-  /* bottom nav: Liquid Glass bar - very light/translucent, strong blur so page content behind shows through faintly, labels stay crisp and clear */
-  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-top:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 -8px 28px rgba(15,42,67,.10);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
-  .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.6)}
-  .bottomnav button.active{background:transparent;color:var(--teal-d);border-color:transparent;font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  /* bottom nav: THREE SEPARATE Liquid Glass pills, one per tab (like the Income/Expense pills) - no continuous bar, each pill floats on its own with a clear gap */
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:transparent;border:0;box-shadow:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20);color:var(--muted);cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+  .bottomnav button.active{background:linear-gradient(180deg,rgba(14,124,134,.20),rgba(14,124,134,.10));color:var(--teal-d);font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .bottomnav button:active{transform:scale(.97)}
   body.has-ticker #ticker{bottom:57px}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
