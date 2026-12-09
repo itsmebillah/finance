@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -158,13 +158,10 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .modal th, .modal td{padding:7px 5px}
 .modal .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
 .modal .close:hover{background:#eef1f5;color:var(--ink)}
-/* bottom sheet (FAB entry menu, stays at the bottom for thumb reach) */
-.sheet-bg{position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:640px;padding:12px 20px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.3);position:relative;animation:slideUp .18s ease}
-@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-.sheet-handle{width:44px;height:5px;border-radius:99px;background:#dbe2ea;margin:2px auto 12px}
-.sheet h2{font-size:18px;text-align:center;margin-bottom:14px;padding-right:0}
-.sheet .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
+/* FAB + / - menu: two small glossy pills floating directly over the dimmed backdrop, no card behind them */
+.fabmenu-bg{position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:100}
+.fabmenu{position:fixed;right:16px;bottom:172px;z-index:101;animation:fabPop .15s ease}
+@keyframes fabPop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
 /* FAB + / - menu: small glossy-glass pills, stacked vertically, right side (right thumb) */
 .pm-row{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .pm-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-width:158px;padding:12px 20px;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px rgba(15,42,67,.16)}
@@ -209,13 +206,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .kpi .k-value{font-size:24px}
   .modal-bg{padding:16px 10px}
   .modal{padding:18px}
-  .sheet{margin-bottom:57px}
-  body.has-ticker .sheet{margin-bottom:97px}
   .banner{flex-direction:column;align-items:flex-start;gap:10px}
   .tabs{display:none}
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid rgba(255,255,255,.65);box-shadow:0 -4px 24px rgba(15,42,67,.14);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
   .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
-  .bottomnav button.active{background:rgba(227,245,236,.92);color:#157347;border-color:#bfe6cf}
+  .bottomnav button.active{background:transparent;color:var(--teal-d);border-color:transparent}
   body.has-ticker #ticker{bottom:57px}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
@@ -230,12 +225,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 <div id="loginScreen">
   <div class="login-card">
     <h1>Masum's <span>Personal Finance</span></h1>
-    <p>অ্যাপ খুলতে আপনার পাসওয়ার্ড দিন।</p>
+    <p>Enter your password to open the app.</p>
     <input id="loginPass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
-    <button id="loginBtn">লগইন</button>
+    <button id="loginBtn">Login</button>
     <div id="loginErr"></div>
-    <p style="font-size:12px;text-align:center">প্রথমবার: নিচের "অ্যাকাউন্ট বানান" দিয়ে ইমেইল দিয়ে অ্যাকাউন্ট খুলুন, তারপর লগইন করুন।</p>
-    <button id="signupBtn" style="background:#fff;color:var(--navy);border:1px solid var(--border);margin-top:8px">অ্যাকাউন্ট বানান</button>
+    <p style="font-size:12px;text-align:center">First time: create an account below with your email, then log in.</p>
+    <button id="signupBtn" style="background:#fff;color:var(--navy);border:1px solid var(--border);margin-top:8px">Create Account</button>
   </div>
 </div>
 
@@ -249,15 +244,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
     </div>
     <div class="head-controls">
       <label for="monthSel">Month</label>
-      <select id="monthSel" title="মাস"></select>
+      <select id="monthSel" title="Month"></select>
       <button class="refresh" id="refreshBtn" title="Refresh">Refresh</button>
       <div class="menu-wrap">
         <button class="menu-btn" id="menuBtn" title="Menu">&#9776;</button>
         <div id="menu" class="menu hidden">
           <button id="mNotes">Important Notes</button>
           <button id="mProfile">Profile</button>
-          <button id="mBudget">বাজেট সেটিংস (One-time মার্ক)</button>
-          <button id="mSettings">সেটিংস</button>
+          <button id="mSettings">Settings</button>
           <button id="mLogout">Log out</button>
         </div>
       </div>
@@ -266,7 +260,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   <div class="tabs">
     <button data-tab="overview" class="active">Overview</button>
     <button data-tab="invest">Investments and Loans</button>
-    <button data-tab="market">বাজার বিশ্লেষণ</button>
+    <button data-tab="market">Market Analysis</button>
   </div>
 </header>
 
@@ -302,7 +296,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
     <div class="card">
       <h2>Account Balances</h2>
       <div id="acctBars"></div>
-      <div class="note">City Bank হলো আলাদা দান ফান্ড। এটা মূল ব্যালেন্সে ধরা হয় না।</div>
+      <div class="note">City Bank is a separate donation fund. It is not counted in the main balance.</div>
     </div>
 
     <div class="card">
@@ -313,7 +307,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
     <div class="card">
       <h2>Daan Fund (City Bank)</h2>
       <div id="daanStrip"></div>
-      <div class="note">দান পুরো আলাদা: এই টাকা শুধু City Bank থেকে আসে, খরচ হিসেবে ধরা হয় না, মূল ব্যালেন্সেও না।</div>
+      <div class="note">Donations are fully separate: this money only comes from City Bank. It is not counted as an expense or in the main balance.</div>
     </div>
   </div>
 
@@ -340,9 +334,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   <!-- ===== MARKET ===== -->
   <div id="tab-market" class="hidden">
     <div class="kpis four" id="marketKpis"></div>
-    <div class="card"><h2 id="marketSummaryTitle">বাজারের সারাংশ</h2><div id="marketSummary"></div></div>
-    <div class="card"><h2>কেনা যায়</h2><div id="marketBuy"></div></div>
-    <div class="card"><h2>আপনার শেয়ার</h2><div id="marketHoldings"></div></div>
+    <div class="card"><h2 id="marketSummaryTitle">Market Summary</h2><div id="marketSummary"></div></div>
+    <div class="card"><h2>Worth Buying</h2><div id="marketBuy"></div></div>
+    <div class="card"><h2>Your Shares</h2><div id="marketHoldings"></div></div>
   </div>
 </div>
 <footer>Masum's Personal Finance &bull; Data loads live from Supabase.</footer>
@@ -351,10 +345,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 <div id="ticker" class="hidden"><span id="tickerText"></span></div>
 <nav class="bottomnav">
   <button data-tab="overview" class="active">Overview</button>
-  <button data-tab="invest">বিনিয়োগ ও লোন</button>
-  <button data-tab="market">বাজার বিশ্লেষণ</button>
+  <button data-tab="invest">Investment & Loan</button>
+  <button data-tab="market">Market Analysis</button>
 </nav>
-<button id="fabAdd" class="fab" title="নতুন এন্ট্রি">+</button>
+<button id="fabAdd" class="fab" title="New Entry">+</button>
 
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
@@ -362,8 +356,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 /* ================= utils ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-const BN_D = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
-const bn = n => String(n).replace(/[0-9]/g, d => BN_D[d]);
+const bn = n => String(n);
 const fmt = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt0 = n => Math.round(Number(n)||0).toLocaleString('en-US');
 const round2 = n => Math.round((Number(n)||0)*100)/100;
@@ -381,7 +374,7 @@ const CFG = window.FINANCE_CONFIG || {};
 let sb = null;
 function initSb(){
   if(!CFG.SUPABASE_URL || CFG.SUPABASE_URL.includes('YOUR-PROJECT')){
-    $('#loginErr').textContent = 'Supabase এখনো সেট হয়নি (প্রজেক্ট বানানো বাকি)।';
+    $('#loginErr').textContent = 'Supabase is not set up yet (project not created).';
     return false;
   }
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
@@ -401,23 +394,23 @@ const settingsGet = (k, def) => (S.settings[k]!==undefined && S.settings[k]!==''
 /* ================= auth ================= */
 async function doLogin(){
   const pw = $('#loginPass').value.trim();
-  if(!pw){ $('#loginErr').textContent='Password dao.'; return; }
+  if(!pw){ $('#loginErr').textContent='Enter your password.'; return; }
   $('#loginBtn').disabled = true; $('#loginErr').textContent='';
   const { data, error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: pw });
   $('#loginBtn').disabled = false;
-  if(error){ $('#loginErr').textContent = 'Wrong password, abar try koro.'; return; }
+  if(error){ $('#loginErr').textContent = 'Wrong password, please try again.'; return; }
   S.user = data.user;
   enterApp();
 }
 async function doSignup(){
   const pw = $('#loginPass').value.trim();
-  if(!pw || pw.length < 4){ $('#loginErr').textContent='কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।'; return; }
+  if(!pw || pw.length < 4){ $('#loginErr').textContent='Enter a password of at least 4 characters.'; return; }
   $('#signupBtn').disabled = true;
   const { data, error } = await sb.auth.signUp({ email: ADMIN_EMAIL, password: pw });
   $('#signupBtn').disabled = false;
   if(error){ $('#loginErr').textContent = error.message; return; }
-  if(data.user){ toast('অ্যাকাউন্ট হয়েছে। এখন লগইন করুন।'); }
-  else { toast('ইমেইলে কনফার্মেশন লিংক গেছে। কনফার্ম করে লগইন করুন।'); }
+  if(data.user){ toast('Account created. Now log in.'); }
+  else { toast('A confirmation link was sent to your email. Confirm it, then log in.'); }
 }
 async function enterApp(){
   $('#loginScreen').classList.add('hidden');
@@ -439,9 +432,9 @@ async function doRefresh(){
   btn.textContent = 'Refreshing...';
   try{
     await loadAll();
-    toast('রিফ্রেশ হয়েছে।');
+    toast('Refreshed.');
   }catch(err){
-    toast('রিফ্রেশ হয়নি: '+err.message);
+    toast('Refresh failed: '+err.message);
   }
   btn.disabled = false;
   btn.textContent = old;
@@ -619,12 +612,12 @@ function renderAll(){
   $('#allTimeKpis').innerHTML = at;
   // budget card
   $('#paceBox').innerHTML = C.paceAlerts.length>1
-    ? '<div class="pace-box"><b>গতির সতর্কতা</b><br>'+C.paceAlerts.map(a=>esc(a.category)+': '+bn(fmt(a.spent))+' টাকা খরচ হয়েছে '+bn(fmt(a.budget))+' টাকার বাজেটে, মাত্র '+bn(a.daysElapsed)+' দিনে '+bn(a.pct)+'% শেষ। এই গতিতে চললে মাস শেষে '+bn(fmt(a.projected))+' টাকা হবে।').join('<br>')+'</div>' : '';
+    ? '<div class="pace-box"><b>Pace Warning</b><br>'+C.paceAlerts.map(a=>esc(a.category)+': '+bn(fmt(a.spent))+' Taka spent of '+bn(fmt(a.budget))+' Taka budget, in just '+bn(a.daysElapsed)+' days, '+bn(a.pct)+'% used. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.').join('<br>')+'</div>' : '';
   $('#budgetBars').innerHTML = Object.entries(C.perCat).map(([name,c])=>{
     const pct = c.budget>0 ? Math.min(100, Math.round(c.spent/c.budget*100)) : 0;
     const over = c.budget>0 && c.spent>c.budget;
     return '<div class="bar-row"><div class="bar-top"><span>'+esc(name)+'</span><span>'+fmt(c.spent)+' / '+fmt(c.budget)+'</span></div><div class="bar-track"><div class="bar-fill'+(over?' over':'')+'" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
-  }).join('') || '<div class="empty">কোনো পার্সোনাল বাজেট ক্যাটাগরি নেই।</div>';
+  }).join('') || '<div class="empty">No personal budget categories.</div>';
   $('#budgetNote').textContent = 'Budget '+fmt(C.budgetTotal)+', spent '+fmt(C.budgetSpent)+', remaining '+fmt(C.budgetRemaining)+'. At this pace you can spend '+fmt(C.budgetDaily)+' per day for the '+C.daysLeft+' days left in the month.';
   $('#paceLine').innerHTML = C.pace
     ? 'Personal pace: '+monthLabel(S.selectedMonth)+' ends at '+fmt(C.pace.projected)+' (personal budget '+fmt(C.pace.budget)+') after '+C.pace.daysElapsed+' of '+C.pace.daysInMonth+' days. ' + (C.pace.projected>C.pace.budget ? '<span class="over">Over budget by '+fmt(C.pace.projected-C.pace.budget)+'.</span>' : '<span class="ok">Inside budget.</span>')
@@ -652,39 +645,39 @@ function renderBanner(C){
   if(C.paceAlerts.length){
     const a=C.paceAlerts[0];
     cls='warn';
-    msg='গতির সতর্কতা: '+a.category+' খরচ '+bn(fmt(a.spent))+' টাকা, বাজেটের '+bn(a.pct)+'% শেষ মাত্র '+bn(a.daysElapsed)+' দিনে। এই গতিতে চললে মাস শেষে '+bn(fmt(a.projected))+' টাকা হবে।';
-    btn='বাজেট দেখুন'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
+    msg='Pace warning: '+a.category+' spent '+bn(fmt(a.spent))+' Taka, '+bn(a.pct)+'% of budget used in just '+bn(a.daysElapsed)+' days. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.';
+    btn='View Budget'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
   } else if(C.daysCover<7){
     cls='warn';
-    msg='দান ফান্ডে মাত্র '+bn(C.daysCover)+' দিনের টাকা বাকি আছে। City Bank-এ এই মাসের দান পাঠাতে মনে রাখবেন।';
-    btn='দান ফান্ড দেখুন'; act="document.querySelector('#daanStrip').scrollIntoView({behavior:'smooth'})";
+    msg='Only '+bn(C.daysCover)+' days of donation money left in the fund. Remember to send this month\'s donation from City Bank.';
+    btn='View Donation Fund'; act="document.querySelector('#daanStrip').scrollIntoView({behavior:'smooth'})";
   } else if(nextDiv || (sipIn>=0 && sipIn<=3)){
     cls='info';
     const divDays = nextDiv ? Math.round((new Date(nextDiv.payment_date)-new Date(dstr(t)))/86400000) : 999;
     if(nextDiv && divDays<=14 && divDays<=sipIn){
-      msg=nextDiv.company+' ডিভিডেন্ড '+bn(fmt(nextDiv.amount))+' টাকা আসছে '+(divDays<=0?'আজ':bn(divDays)+' দিন পর')+'।';
+      msg=nextDiv.company+' dividend of '+bn(fmt(nextDiv.amount))+' Taka coming '+(divDays<=0?'today':bn(divDays)+' days later')+'.';
     } else {
-      msg='SIP আসছে '+bn(sipDay)+' তারিখে, '+bn(fmt(sipAmt))+' টাকা '+esc(sipFund)+' এ যাবে।';
+      msg='SIP coming on the '+bn(sipDay)+'th, '+bn(fmt(sipAmt))+' Taka will go to '+esc(sipFund)+'.';
     }
-    btn='আসছে দেখুন'; act="switchTab('invest')";
+    btn='View Upcoming'; act="switchTab('invest')";
   } else {
     cls='';
-    msg='সব ঠিকঠাক চলছে। এই মাসে আজ পর্যন্ত সঞ্চয় '+bn(fmt(C.savingsM))+' টাকা।';
-    btn='বাজেট দেখুন'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
+    msg='All on track. Savings so far this month: '+bn(fmt(C.savingsM))+' Taka.';
+    btn='View Budget'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
   }
-  el.innerHTML = '<div class="banner '+cls+'"><div class="b-text">'+msg+'</div><div class="b-btns"><button onclick="'+act+'">'+btn+'</button><button onclick="openTodayModal()">আজকের খরচ</button></div></div>';
+  el.innerHTML = '<div class="banner '+cls+'"><div class="b-text">'+msg+'</div><div class="b-btns"><button onclick="'+act+'">'+btn+'</button><button onclick="openTodayModal()">Today\'s Expense</button></div></div>';
 }
 function renderSpecial(C){
   const t = todayDhaka(), md = String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   const lines = [];
   S.specialDays.forEach(s=>{
     const d = String(s.date||'');
-    if(s.type==='Eid' && d===dstr(t)) lines.push('🌙 '+(s.note||'ঈদ মোবারক!')+' • '+s.title);
-    else if(s.type==='Ramadan'){ const diff=Math.floor((t-new Date(d))/86400000); if(diff>=0&&diff<30) lines.push('🌙 '+(s.note||'রমজান মোবারক!')+' • '+s.title); }
-    else if(d.slice(5)===md) lines.push('🎂 '+(s.note||'শুভ জন্মদিন!')+' • '+s.title);
+    if(s.type==='Eid' && d===dstr(t)) lines.push('🌙 '+(s.note||'Eid Mubarak!')+' • '+s.title);
+    else if(s.type==='Ramadan'){ const diff=Math.floor((t-new Date(d))/86400000); if(diff>=0&&diff<30) lines.push('🌙 '+(s.note||'Ramadan Mubarak!')+' • '+s.title); }
+    else if(d.slice(5)===md) lines.push('🎂 '+(s.note||'Happy Birthday!')+' • '+s.title);
   });
   const dob = settingsGet('profile_dob','');
-  if(dob && dob.slice(5)===md){ const nm=settingsGet('profile_name','Masum')||'Masum'; lines.push('🎂 শুভ জন্মদিন! • '+nm); }
+  if(dob && dob.slice(5)===md){ const nm=settingsGet('profile_name','Masum')||'Masum'; lines.push('🎂 Happy Birthday! • '+nm); }
   $('#specialBanner').innerHTML = lines.length ? '<div class="gold-banner">'+lines.map(esc).join('<br>')+'</div>' : '';
 }
 function renderCharts(C){
@@ -703,7 +696,7 @@ function renderCharts(C){
       +'<div class="cb" style="height:'+Math.max(2,a.exp/max*100)+'%;background:#d64545" title="Expense '+fmt(a.exp)+'"></div>'
       +'<div class="cb" style="height:'+Math.max(2,Math.abs(sav)/max*100)+'%;background:'+(sav>=0?'#1565c0':'#b45309')+'" title="Savings '+fmt(sav)+'"></div>'
       +'</div><div class="cl">'+monthLabel(k).replace(' ','<br>')+'</div></div>';
-  }).join('') + '</div><div class="note" style="margin-top:8px"><span style="color:#1f9d63">■</span> আয় &nbsp;<span style="color:#d64545">■</span> খরচ &nbsp;<span style="color:#1565c0">■</span> সঞ্চয়</div>';
+  }).join('') + '</div><div class="note" style="margin-top:8px"><span style="color:#1f9d63">■</span> Income &nbsp;<span style="color:#d64545">■</span> Expense &nbsp;<span style="color:#1565c0">■</span> Savings</div>';
   // donut -> top categories this month (all categories)
   const byCat = {};
   monthRows(S.expenses).forEach(e=>{ byCat[e.category]=round2((byCat[e.category]||0)+Number(e.amount||0)); });
@@ -713,7 +706,7 @@ function renderCharts(C){
   $('#donut').innerHTML = top.length ? top.map(([n,v])=>{
     const pct=Math.round(v/tot*100);
     return '<div class="bar-row"><div class="bar-top"><span>'+esc(n)+'</span><span>'+fmt(v)+' ('+pct+'%)</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
-  }).join('') : '<div class="empty">এই মাসে কোনো খরচ নেই।</div>';
+  }).join('') : '<div class="empty">No expenses this month.</div>';
 }
 function renderAccounts(C){
   const accts = S.accounts.filter(a=>!/city bank/i.test(a.name));
@@ -726,7 +719,7 @@ function renderAccounts(C){
 function txRow(r, type){
   const badge = type==='Income'?'<span class="badge inc">Income</span>':type==='Expense'?'<span class="badge exp">Expense</span>':'<span class="badge inv">Invest</span>';
   const docUrl = r.doc_url || (/^https?:\/\//.test(String(r.note||'').trim()) ? String(r.note).trim() : '');
-  const doc = docUrl ? ' <a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener">ছবি</a>' : '';
+  const doc = docUrl ? ' <a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener">Photo</a>' : '';
   return '<tr><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+badge+'</td><td>'+esc(r.category||'')+'</td><td>'+esc(r.details||'')+doc+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>';
 }
 function renderRecent(C){
@@ -737,22 +730,22 @@ function renderRecent(C){
   ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
   $('#recentTx').innerHTML = all.length
     ? '<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+all.map(r=>txRow(r,r._t)).join('')+'</table></div>'
-    : '<div class="empty">কোনো লেনদেন নেই।</div>';
+    : '<div class="empty">No transactions.</div>';
 }
 function renderDaan(C){
   const pills =
-    '<span class="daan-pill">আজ অটো-কাটা<b>'+fmt(C.dailyAuto)+'</b></span>'+
-    '<span class="daan-pill">মোট কাটা হয়েছে<b>'+fmt(C.daanGiven)+'</b></span>'+
-    '<span class="daan-pill">ব্যালেন্স (City Bank)<b>'+fmt(C.cityBal)+'</b></span>'+
-    '<span class="daan-pill">কত দিন চলবে<b>'+C.daysCover+' দিন</b></span>';
+    '<span class="daan-pill">Auto-deducted today<b>'+fmt(C.dailyAuto)+'</b></span>'+
+    '<span class="daan-pill">Total deducted<b>'+fmt(C.daanGiven)+'</b></span>'+
+    '<span class="daan-pill">Balance (City Bank)<b>'+fmt(C.cityBal)+'</b></span>'+
+    '<span class="daan-pill">Days it will last<b>'+C.daysCover+' days</b></span>';
   $('#daanStrip').innerHTML = pills;
   $('#daanCard').innerHTML =
-    '<div class="pill"><span>City Bank ব্যালেন্স</span><b>'+fmt(C.cityBal)+'</b></div>'+
-    '<div class="pill"><span>মাসিক দান (বেতনের ৫%, '+fmt(C.salary)+')</span><b>'+fmt(C.daanMonthly)+'</b></div>'+
-    '<div class="pill"><span>আস-সুন্নাহতে অটো</span><b>'+fmt(C.dailyAuto)+' / দিন</b></div>'+
-    '<div class="pill"><span>বর্তমান ব্যালেন্সে চলবে প্রায়</span><b>'+C.daysCover+' দিন</b></div>'+
-    '<div class="pill"><span>মোট জমা</span><b>'+fmt(C.daanDeposits)+'</b></div>'+
-    '<div class="pill"><span>মোট দান দেওয়া হয়েছে</span><b>'+fmt(C.daanGiven)+'</b></div>';
+    '<div class="pill"><span>City Bank balance</span><b>'+fmt(C.cityBal)+'</b></div>'+
+    '<div class="pill"><span>Monthly donation (5% of salary, '+fmt(C.salary)+')</span><b>'+fmt(C.daanMonthly)+'</b></div>'+
+    '<div class="pill"><span>Auto to As-Sunnah</span><b>'+fmt(C.dailyAuto)+' / day</b></div>'+
+    '<div class="pill"><span>Current balance will last about</span><b>'+C.daysCover+' days</b></div>'+
+    '<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'+
+    '<div class="pill"><span>Total donated</span><b>'+fmt(C.daanGiven)+'</b></div>';
 }
 function renderInvestTab(C){
   const gain = round2(C.invVal-C.invCost);
@@ -760,23 +753,23 @@ function renderInvestTab(C){
   // loan summary cards (live from loans data, never hardcoded)
   const net = round2(C.owedTotal - C.oweTotal);
   $('#loanSumKpis').innerHTML =
-    kpiCard('owed','আমি পাই',fmt(C.owedTotal),'অন্যরা আমাকে দেবে',true,'c-green v-green') +
-    kpiCard('owe','আমি দেব',fmt(C.oweTotal),'আমি অন্যদের দেব',true,'c-red v-red') +
-    kpiCard('loanNet','নিট',(net>=0?'+ ':'- ')+fmt(Math.abs(net)),net>=0?'সব মিলিয়ে আমি পাবো':'সব মিলিয়ে আমি দেবো',true,net>=0?'c-green v-green':'c-red v-red');
+    kpiCard('owed','I Receive',fmt(C.owedTotal),'Others owe me',true,'c-green v-green') +
+    kpiCard('owe','I Owe',fmt(C.oweTotal),'I owe others',true,'c-red v-red') +
+    kpiCard('loanNet','Net',(net>=0?'+ ':'- ')+fmt(Math.abs(net)),net>=0?'Overall I will receive':'Overall I will pay',true,net>=0?'c-green v-green':'c-red v-red');
   $('#investKpis').innerHTML =
     kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',false,'c-navy') +
     kpiCard('invval2','Current Value',fmt(C.invVal),'',false,'c-teal') +
     kpiCard('invgain','Gain / Loss',(gain>=0?'+ ':'- ')+fmt(Math.abs(gain)),'Unrealised ('+pct+'%) vs total cost',false,'c-red') +
     kpiCard('daan','Daan Fund (City Bank)',fmt(C.cityBal),fmt(C.daanMonthly)+' per month from Dec 2026',false,'c-amber');
   const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
-  $('#sipCard').innerHTML = sip.name ? '<div class="pill"><span>ইউনিট</span><b>'+fmt(sip.shares)+'</b></div><div class="pill"><span>গড় দাম</span><b>'+fmt(sip.avg_cost)+'</b></div><div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div><div class="pill"><span>মোট খরচ</span><b>'+fmt(Number(sip.shares||0)*Number(sip.avg_cost||0))+'</b></div><div class="pill"><span>বর্তমান মূল্য</span><b>'+fmt(Number(sip.shares||0)*Number(sip.current_price||0))+'</b></div><div class="note">SIP '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' টাকা প্রতি মাসে, মাসের '+settingsGet('sip_day','15')+' তারিখে।</div>' : '<div class="empty">SIP ডেটা এখনো মাইগ্রেট হয়নি।</div>';
+  $('#sipCard').innerHTML = sip.name ? '<div class="pill"><span>Units</span><b>'+fmt(sip.shares)+'</b></div><div class="pill"><span>Avg. price</span><b>'+fmt(sip.avg_cost)+'</b></div><div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div><div class="pill"><span>Total cost</span><b>'+fmt(Number(sip.shares||0)*Number(sip.avg_cost||0))+'</b></div><div class="pill"><span>Current value</span><b>'+fmt(Number(sip.shares||0)*Number(sip.current_price||0))+'</b></div><div class="note">SIP '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' Taka every month, on the '+settingsGet('sip_day','15')+'th.</div>' : '<div class="empty">SIP data not migrated yet.</div>';
   const shares = S.investments.filter(x=>!/shanta/i.test(x.name||''));
-  $('#bracCard').innerHTML = shares.length ? shares.map(s=>'<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+'টি)</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('') : '<div class="empty">শেয়ার ডেটা এখনো মাইগ্রেট হয়নি।</div>';
+  $('#bracCard').innerHTML = shares.length ? shares.map(s=>'<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+' shares)</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('') : '<div class="empty">Share data not migrated yet.</div>';
   $('#holdingsTable').innerHTML = S.investments.length ? '<div class="table-wrap"><table class="table-wide"><tr><th>Investment</th><th class="num">Qty</th><th class="num">Avg Cost</th><th class="num">Total Cost</th><th class="num">Price/NAV</th><th class="num">Value</th><th class="num">Gain/Loss</th></tr>'
     + S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)); return '<tr><td>'+esc(s.name)+'</td><td class="num">'+fmt(s.shares)+'</td><td class="num">'+fmt(s.avg_cost)+'</td><td class="num">'+fmt(cost)+'</td><td class="num">'+fmt(s.current_price)+'</td><td class="num">'+fmt(val)+'</td><td class="num">'+fmt(val-cost)+'</td></tr>'; }).join('')
     + '<tr><td><b>Total active</b></td><td></td><td></td><td class="num"><b>'+fmt(C.invCost)+'</b></td><td></td><td class="num"><b>'+fmt(C.invVal)+'</b></td><td class="num"><b>'+fmt(gain)+'</b></td></tr></table></div>'
-    : '<div class="empty">হোল্ডিং ডেটা এখনো মাইগ্রেট হয়নি।</div>';
-  $('#portfolioTrend').innerHTML = '<div class="empty">পোর্টফোলিও ট্রেন্ড Phase 3-এ আসবে (Price History মাইগ্রেশনের পর)।</div>';
+    : '<div class="empty">Holding data not migrated yet.</div>';
+  $('#portfolioTrend').innerHTML = '<div class="empty">Portfolio trend coming in Phase 3 (after Price History migration).</div>';
   const sipDay = Number(settingsGet('sip_day','15'))||15, sipAmt = Number(settingsGet('sip_amount','2000'))||2000, sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
   let up = C.upcomingDivs.map(d=>'<div class="pill"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
   up += '<div class="pill"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
@@ -785,7 +778,7 @@ function renderInvestTab(C){
 }
 function renderLoans(C){
   const docFor = name => { const rows=S.loans.filter(l=>l.person===name&&l.doc_url).sort((a,b)=>String(b.date).localeCompare(String(a.date))); return rows.length?rows[0].doc_url:null; };
-  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill"><span>'+esc(p.name)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener">ছবি</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">কেউ নেই।</div>';
+  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill"><span>'+esc(p.name)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener">Photo</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">Nobody.</div>';
   $('#owedList').innerHTML = list(C.owedList) + (C.owedList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>':'');
   $('#oweList').innerHTML = list(C.oweList) + (C.oweList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div><div class="note">Loan movements this month are tracked in the Loan section.</div>':'');
 }
@@ -798,16 +791,16 @@ function renderMarket(C){
     kpiCard('ds30','DS30',ds30?fmt(ds30.value):'-',ds30?String(ds30.change||''):'',false,'c-purple') +
     kpiCard('turn','Turnover',turn?fmt(turn.value)+' mn':'-',turn?String(turn.note||turn.change||''):'',false,'c-amber');
   if(!S.market.length){
-    $('#marketSummary').innerHTML='<div class="empty">মার্কেট ডেটা এখনো মাইগ্রেট হয়নি - Phase 3-এ আসবে।</div>';
-    $('#marketBuy').innerHTML='<div class="empty">Phase 3-এ আসবে।</div>';
-    $('#marketHoldings').innerHTML='<div class="empty">Phase 3-এ আসবে।</div>';
+    $('#marketSummary').innerHTML='<div class="empty">Market data not migrated yet - coming in Phase 3.</div>';
+    $('#marketBuy').innerHTML='<div class="empty">Coming in Phase 3.</div>';
+    $('#marketHoldings').innerHTML='<div class="empty">Coming in Phase 3.</div>';
     return;
   }
-  $('#marketSummary').innerHTML='<div class="empty">মার্কেট সারাংশ দেখানো হচ্ছে।</div>';
+  $('#marketSummary').innerHTML='<div class="empty">Showing market summary.</div>';
   const buys = S.market.filter(r=>r.verdict && /^(নজরে রাখার মতো|শক্তিশালী|কেনা)/.test(String(r.verdict)));
-  $('#marketBuy').innerHTML = buys.length ? buys.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+' ('+esc(r.history||'')+' ইতিহাস)</span></div><div class="note">'+esc(String(r.reason||'').split('।')[0]+'।')+'<br>মতামত: '+esc(r.verdict)+'</div>').join('') : '<div class="empty">আজ কোনো শক্তিশালী কেনার সাজেশন নেই।</div>';
+  $('#marketBuy').innerHTML = buys.length ? buys.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+' ('+esc(r.history||'')+' history)</span></div><div class="note">'+esc(String(r.reason||'').split('।')[0]+'।')+'<br>Verdict: '+esc(r.verdict)+'</div>').join('') : '<div class="empty">No strong buy suggestions today.</div>';
   const holds = S.market.filter(r=>r.section==='holdings');
-  $('#marketHoldings').innerHTML = holds.length ? holds.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+'</span><b>'+esc(r.gain_pct||'')+'</b></div>').join('') : '<div class="empty">কোনো ডেটা নেই।</div>';
+  $('#marketHoldings').innerHTML = holds.length ? holds.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+'</span><b>'+esc(r.gain_pct||'')+'</b></div>').join('') : '<div class="empty">No data.</div>';
 }
 function renderTicker(C){
   const msgs=[];
@@ -830,8 +823,11 @@ function renderTicker(C){
 function openModal(html){
   $('#modalRoot').innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button>'+html+'</div></div>';
 }
-function openSheet(html){
-  $('#modalRoot').innerHTML = '<div class="sheet-bg" onclick="if(event.target===this)closeModal()"><div class="sheet">'+html+'</div></div>';
+function openFabMenu(){
+  $('#modalRoot').innerHTML = '<div class="fabmenu-bg" onclick="if(event.target===this)closeModal()"></div><div class="fabmenu"><div class="pm-row">'
+    +'<button class="pm-btn pm-in" onclick="openEntryForm(\'income\')"><span class="pm-sign">+</span><span class="pm-label">Income</span></button>'
+    +'<button class="pm-btn pm-out" onclick="openEntryForm(\'expense\')"><span class="pm-sign">-</span><span class="pm-label">Expense</span></button>'
+    +'</div></div>';
 }
 function closeModal(){ $('#modalRoot').innerHTML=''; }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
@@ -844,7 +840,7 @@ function openKpiModal(id, C){
     h='<h2>Income - '+monthLabel(S.selectedMonth)+'</h2>'+pills(Object.entries(by).map(([k,v])=>[k,fmt(v)]))+'<h3>Last 5</h3>'+last5(monthRows(S.income)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>All time income</span><b>'+fmt(C.allInc)+'</b></div>';
   } else if(id==='expense'){
     const by={}; monthRows(S.expenses).forEach(r=>{ by[r.category]=round2((by[r.category]||0)+Number(r.amount||0)); });
-    h='<h2>Expense - '+monthLabel(S.selectedMonth)+'</h2><div class="note">সব ক্যাটাগরি (ভাড়া, মেস খরচসহ) - মোট খরচ। গতির সতর্কতা শুধু পার্সোনাল ক্যাটাগরির জন্য।</div>'+pills(Object.entries(by).map(([k,v])=>[k,fmt(v)]))+'<h3>Last 5</h3>'+last5(monthRows(S.expenses)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>All time expense</span><b>'+fmt(C.allExp)+'</b></div>';
+    h='<h2>Expense - '+monthLabel(S.selectedMonth)+'</h2><div class="note">All categories (including rent and mess) - total expense. Pace warnings apply only to personal categories.</div>'+pills(Object.entries(by).map(([k,v])=>[k,fmt(v)]))+'<h3>Last 5</h3>'+last5(monthRows(S.expenses)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>All time expense</span><b>'+fmt(C.allExp)+'</b></div>';
   } else if(id==='invest'){
     const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
     const sipCost = round2(Number(sip.shares||0)*Number(sip.avg_cost||0));
@@ -853,15 +849,15 @@ function openKpiModal(id, C){
     const bracCost = round2(brac.reduce((a,x)=>a+Number(x.shares||0)*Number(x.avg_cost||0),0));
     const bracVal = round2(brac.reduce((a,x)=>a+Number(x.shares||0)*Number(x.current_price||0),0));
     const lastInv = last5(S.investTx);
-    h='<h2>মোট বিনিয়োগ</h2><div class="note">তোমার সব বিনিয়োগের মোট হিসাব (সব সময়ের)।</div>'
-      +'<div class="pill"><span>Shanta SIP খরচ</span><b>'+fmt(sipCost)+'</b></div>'
-      +'<div class="pill"><span>Shanta SIP বর্তমান মূল্য</span><b>'+fmt(sipVal)+'</b></div>'
-      +'<div class="pill"><span>BRAC EPL খরচ</span><b>'+fmt(bracCost)+'</b></div>'
-      +'<div class="pill"><span>BRAC EPL বর্তমান মূল্য</span><b>'+fmt(bracVal)+'</b></div>'
-      +'<div class="pill"><span><b>মোট খরচ</b></span><b>'+fmt(C.invCost)+'</b></div>'
-      +'<div class="pill"><span><b>মোট বর্তমান মূল্য</b></span><b>'+fmt(C.invVal)+'</b></div>'
-      +'<div class="pill"><span>'+monthLabel(S.selectedMonth)+' নতুন বিনিয়োগ</span><b>'+fmt(C.investM)+'</b></div>'
-      +'<h3>Last 5</h3>'+(lastInv.length?lastInv.map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join(''):'<div class="empty">এখনো কোনো বিনিয়োগের এন্ট্রি নেই।</div>');
+    h='<h2>Total Investment</h2><div class="note">Your total investment across all time.</div>'
+      +'<div class="pill"><span>Shanta SIP cost</span><b>'+fmt(sipCost)+'</b></div>'
+      +'<div class="pill"><span>Shanta SIP current value</span><b>'+fmt(sipVal)+'</b></div>'
+      +'<div class="pill"><span>BRAC EPL cost</span><b>'+fmt(bracCost)+'</b></div>'
+      +'<div class="pill"><span>BRAC EPL current value</span><b>'+fmt(bracVal)+'</b></div>'
+      +'<div class="pill"><span><b>Total cost</b></span><b>'+fmt(C.invCost)+'</b></div>'
+      +'<div class="pill"><span><b>Total current value</b></span><b>'+fmt(C.invVal)+'</b></div>'
+      +'<div class="pill"><span>'+monthLabel(S.selectedMonth)+' new investment</span><b>'+fmt(C.investM)+'</b></div>'
+      +'<h3>Last 5</h3>'+(lastInv.length?lastInv.map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join(''):'<div class="empty">No investment entries yet.</div>');
   } else if(id==='savings'){
     const months=[...S.months].reverse();
     h='<h2>Savings per month</h2>'+months.map(k=>{ const inc=S.income.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const ex=S.expenses.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const iv=S.investTx.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); return '<div class="pill"><span>'+monthLabel(k)+'</span><b>'+fmt(inc-ex-iv)+'</b></div>'; }).join('');
@@ -879,9 +875,9 @@ function openKpiModal(id, C){
     h='<h2>People You Owe</h2>'+C.oweList.map(p=>'<div class="pill"><span>'+esc(p.name)+'</span><b>'+fmt(p.amount)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div>';
   } else if(id==='loanNet'){
     const net = round2(C.owedTotal - C.oweTotal);
-    h='<h2>নিট লোন</h2><div class="pill"><span>আমি পাই</span><b>'+fmt(C.owedTotal)+'</b></div><div class="pill"><span>আমি দেব</span><b>'+fmt(C.oweTotal)+'</b></div><div class="pill"><span><b>নিট</b></span><b>'+(net>=0?'+ ':'- ')+fmt(Math.abs(net))+'</b></div><div class="note">'+(net>=0?'সব মিলিয়ে তুমি পাবে।':'সব মিলিয়ে তুমি দেবে।')+'</div>';
+    h='<h2>Net Loan</h2><div class="pill"><span>I Receive</span><b>'+fmt(C.owedTotal)+'</b></div><div class="pill"><span>I Owe</span><b>'+fmt(C.oweTotal)+'</b></div><div class="pill"><span><b>Net</b></span><b>'+(net>=0?'+ ':'- ')+fmt(Math.abs(net))+'</b></div><div class="note">'+(net>=0?'Overall you will receive.':'Overall you will pay.')+'</div>';
   } else if(id==='budget' || id==='remaining'){
-    h='<h2>Monthly Budget - all categories</h2>'+Object.entries(C.perCat).map(([n,c])=>'<div class="pill"><span>'+esc(n)+'</span><b>'+fmt(c.spent)+' / '+fmt(c.budget)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.budgetSpent)+' / '+fmt(C.budgetTotal)+'</b></div><div class="note">ভাড়া, মেস বাজার, মেস আদারস বাজেটে ধরা হয়, কিন্তু গতির সতর্কতা দেয় না (মাসে একবারের খরচ)। বদলাতে চাইলে মেনু → বাজেট সেটিংস।</div>';
+    h='<h2>Monthly Budget - all categories</h2>'+Object.entries(C.perCat).map(([n,c])=>'<div class="pill"><span>'+esc(n)+'</span><b>'+fmt(c.spent)+' / '+fmt(c.budget)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.budgetSpent)+' / '+fmt(C.budgetTotal)+'</b></div><div class="note">Rent, mess groceries and mess others count in the budget but do not trigger pace warnings (once-a-month expenses). To change, go to Menu → Settings → Budget Settings.</div>';
   } else { return; }
   openModal(h);
 }
@@ -891,12 +887,12 @@ function openTodayModal(){
   const exp = S.expenses.filter(r=>r.date===today);
   const ti = round2(inc.reduce((a,r)=>a+Number(r.amount||0),0));
   const te = round2(exp.reduce((a,r)=>a+Number(r.amount||0),0));
-  let h='<h2>আজকের খরচ ('+dMon(todayDhaka())+')</h2>'
-    +'<span class="daan-pill">আজকের আয়<b>'+fmt(ti)+'</b></span>'
-    +'<span class="daan-pill">আজকের খরচ<b>'+fmt(te)+'</b></span>'
-    +'<span class="daan-pill">আজকের সঞ্চয়<b>'+fmt(round2(ti-te))+'</b></span>';
+  let h='<h2>Today\'s Expense ('+dMon(todayDhaka())+')</h2>'
+    +'<span class="daan-pill">Today\'s Income<b>'+fmt(ti)+'</b></span>'
+    +'<span class="daan-pill">Today\'s Expense<b>'+fmt(te)+'</b></span>'
+    +'<span class="daan-pill">Today\'s Savings<b>'+fmt(round2(ti-te))+'</b></span>';
   const rows=[...inc.map(r=>({...r,_t:'Income'})),...exp.map(r=>({...r,_t:'Expense'}))];
-  h += rows.length ? '<div class="table-wrap"><table><tr><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.category)+'</td><td>'+esc(r.details||'')+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>').join('')+'</table></div>' : '<div class="empty">আজ কোনো transaction নাই।</div>';
+  h += rows.length ? '<div class="table-wrap"><table><tr><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.category)+'</td><td>'+esc(r.details||'')+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>').join('')+'</table></div>' : '<div class="empty">No transactions today.</div>';
   openModal(h);
 }
 
@@ -907,10 +903,10 @@ const EXP_CATS = ()=> S.categories.filter(c=>c.kind!=='income').map(c=>c.name);
 function opt(list, sel){ return list.map(v=>'<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(v)+'</option>').join(''); }
 // Source (account) select: always starts with an empty "pick one" option so the
 // user MUST actively choose a source. No pre-selected default.
-function optSrc(list){ return '<option value="">সোর্স বাছুন...</option>'+opt(list); }
+function optSrc(list){ return '<option value="">Choose source...</option>'+opt(list); }
 function acctExists(name){ return S.accounts.some(a=>a.name===name); }
 function entryTabsHtml(){
-  const types=[['expense','খরচ'],['income','আয়'],['transfer','ট্রান্সফার'],['loan','লোন'],['daan','দান']];
+  const types=[['expense','Expense'],['income','Income'],['transfer','Transfer'],['loan','Loan'],['daan','Donation']];
   return '<div class="entry-tabs" id="entryTabs">'+types.map(([v,l])=>'<button data-form="'+v+'"'+(v===entryType?' class="active"':'')+'>'+l+'</button>').join('')+'</div>';
 }
 /* ================= receipt image (Supabase Storage, compressed) ================= */
@@ -952,12 +948,12 @@ function onEntryImagePicked(input){
   const f = input.files && input.files[0];
   const prev = $('#imgPreview');
   if(!f){ entryImage = null; if(prev) prev.innerHTML=''; return; }
-  if(prev) prev.innerHTML = '<div class="note">ছবি প্রসেস হচ্ছে...</div>';
+  if(prev) prev.innerHTML = '<div class="note">Processing image...</div>';
   compressImage(f).then(blob=>{
     entryImage = blob;
     const url = URL.createObjectURL(blob);
-    if(prev) prev.innerHTML = '<img src="'+url+'" style="max-width:100%;border-radius:10px;margin-top:8px" alt="receipt preview"><div class="note">সাইজ: '+Math.round(blob.size/1024)+' KB (আগে '+Math.round(f.size/1024)+' KB) • লেখা পরিষ্কার আছে কি না দেখে নিন।</div>';
-  }).catch(()=>{ entryImage = f; if(prev) prev.innerHTML = '<div class="note">ছবি আপলোডের জন্য তৈরি।</div>'; });
+    if(prev) prev.innerHTML = '<img src="'+url+'" style="max-width:100%;border-radius:10px;margin-top:8px" alt="receipt preview"><div class="note">Size: '+Math.round(blob.size/1024)+' KB (was '+Math.round(f.size/1024)+' KB). Check that the text is still clear.</div>';
+  }).catch(()=>{ entryImage = f; if(prev) prev.innerHTML = '<div class="note">Image ready to upload.</div>'; });
 }
 async function uploadEntryImage(){
   if(!entryImage) return null;
@@ -969,15 +965,11 @@ async function uploadEntryImage(){
   return data.publicUrl;
 }
 function openEntryMenu(){
-  openSheet('<div class="sheet-handle"></div><button class="close" onclick="closeModal()">✕</button><h2>নতুন এন্ট্রি দিন</h2>'
-    +'<div class="pm-row">'
-    +'<button class="pm-btn pm-in" onclick="openEntryForm(\'income\')"><span class="pm-sign">+</span><span class="pm-label">আয়</span></button>'
-    +'<button class="pm-btn pm-out" onclick="openEntryForm(\'expense\')"><span class="pm-sign">-</span><span class="pm-label">খরচ</span></button>'
-    +'</div>');
+  openFabMenu();
 }
 function openEntryForm(type){
   entryType = type;
-  openModal('<h2>নতুন এন্ট্রি দিন</h2>'+entryTabsHtml()+'<form id="entryForm" novalidate></form>');
+  openModal('<h2>Add New Entry</h2>'+entryTabsHtml()+'<form id="entryForm" novalidate></form>');
   bindEntryModal();
   renderEntryForm();
 }
@@ -992,51 +984,51 @@ function renderEntryForm(){
   const today = dstr(todayDhaka());
   let h='';
   if(entryType==='expense'){
-    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
-      +'<label>ক্যাটাগরি</label><select id="f_category">'+opt(EXP_CATS())+'</select>'
-      +'<label>বিবরণ</label><input id="f_details" placeholder="যেমন: lunch - bonruti">'
-      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
-      +'<label>পেমেন্ট মাধ্যম</label><select id="f_method">'+opt(['cash','Brac','Nagad','DBBL','bKash','City Bank','netBanking'],'cash')+'</select>'
-      +'<label>সোর্স (অ্যাকাউন্ট) (ব্যালেন্স থেকে কাটবে) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>'
-      +'<label class="check-row"><input type="checkbox" id="f_onetime"> One-time খরচ (বাজেট/গতির হিসাবে ধরবে না)</label>'
-      +'<label>ডকুমেন্ট লিংক (যদি থাকে)</label><input id="f_doc" placeholder="https://...">';
+    h = '<label>Date</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>Category</label><select id="f_category">'+opt(EXP_CATS())+'</select>'
+      +'<label>Details</label><input id="f_details" placeholder="e.g. lunch - bread roll">'
+      +'<label>Amount</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>Payment method</label><select id="f_method">'+opt(['cash','Brac','Nagad','DBBL','bKash','City Bank','netBanking'],'cash')+'</select>'
+      +'<label>Source (account) (will be deducted from balance) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label class="check-row"><input type="checkbox" id="f_onetime"> One-time expense (excluded from budget/pace)</label>'
+      +'<label>Document link (if any)</label><input id="f_doc" placeholder="https://...">';
   } else if(entryType==='income'){
     const cats=[...new Set(S.income.map(r=>r.category))];
-    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
-      +'<label>ক্যাটাগরি</label><input id="f_category" list="incCats" value="Salary" placeholder="Salary / Dividend / Refund"><datalist id="incCats">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'
-      +'<label>বিবরণ</label><input id="f_details" placeholder="যেমন: PTCPI Salary for November-2026">'
-      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
-      +'<label>সোর্স (অ্যাকাউন্ট) (ব্যালেন্সে যোগ হবে) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>';
+    h = '<label>Date</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>Category</label><input id="f_category" list="incCats" value="Salary" placeholder="Salary / Dividend / Refund"><datalist id="incCats">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'
+      +'<label>Details</label><input id="f_details" placeholder="e.g. PTCPI Salary for November-2026">'
+      +'<label>Amount</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>Source (account) (will be added to balance) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>';
   } else if(entryType==='transfer'){
-    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
-      +'<label>কোন অ্যাকাউন্ট থেকে *</label><select id="f_from" required>'+optSrc(ACCT_NAMES())+'</select>'
-      +'<label>কোন অ্যাকাউন্টে *</label><select id="f_to" required>'+optSrc(ACCT_NAMES())+'</select>'
-      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
-      +'<label>নোট</label><input id="f_details" placeholder="যেমন: Brac to Cash">';
+    h = '<label>Date</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>From which account *</label><select id="f_from" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label>To which account *</label><select id="f_to" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label>Amount</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>Note</label><input id="f_details" placeholder="e.g. Brac to Cash">';
   } else if(entryType==='loan'){
     const people=[...new Set([...S.loanPeople.map(p=>p.name), ...S.loans.map(l=>l.person)])];
-    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
-      +'<label>ধরন</label><select id="f_type"><option value="Lent">ধার দিলাম (Lent)</option><option value="Received Back">ফেরত পেলাম (Received Back)</option><option value="Borrowed">ধার নিলাম (Borrowed)</option><option value="Repayment">ফেরত দিলাম (Repayment)</option></select>'
-      +'<label>ব্যক্তি</label><input id="f_person" list="loanPeople" placeholder="নাম লিখুন"><datalist id="loanPeople">'+people.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist>'
-      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
-      +'<label>সোর্স (অ্যাকাউন্ট) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>'
-      +'<label>নোট</label><input id="f_details">'
-      +'<label>ডকুমেন্ট লিংক (যদি থাকে)</label><input id="f_doc" placeholder="https://...">';
+    h = '<label>Date</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>Type</label><select id="f_type"><option value="Lent">Lent</option><option value="Received Back">Received Back</option><option value="Borrowed">Borrowed</option><option value="Repayment">Repayment</option></select>'
+      +'<label>Person</label><input id="f_person" list="loanPeople" placeholder="Enter name"><datalist id="loanPeople">'+people.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist>'
+      +'<label>Amount</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>Source (account) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label>Note</label><input id="f_details">'
+      +'<label>Document link (if any)</label><input id="f_doc" placeholder="https://...">';
   } else if(entryType==='daan'){
-    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
-      +'<label>ধরন</label><select id="f_type"><option value="deposit">জমা (Deposit)</option><option value="donation">দান (Donation)</option><option value="fee">চার্জ (Fee)</option></select>'
-      +'<label>সোর্স (অ্যাকাউন্ট)</label><select disabled><option>City Bank (দান ফান্ড)</option></select>'
-      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
-      +'<label>সেকশন</label><input id="f_details" placeholder="যেমন: As-Sunnah / Skill Development">'
-      +'<label>নোট</label><input id="f_note">';
+    h = '<label>Date</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>Type</label><select id="f_type"><option value="deposit">Deposit</option><option value="donation">Donation</option><option value="fee">Fee</option></select>'
+      +'<label>Source (account)</label><select disabled><option>City Bank (Donation Fund)</option></select>'
+      +'<label>Amount</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>Section</label><input id="f_details" placeholder="e.g. As-Sunnah / Skill Development">'
+      +'<label>Note</label><input id="f_note">';
   }
-  h += '<label>মেমো / রসিদের ছবি (যদি থাকে)</label><input type="file" id="f_img" accept="image/*" onchange="onEntryImagePicked(this)"><div id="imgPreview"></div>';
-  h += '<button class="btn-primary" type="submit">এন্ট্রি সেভ করুন</button>';
+  h += '<label>Memo / receipt photo (if any)</label><input type="file" id="f_img" accept="image/*" onchange="onEntryImagePicked(this)"><div id="imgPreview"></div>';
+  h += '<button class="btn-primary" type="submit">Save Entry</button>';
   form.innerHTML = h;
 }
 async function updateAccount(name, delta){
   const a = S.accounts.find(x=>x.name===name);
-  if(!a) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি: '+name);
+  if(!a) throw new Error('Account not found: '+name);
   const nb = round2(Number(a.balance||0)+delta);
   const { error } = await sb.from('accounts').update({balance:nb, updated_at:new Date().toISOString()}).eq('id', a.id);
   if(error) throw error;
@@ -1049,42 +1041,42 @@ async function submitEntry(e){
   try{
     const date = $('#f_date').value;
     const amount = Number($('#f_amount').value);
-    if(!date || !(amount>0)){ toast('তারিখ আর টাকা ঠিক করে দিন।'); btn.disabled=false; return; }
+    if(!date || !(amount>0)){ toast('Please check the date and amount.'); btn.disabled=false; return; }
     let imgUrl = null;
     if(entryImage){
       try{ imgUrl = await uploadEntryImage(); }
-      catch(err){ toast('ছবি আপলোড হয়নি: '+err.message+'। এন্ট্রি ছবি ছাড়াই সেভ হচ্ছে।'); }
+      catch(err){ toast('Photo upload failed: '+err.message+'. Entry is saving without a photo.'); }
     }
     if(entryType==='expense'){
       const category=$('#f_category').value, details=$('#f_details').value.trim(), method=$('#f_method').value, account=$('#f_account').value;
-      if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
-      if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      if(!account){ toast('Please choose a source (account).'); btn.disabled=false; return; }
+      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled=false; return; }
       const one = $('#f_onetime').checked, doc=imgUrl||($('#f_doc').value.trim()||null);
       const { error } = await sb.from('expenses').insert({date, category, details, amount, payment_method:method, account, is_one_time:one, doc_url:doc});
       if(error) throw error;
       await updateAccount(account, -amount);
     } else if(entryType==='income'){
       const category=$('#f_category').value.trim(), details=$('#f_details').value.trim(), account=$('#f_account').value;
-      if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
-      if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      if(!account){ toast('Please choose a source (account).'); btn.disabled=false; return; }
+      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled=false; return; }
       const { error } = await sb.from('income').insert({date, category, details, amount, account, note: imgUrl});
       if(error) throw error;
       await updateAccount(account, amount);
     } else if(entryType==='transfer'){
       const from=$('#f_from').value, to=$('#f_to').value, note0=$('#f_details').value.trim();
       const note = imgUrl ? (note0 ? note0+' '+imgUrl : imgUrl) : note0;
-      if(!from || !to){ toast('কোন অ্যাকাউন্ট থেকে আর কোন অ্যাকাউন্টে, দুটোই দিতে হবে।'); btn.disabled=false; return; }
-      if(!acctExists(from) || !acctExists(to)){ toast('অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
-      if(from===to){ toast('দুটো অ্যাকাউন্ট আলাদা হতে হবে।'); btn.disabled=false; return; }
+      if(!from || !to){ toast('Please choose both the from and to accounts.'); btn.disabled=false; return; }
+      if(!acctExists(from) || !acctExists(to)){ toast('Account not found.'); btn.disabled=false; return; }
+      if(from===to){ toast('The two accounts must be different.'); btn.disabled=false; return; }
       const { error } = await sb.from('transfers').insert({date, from_account:from, to_account:to, amount, note});
       if(error) throw error;
       await updateAccount(from, -amount);
       await updateAccount(to, amount);
     } else if(entryType==='loan'){
       const type=$('#f_type').value, person=$('#f_person').value.trim(), account=$('#f_account').value, note=$('#f_details').value.trim(), doc=imgUrl||($('#f_doc').value.trim()||null);
-      if(!person){ toast('ব্যক্তির নাম দিন।'); btn.disabled=false; return; }
-      if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
-      if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      if(!person){ toast('Please enter the person\'s name.'); btn.disabled=false; return; }
+      if(!account){ toast('Please choose a source (account).'); btn.disabled=false; return; }
+      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled=false; return; }
       const { error } = await sb.from('loans').insert({date, type, person, amount, account, note, doc_url:doc});
       if(error) throw error;
       if(!S.loanPeople.some(p=>p.name===person)){
@@ -1096,26 +1088,26 @@ async function submitEntry(e){
     } else if(entryType==='daan'){
       const type=$('#f_type').value, section=$('#f_details').value.trim(), note0=$('#f_note').value.trim();
       const note = imgUrl ? (note0 ? note0+' '+imgUrl : imgUrl) : note0;
-      if(!acctExists('City Bank')){ toast('City Bank অ্যাকাউন্ট পাওয়া যায়নি, তাই দান সেভ করা যাবে না।'); btn.disabled=false; return; }
+      if(!acctExists('City Bank')){ toast('City Bank account not found, so the donation cannot be saved.'); btn.disabled=false; return; }
       const { error } = await sb.from('daan_fund').insert({date, type, amount, section, note});
       if(error) throw error;
       const delta = type==='deposit' ? amount : -amount;
       await updateAccount('City Bank', delta);
     }
-    toast('এন্ট্রি হয়েছে।');
+    toast('Entry saved.');
     entryImage = null;
     closeModal();
     await loadAll();
-  }catch(err){ toast('হয়নি: '+err.message); }
+  }catch(err){ toast('Failed: '+err.message); }
   btn.disabled=false;
 }
 
 /* ================= settings modals ================= */
 function openBudgetSettings(){
   const rows = S.categories.filter(c=>c.kind!=='income').map(c=>{
-    return '<div class="toggle-row"><span>'+esc(c.name)+'<br><span style="font-size:12px;color:var(--muted)">বাজেট: </span><input type="number" step="1" min="0" value="'+Number(c.monthly_budget||0)+'" data-budget="'+c.id+'" style="width:110px;display:inline-block;padding:6px 8px"></span><label class="switch" title="মাসে একবারের খরচ হলে অন করুন"><input type="checkbox" data-fixed="'+c.id+'" '+(c.is_fixed?'checked':'')+'><span class="slider"></span></label></div>';
+    return '<div class="toggle-row"><span>'+esc(c.name)+'<br><span style="font-size:12px;color:var(--muted)">Budget: </span><input type="number" step="1" min="0" value="'+Number(c.monthly_budget||0)+'" data-budget="'+c.id+'" style="width:110px;display:inline-block;padding:6px 8px"></span><label class="switch" title="Turn on if this is a once-a-month expense"><input type="checkbox" data-fixed="'+c.id+'" '+(c.is_fixed?'checked':'')+'><span class="slider"></span></label></div>';
   }).join('');
-  openModal('<h2>বাজেট সেটিংস</h2><div class="note">সুইচ অন থাকলে ঐ ক্যাটাগরি "মাসে একবারের খরচ" - গতির সতর্কতা দেবে না, তবে বাজেটে ঠিকই ধরা থাকবে। বাজেটের টাকা এখানেই বদলানো যাবে।</div>'+rows+'<h3>নতুন ক্যাটাগরি যোগ করুন</h3><label>নাম</label><input id="newCatName" placeholder="যেমন: Gifts & Donations"><label>মাসিক বাজেট</label><input id="newCatBudget" type="number" min="0" value="0"><button class="btn-primary" onclick="saveBudgetSettings()">সেভ করুন</button>');
+  openModal('<h2>Budget Settings</h2><div class="note">If the switch is on, that category counts as a once-a-month expense: no pace warning, but it still counts in the budget. You can change the budget amount here.</div>'+rows+'<h3>Add a new category</h3><label>Name</label><input id="newCatName" placeholder="e.g. Gifts & Donations"><label>Monthly budget</label><input id="newCatBudget" type="number" min="0" value="0"><button class="btn-primary" onclick="saveBudgetSettings()">Save</button>');
 }
 async function saveBudgetSettings(){
   const ups=[];
@@ -1127,7 +1119,7 @@ async function saveBudgetSettings(){
     ups.push(sb.from('categories').insert({name:newName, monthly_budget:nb, is_fixed:false, kind:'expense', sort_order:99}));
   }
   await Promise.all(ups);
-  closeModal(); toast('বাজেট সেটিংস সেভ হয়েছে।'); await loadAll();
+  closeModal(); toast('Budget settings saved.'); await loadAll();
 }
 /* ================= app settings (report / backup / about) ================= */
 function downloadFile(name, content, type){
@@ -1178,7 +1170,7 @@ function downloadMonthReport(){
   monthRows(S.daan).forEach(r=>L.push([r.date, r.type, r.amount, r.section||'', r.note||'']));
   const csv = L.map(r=>r.map(csvCell).join(',')).join('\n');
   downloadFile('finance-report-'+S.selectedMonth+'.csv', '\ufeff'+csv, 'text/csv;charset=utf-8');
-  toast('রিপোর্ট ডাউনলোড হচ্ছে।');
+  toast('Downloading report.');
 }
 function exportAllData(){
   const data = {
@@ -1193,28 +1185,28 @@ function exportAllData(){
     special_days: S.specialDays, market_analysis: S.market, settings: S.settings
   };
   downloadFile('finance-backup-'+dstr(todayDhaka())+'.json', JSON.stringify(data, null, 2), 'application/json');
-  toast('ব্যাকআপ ডাউনলোড হচ্ছে।');
+  toast('Downloading backup.');
 }
 async function importBackupFile(input){
   const f = input.files && input.files[0];
   if(!f) return;
   let data;
   try{ data = JSON.parse(await f.text()); }
-  catch(e){ toast('ফাইলটা পড়া যায়নি। JSON ব্যাকআপ ফাইল দিন।'); input.value=''; return; }
+  catch(e){ toast('Could not read the file. Please choose a JSON backup file.'); input.value=''; return; }
   const tables = ['accounts','categories','expenses','income','invest_tx','transfers','loans','loan_people','daan_fund','investments','dividends','notes','special_days','market_analysis'];
   const ok = data && typeof data==='object' && tables.some(t=>Array.isArray(data[t]));
-  if(!ok){ toast('এটা সঠিক ব্যাকআপ ফাইল মনে হচ্ছে না।'); input.value=''; return; }
+  if(!ok){ toast('This does not look like a valid backup file.'); input.value=''; return; }
   const counts = tables.filter(t=>Array.isArray(data[t])).map(t=>t+': '+data[t].length).join(', ');
-  if(!confirm('ব্যাকআপ থেকে ডেটা ফেরানো হবে? এখনকার সব ডেটা মুছে ব্যাকআপের ডেটা বসবে।\n\n'+counts)){ input.value=''; return; }
+  if(!confirm('Restore data from backup? All current data will be deleted and replaced with the backup data.\n\n'+counts)){ input.value=''; return; }
   try{
     for(const t of tables){
       if(!Array.isArray(data[t])) continue;
       const rows = data[t].map(r=>{ const c={...r}; delete c.created_at; delete c.updated_at; return c; });
       const del = await sb.from(t).delete().neq('id','00000000-0000-0000-0000-000000000000');
-      if(del.error) throw new Error(t+' মুছতে সমস্যা: '+del.error.message);
+      if(del.error) throw new Error(t+' failed to delete: '+del.error.message);
       if(rows.length){
         const ins = await sb.from(t).insert(rows);
-        if(ins.error) throw new Error(t+' লিখতে সমস্যা: '+ins.error.message);
+        if(ins.error) throw new Error(t+' failed to write: '+ins.error.message);
       }
     }
     if(data.settings && typeof data.settings==='object'){
@@ -1222,34 +1214,36 @@ async function importBackupFile(input){
         await sb.from('settings').upsert({key:k, value:String(v)}, {onConflict:'key'});
       }
     }
-    toast('ব্যাকআপ ফেরানো হয়েছে।');
+    toast('Backup restored.');
     closeModal();
     await loadAll();
   }catch(err){
-    toast('ইমপোর্ট হয়নি: '+err.message);
+    toast('Import failed: '+err.message);
   }
   input.value='';
 }
 function openSettings(){
-  openModal('<h2>সেটিংস</h2>'
-    +'<h3>রিপোর্ট</h3>'
-    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="downloadMonthReport()">মাসের রিপোর্ট ডাউনলোড (CSV) - '+esc(monthLabel(S.selectedMonth))+'</button>'
-    +'<h3>ডেটা ব্যাকআপ</h3>'
-    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="exportAllData()">সব ডেটা এক্সপোর্ট (JSON)</button>'
-    +'<label>ব্যাকআপ ফাইল থেকে ডেটা ফেরান</label><input type="file" id="importFile" accept=".json,application/json" onchange="importBackupFile(this)">'
-    +'<div class="note">ইমপোর্ট করলে এখনকার সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। আগে এক্সপোর্ট করে রাখুন।</div>'
-    +'<h3>অ্যাকাউন্ট</h3>'
-    +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="closeModal();openProfile()">পাসওয়ার্ড বদলান (Profile)</button>'
-    +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="doLogout()">লগ আউট</button>'
-    +'<h3>অ্যাপ সম্পর্কে</h3>'
-    +'<div class="note">Masum\'s Personal Finance • সংস্করণ 1.0<br>লগইন: '+esc(ADMIN_EMAIL)+'<br>ডেটা Supabase-এ থাকে, লাইভ লোড হয়।</div>');
+  openModal('<h2>Settings</h2>'
+    +'<h3>Report</h3>'
+    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="downloadMonthReport()">Download monthly report (CSV) - '+esc(monthLabel(S.selectedMonth))+'</button>'
+    +'<h3>Budget</h3>'
+    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="openBudgetSettings()">Budget Settings</button>'
+    +'<h3>Data Backup</h3>'
+    +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="exportAllData()">Export all data (JSON)</button>'
+    +'<label>Restore from a backup file</label><input type="file" id="importFile" accept=".json,application/json" onchange="importBackupFile(this)">'
+    +'<div class="note">Importing will delete all current data and replace it with the backup data. Export a backup first.</div>'
+    +'<h3>Account</h3>'
+    +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="closeModal();openProfile()">Change Password (Profile)</button>'
+    +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="doLogout()">Log Out</button>'
+    +'<h3>About the App</h3>'
+    +'<div class="note">Masum\'s Personal Finance • Version 1.0<br>Logged in as: '+esc(ADMIN_EMAIL)+'<br>Data is stored in Supabase and loads live.</div>');
 }
 function openNotes(){
   const q = ($('#noteSearch')?$('#noteSearch').value:'').toLowerCase();
   const list = S.notes.filter(n=>!q || (n.title+' '+n.body).toLowerCase().includes(q));
-  openModal('<h2>Important Notes</h2><input id="noteSearch" placeholder="খুঁজুন..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
-    + (list.length ? list.map(n=>'<div class="card" style="margin:10px 0"><h3>'+esc(n.title)+'</h3><div class="note">'+esc(n.body).replace(/;/g,'<br>')+'</div><button class="btn-ghost" style="margin-top:8px" onclick="editNote(\''+n.id+'\')">Edit</button></div>').join('') : '<div class="empty">কোনো নোট নেই।</div>')
-    + '<h3>নতুন নোট / আপডেট</h3><label>Title</label><input id="noteTitle"><label>Details ( ; দিয়ে আলাদা লাইন)</label><textarea id="noteBody" rows="3"></textarea><button class="btn-primary" onclick="saveNote()">সেভ করুন</button>');
+  openModal('<h2>Important Notes</h2><input id="noteSearch" placeholder="Search..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
+    + (list.length ? list.map(n=>'<div class="card" style="margin:10px 0"><h3>'+esc(n.title)+'</h3><div class="note">'+esc(n.body).replace(/;/g,'<br>')+'</div><button class="btn-ghost" style="margin-top:8px" onclick="editNote(\''+n.id+'\')">Edit</button></div>').join('') : '<div class="empty">No notes.</div>')
+    + '<h3>New note / update</h3><label>Title</label><input id="noteTitle"><label>Details (use ; for separate lines)</label><textarea id="noteBody" rows="3"></textarea><button class="btn-primary" onclick="saveNote()">Save</button>');
 }
 async function editNote(id){
   const n = S.notes.find(x=>x.id===id); if(!n) return;
@@ -1262,7 +1256,7 @@ async function saveNote(){
   const ex = S.notes.find(n=>n.title===title);
   if(ex) await sb.from('notes').update({body, updated_at:new Date().toISOString()}).eq('id', ex.id);
   else await sb.from('notes').insert({title, body});
-  toast('নোট সেভ হয়েছে।'); await loadAll(); openNotes();
+  toast('Note saved.'); await loadAll(); openNotes();
 }
 function openProfile(){
   openModal('<h2>Profile</h2>'
@@ -1270,11 +1264,11 @@ function openProfile(){
     +'<label>Date of Birth</label><input id="pf_dob" type="date" value="'+esc(settingsGet('profile_dob',''))+'">'
     +'<label>Phone</label><input id="pf_phone" value="'+esc(settingsGet('profile_phone',''))+'">'
     +'<label>Email</label><input id="pf_email" value="'+esc(settingsGet('profile_email',''))+'">'
-    +'<button class="btn-primary" onclick="saveProfile()">সেভ করুন</button>'
-    +'<h3 style="margin-top:22px">পাসওয়ার্ড বদলান</h3>'
-    +'<label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pf_newpw" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড লিখুন">'
+    +'<button class="btn-primary" onclick="saveProfile()">Save</button>'
+    +'<h3 style="margin-top:22px">Change Password</h3>'
+    +'<label>New password (at least 6 characters)</label><input id="pf_newpw" type="password" autocomplete="new-password" placeholder="Enter new password">'
     +'<div id="pwMsg" style="font-size:13px;color:var(--red);min-height:18px;margin-top:6px"></div>'
-    +'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="changePassword()">পাসওয়ার্ড বদলান</button>');
+    +'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="changePassword()">Change Password</button>');
 }
 async function saveProfile(){
   const vals = { profile_name:$('#pf_name').value.trim(), profile_dob:$('#pf_dob').value, profile_phone:$('#pf_phone').value.trim(), profile_email:$('#pf_email').value.trim() };
@@ -1286,13 +1280,13 @@ async function saveProfile(){
 async function changePassword(){
   const pw = $('#pf_newpw').value.trim();
   const msg = $('#pwMsg');
-  if(!pw || pw.length < 6){ msg.style.color='var(--red)'; msg.textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'; return; }
-  msg.style.color='var(--muted)'; msg.textContent='বদলানো হচ্ছে...';
+  if(!pw || pw.length < 6){ msg.style.color='var(--red)'; msg.textContent='Password must be at least 6 characters.'; return; }
+  msg.style.color='var(--muted)'; msg.textContent='Changing...';
   const { error } = await sb.auth.updateUser({ password: pw });
-  if(error){ msg.style.color='var(--red)'; msg.textContent='হয়নি: '+error.message; return; }
-  msg.style.color='var(--green)'; msg.textContent='পাসওয়ার্ড বদলে গেছে।';
+  if(error){ msg.style.color='var(--red)'; msg.textContent='Failed: '+error.message; return; }
+  msg.style.color='var(--green)'; msg.textContent='Password changed.';
   $('#pf_newpw').value='';
-  toast('পাসওয়ার্ড বদলে গেছে।');
+  toast('Password changed.');
 }
 
 /* ================= tabs / wiring ================= */
@@ -1312,7 +1306,6 @@ function init(){
   document.addEventListener('click', ()=>$('#menu').classList.add('hidden'));
   $('#mNotes').onclick = ()=>{ openNotes(); };
   $('#mProfile').onclick = ()=>{ openProfile(); };
-  $('#mBudget').onclick = ()=>{ openBudgetSettings(); };
   $('#mSettings').onclick = ()=>{ openSettings(); };
   $('#mLogout').onclick = ()=>{ doLogout(); };
   $$('.tabs button, .bottomnav button').forEach(b=>{ b.onclick=()=>switchTab(b.dataset.tab); });
