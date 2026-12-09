@@ -157,6 +157,24 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .modal th, .modal td{padding:7px 5px}
 .modal .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
 .modal .close:hover{background:#eef1f5;color:var(--ink)}
+/* bottom sheet (FAB entry menu, stays at the bottom for thumb reach) */
+.sheet-bg{position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:640px;padding:12px 20px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.3);position:relative;animation:slideUp .18s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:44px;height:5px;border-radius:99px;background:#dbe2ea;margin:2px auto 12px}
+.sheet h2{font-size:18px;text-align:center;margin-bottom:14px;padding-right:0}
+.sheet .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
+.pm-row{display:flex;gap:12px}
+.pm-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 10px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.pm-btn:active{transform:scale(.97)}
+.pm-sign{font-size:38px;font-weight:800;line-height:1}
+.pm-label{font-size:16px;font-weight:700}
+.pm-in{background:#e9f7ef;border-color:#bfe6cf}
+.pm-in .pm-sign{color:#157347}
+.pm-in .pm-label{color:#157347}
+.pm-out{background:#fdeceb;border-color:#f5c6c0}
+.pm-out .pm-sign{color:#c0392b}
+.pm-out .pm-label{color:#c0392b}
 /* ticker */
 #ticker{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#d64545;color:#fff;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:700;padding:10px 0;box-shadow:0 -2px 12px rgba(15,42,67,.25)}
 #ticker.amber{background:#b7791f}
@@ -189,6 +207,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .kpi .k-value{font-size:24px}
   .modal-bg{padding:16px 10px}
   .modal{padding:18px}
+  .sheet{margin-bottom:57px}
+  body.has-ticker .sheet{margin-bottom:97px}
   .banner{flex-direction:column;align-items:flex-start;gap:10px}
   .tabs{display:none}
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(15,42,67,.12);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
@@ -799,6 +819,9 @@ function renderTicker(C){
 function openModal(html){
   $('#modalRoot').innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button>'+html+'</div></div>';
 }
+function openSheet(html){
+  $('#modalRoot').innerHTML = '<div class="sheet-bg" onclick="if(event.target===this)closeModal()"><div class="sheet">'+html+'</div></div>';
+}
 function closeModal(){ $('#modalRoot').innerHTML=''; }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
 function pills(rows){ return rows.map(([a,b])=>'<div class="pill"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join(''); }
@@ -862,12 +885,11 @@ function entryTabsHtml(){
   return '<div class="entry-tabs" id="entryTabs">'+types.map(([v,l])=>'<button data-form="'+v+'"'+(v===entryType?' class="active"':'')+'>'+l+'</button>').join('')+'</div>';
 }
 function openEntryMenu(){
-  openModal('<h2>নতুন এন্ট্রি দিন</h2>'
-    +'<button class="pick-btn" onclick="openEntryForm(\'expense\')">খরচ</button>'
-    +'<button class="pick-btn" onclick="openEntryForm(\'income\')">আয়</button>'
-    +'<button class="pick-btn" onclick="openEntryForm(\'transfer\')">ট্রান্সফার</button>'
-    +'<button class="pick-btn" onclick="openEntryForm(\'loan\')">লোন</button>'
-    +'<button class="pick-btn" onclick="openEntryForm(\'daan\')">দান</button>');
+  openSheet('<div class="sheet-handle"></div><button class="close" onclick="closeModal()">✕</button><h2>নতুন এন্ট্রি দিন</h2>'
+    +'<div class="pm-row">'
+    +'<button class="pm-btn pm-in" onclick="openEntryForm(\'income\')"><span class="pm-sign">+</span><span class="pm-label">আয়</span></button>'
+    +'<button class="pm-btn pm-out" onclick="openEntryForm(\'expense\')"><span class="pm-sign">-</span><span class="pm-label">খরচ</span></button>'
+    +'</div>');
 }
 function openEntryForm(type){
   entryType = type;
