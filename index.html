@@ -44,8 +44,8 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14p
 .login-card button:disabled{opacity:.6}
 #loginErr{color:var(--red);font-size:13px;font-weight:700;min-height:18px;margin-top:10px;text-align:center}
 /* ---------- header ---------- */
-header{background:linear-gradient(120deg, var(--navy) 0%, var(--navy2) 55%, #0b4f5c 100%);color:#fff;padding:22px 16px 18px 28px}
-.head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;max-width:1240px;margin:0 auto}
+header{background:linear-gradient(120deg, var(--navy) 0%, var(--navy2) 55%, #0b4f5c 100%);color:#fff;padding:22px 0 18px}
+.head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;max-width:1240px;margin:0 auto;padding:0 20px}
 .head-row h1{font-size:28px;letter-spacing:.3px;font-weight:700;flex:1}
 .head-row h1 span{color:var(--amber)}
 .head-sub{color:#b9c9d8;font-size:13.5px;margin-top:5px}
@@ -174,10 +174,10 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .pm-out{background:linear-gradient(180deg,rgba(252,226,223,.42),rgba(252,226,223,.16));border:1px solid rgba(255,255,255,.7)}
 .pm-out .pm-sign{color:#c0392b}
 .pm-out .pm-label{color:#c0392b}
-/* ticker */
-#ticker{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#d64545;color:#fff;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:700;padding:10px 0;box-shadow:0 -2px 12px rgba(15,42,67,.25)}
-#ticker.amber{background:#b7791f}
-#tickerText{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+/* ticker: Liquid Glass pill strip (same glass as nav pills + FAB) - fixed height + flex centring so the text can never spill above/below */
+#ticker{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;width:min(720px,calc(100% - 20px));height:38px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:clamp(12px,3.4vw,14px);font-weight:700;line-height:1;color:#c0392b;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20)}
+#ticker.amber{color:#b7791f}
+#tickerText{flex:none;display:inline-block;padding-left:100%;line-height:1;white-space:nowrap;will-change:transform;animation:tick 22s linear infinite}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 /* bottom nav */
 .bottomnav{display:none}
@@ -201,7 +201,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .grid2, .grid2e{grid-template-columns:1fr}
   h1{font-size:23px}
   .head-row h1{font-size:23px}
-  header{padding:18px 8px 14px 16px}
+  header{padding:18px 0 14px}
+  /* header controls: full-width row on mobile, Month at the left edge, hamburger at the right edge, aligned with the content cards */
+  .head-controls{flex:1 1 100%;margin-left:0;justify-content:space-between}
   .kpi{padding:14px}
   .kpi .k-value{font-size:24px}
   .modal-bg{padding:16px 10px}
@@ -213,7 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
   .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 26px rgba(15,42,67,.20);color:var(--muted);cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.6)}
   .bottomnav button.active{background:linear-gradient(180deg,rgba(14,124,134,.20),rgba(14,124,134,.10));color:var(--teal-d);font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
   .bottomnav button:active{transform:scale(.97)}
-  body.has-ticker #ticker{bottom:57px}
+  body.has-ticker #ticker{bottom:calc(57px + env(safe-area-inset-bottom))}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
   footer{padding-bottom:70px}
