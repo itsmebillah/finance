@@ -1,23 +1,1104 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f2a43">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Finance">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Masum's Personal Finance</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f2040">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finance">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <style>
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f2a43;}
-  iframe{border:0;width:100vw;height:100vh;height:100dvh;display:block;background:#eef1f5;}
+:root{
+  --navy:#0f2a43; --navy2:#16395c; --teal:#14919b; --teal-d:#0e7c86;
+  --amber:#f2a33c; --gold:#f2a33c; --gold2:#f7c948;
+  --coral:#e4572e; --green:#1f9d63; --red:#d64545;
+  --purple:#6c5ce7; --pink:#e84393; --blue:#2f80ed; --bg:#eef1f5;
+  --card:#ffffff; --ink:#1c2733; --text:#1c2733; --muted:#6b7a8a; --line:#e3e8ee; --border:#e3e8ee;
+  --amber2:#f59e0b; --blue2:#1e88e5;
+}
+*{box-sizing:border-box}
+html, body{overflow-x:hidden}
+body{margin:0;font-family:'Segoe UI', system-ui, -apple-system, Arial, sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 5px}
+.hidden{display:none!important}
+/* ---------- login ---------- */
+#loginScreen{position:fixed;inset:0;z-index:100;background:linear-gradient(140deg, var(--navy) 0%, #0b4f5c 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+#loginScreen.hidden{display:none}
+.login-card{background:#fff;border-radius:16px;padding:28px 26px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
+.login-card h1{font-size:22px;color:var(--navy);margin-bottom:4px}
+.login-card h1 span{color:var(--amber)}
+.login-card p{color:var(--muted);font-size:13px;margin:8px 0 18px}
+.login-card input{font-size:16px;padding:12px 14px;border-radius:10px;letter-spacing:4px;text-align:center;margin-bottom:12px}
+.login-card input:focus{border-color:var(--teal)}
+.login-card button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--amber);color:#231600;font-size:15px;font-weight:700}
+.login-card button:hover{filter:brightness(1.07)}
+.login-card button:disabled{opacity:.6}
+#loginErr{color:var(--red);font-size:13px;font-weight:700;min-height:18px;margin-top:10px;text-align:center}
+/* ---------- header ---------- */
+header{background:linear-gradient(120deg, var(--navy) 0%, var(--navy2) 55%, #0b4f5c 100%);color:#fff;padding:22px 28px 18px}
+.head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;max-width:1240px;margin:0 auto}
+.head-row h1{font-size:28px;letter-spacing:.3px;font-weight:700;flex:1}
+.head-row h1 span{color:var(--amber)}
+.head-sub{color:#b9c9d8;font-size:13.5px;margin-top:5px}
+.head-sub .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse 1.6s infinite;vertical-align:middle}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.head-sub .live-txt{color:#4ade80;font-weight:800}
+.head-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.head-controls label{font-size:13px;color:#b9c9d8;margin:0}
+header select{width:auto;font-size:14px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;outline:none;cursor:pointer}
+header select option{color:#1c2733}
+button.refresh{background:var(--amber);border:1px solid var(--amber);color:#231600;font-size:14px;font-weight:700;padding:9px 12px;border-radius:9px;cursor:pointer}
+button.refresh:hover{filter:brightness(1.07)}
+button.refresh:disabled{opacity:.6;cursor:default}
+.menu-wrap{position:relative}
+.menu-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:19px;font-weight:700;cursor:pointer;padding:7px 11px;border-radius:8px;line-height:1}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,42,67,.18);min-width:180px;max-width:calc(100vw - 16px);z-index:60;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;font-size:14px;color:var(--ink);padding:11px 14px;cursor:pointer}
+.menu button:hover{background:#f1f5f9}
+.tabs{display:flex;gap:8px;margin-top:16px;max-width:1240px;margin-left:auto;margin-right:auto}
+.tabs button{font-size:14.5px;font-weight:700;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#dce7f0;cursor:pointer}
+.tabs button.active{background:#fff;color:var(--navy);border-color:#fff}
+/* ---------- layout ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+.gold-banner{background:linear-gradient(120deg,#f2a33c,#f7c948);color:#3a2a00;font-weight:700;text-align:center;padding:13px 16px;border-radius:12px;margin-bottom:14px;font-size:16px;line-height:1.5}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#1f9d63,#27ae60);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 2px 10px rgba(15,42,67,.12)}
+.banner.warn{background:linear-gradient(120deg,#b45309,#f59e0b)}
+.banner.info{background:linear-gradient(120deg,#1565c0,#1e88e5)}
+.banner .b-text{font-size:15px;line-height:1.5}
+.banner .b-btns{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.banner .b-btns button{flex-shrink:0;font-size:13.5px;font-weight:800;padding:9px 14px;border-radius:999px;border:0;background:#fff;color:#0f2a43;cursor:pointer;white-space:nowrap}
+.banner .b-btns button:hover{filter:brightness(.96)}
+.kpis{display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:16px;margin-bottom:18px}
+.kpis.four{grid-template-columns:repeat(4, minmax(0,1fr))}
+.kpis.three{grid-template-columns:repeat(3, minmax(0,1fr))}
+.kpis.six{grid-template-columns:repeat(6, minmax(0,1fr))}
+.kpis.three.compact{grid-template-columns:repeat(3, minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpis.three.compact .kpi{padding:10px 14px}
+.kpis.three.compact .kpi .k-value{font-size:20px;margin-top:3px}
+.kpis.three.compact .kpi .k-hint{font-size:11.5px;margin-top:2px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(15,42,67,.08);border:0;border-top:4px solid var(--teal);position:relative;min-width:0;text-align:left;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;color:var(--ink)}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,42,67,.14)}
+.kpi.active{outline:2px solid var(--teal);outline-offset:2px}
+.kpi.c-amber{border-top-color:var(--amber)} .kpi.c-coral{border-top-color:var(--coral)}
+.kpi.c-green{border-top-color:var(--green)} .kpi.c-purple{border-top-color:var(--purple)}
+.kpi.c-red{border-top-color:var(--red)} .kpi.c-navy{border-top-color:var(--navy)}
+.kpi.c-teal{border-top-color:var(--teal)}
+.kpi .k-label{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.kpi .k-value{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:.2px;overflow-wrap:anywhere}
+.kpi .k-hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.kpi .k-tap{font-size:11px;color:var(--teal);font-weight:700;margin-top:6px}
+.card{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 2px 10px rgba(15,42,67,.08);min-width:0;margin-bottom:16px}
+.card h2{font-size:17px;margin-bottom:2px}
+.card .cap{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.pace-box{background:#fdecea;border:1.5px solid #d64545;border-radius:10px;padding:12px 14px;margin:10px 0 12px;font-size:14px;line-height:1.6;color:#5b1a15}
+.pace-box b{color:#b3261e;font-size:15px}
+.bar-row{margin:9px 0}
+.bar-row .bar-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+.bar-track{height:14px;background:#eef1f5;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg, var(--teal), #2bb3bd);border-radius:99px;min-width:2%}
+.bar-fill.over{background:linear-gradient(90deg,#d64545,#e57373)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.pace-line{font-size:14px;margin-top:10px;font-weight:600}
+.pace-line .over{color:var(--red)} .pace-line .ok{color:var(--green)}
+.pill{display:flex;justify-content:space-between;align-items:center;background:#f7f9fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;gap:10px}
+.pill b{font-size:15px;white-space:nowrap}
+.pill .sub{font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.grid2 > .card:only-child{grid-column:1 / -1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;white-space:nowrap}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wide{min-width:620px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.badge.inc{background:#e3f5ec;color:#157347}.badge.exp{background:#fdeaea;color:#b3261e}.badge.inv{background:#e8f4fd;color:#1565c0}
+a.doc{color:var(--teal);font-weight:600;text-decoration:none}
+/* entry form */
+.entry-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.entry-tabs button{padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;color:var(--ink)}
+.entry-tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.check-row input{width:auto}
+.btn-primary{width:100%;padding:12px;border:0;border-radius:10px;background:var(--amber);color:#231600;font-size:15px;font-weight:700;margin-top:16px}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-primary:disabled{opacity:.6}
+.btn-ghost{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;color:var(--ink)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.toggle-row:last-child{border-bottom:0}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:.2s}
+.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked + .slider{background:var(--teal)}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.fab{position:fixed;right:16px;bottom:100px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#231600;font-size:32px;font-weight:800;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.fab:active{transform:scale(.94)}
+.pick-btn{display:block;width:100%;text-align:left;padding:13px 14px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;font-weight:700;color:var(--ink)}
+.pick-btn:active{background:#f4f6f9}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;animation:pop .15s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-size:18px;padding-right:36px}
+.modal .cap{font-size:12.5px;color:var(--muted);margin:4px 0 14px}
+.modal table{font-size:13px}
+.modal th, .modal td{padding:7px 5px}
+.modal .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
+.modal .close:hover{background:#eef1f5;color:var(--ink)}
+/* ticker */
+#ticker{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#d64545;color:#fff;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:700;padding:10px 0;box-shadow:0 -2px 12px rgba(15,42,67,.25)}
+#ticker.amber{background:#b7791f}
+#tickerText{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+/* bottom nav */
+.bottomnav{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1c2733;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+.acct-bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.acct-bar .a-name{width:170px;flex:none}
+.acct-bar .a-track{flex:1;height:14px;background:#eef1f5;border-radius:99px;overflow:hidden}
+.acct-bar .a-fill{height:100%;background:linear-gradient(90deg, var(--teal), #2bb3bd);min-width:2%}
+.acct-bar .a-val{width:110px;text-align:right;font-weight:700;white-space:nowrap}
+.daan-pill{display:inline-block;background:#eef2f7;border-radius:9px;padding:8px 12px;margin:0 6px 8px 0;font-size:13.5px}
+.daan-pill b{display:block;font-size:16px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.chart-col .cb{width:100%;max-width:44px;border-radius:5px 5px 0 0}
+@media (max-width:900px){
+  .kpis, .kpis.four, .kpis.three, .kpis.six{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .kpis:not(.compact) .kpi:last-child:nth-child(odd){grid-column:1 / -1}
+  .kpis.three.compact .kpi{padding:8px 10px}
+  .kpis.three.compact .kpi .k-value{font-size:17px}
+  .grid2, .grid2e{grid-template-columns:1fr}
+  h1{font-size:23px}
+  .head-row h1{font-size:23px}
+  header{padding:18px 16px 14px}
+  .kpi{padding:14px}
+  .kpi .k-value{font-size:24px}
+  .modal-bg{padding:16px 10px}
+  .modal{padding:18px}
+  .banner{flex-direction:column;align-items:flex-start;gap:10px}
+  .tabs{display:none}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(15,42,67,.12);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
+  .bottomnav button{flex:1;font-size:13px;font-weight:700;padding:11px 4px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+  .bottomnav button.active{background:#e3f5ec;color:#157347;border-color:#bfe6cf}
+  body.has-ticker #ticker{bottom:57px}
+  .wrap{padding-bottom:110px}
+  body.has-ticker .wrap{padding-bottom:150px}
+  footer{padding-bottom:70px}
+  body.has-ticker footer{padding-bottom:110px}
+}
 </style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbwaR1ymtNFxd76HaerZdAZc3kjHFXUQcASByiJ28MqhuhXPkFoh1rgg7PR89o3I9zPxoQ/exec" title="Masum's Personal Finance"></iframe>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>Masum's <span>Personal Finance</span></h1>
+    <p>অ্যাপ খুলতে আপনার পাসওয়ার্ড দিন।</p>
+    <input id="loginPass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <button id="loginBtn">লগইন</button>
+    <div id="loginErr"></div>
+    <p style="font-size:12px;text-align:center">প্রথমবার: নিচের "অ্যাকাউন্ট বানান" দিয়ে ইমেইল দিয়ে অ্যাকাউন্ট খুলুন, তারপর লগইন করুন।</p>
+    <button id="signupBtn" style="background:#fff;color:var(--navy);border:1px solid var(--border);margin-top:8px">অ্যাকাউন্ট বানান</button>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+<header>
+  <div class="head-row">
+    <div>
+      <h1>Masum's <span>Personal Finance</span></h1>
+      <div class="head-sub"><span class="dot"></span> <span class="live-txt">Live</span> &bull; Updated <span id="updatedAt">-</span></div>
+    </div>
+    <div class="head-controls">
+      <label for="monthSel">Month</label>
+      <select id="monthSel" title="মাস"></select>
+      <button class="refresh" id="refreshBtn" title="Refresh">Refresh</button>
+      <div class="menu-wrap">
+        <button class="menu-btn" id="menuBtn" title="Menu">&#9776;</button>
+        <div id="menu" class="menu hidden">
+          <button id="mNotes">Important Notes</button>
+          <button id="mProfile">Profile</button>
+          <button id="mBudget">বাজেট সেটিংস (One-time মার্ক)</button>
+          <button id="mLogout">Log out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="invest">Investments and Loans</button>
+    <button data-tab="market">বাজার বিশ্লেষণ</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="specialBanner"></div>
+  <!-- ===== OVERVIEW ===== -->
+  <div id="tab-overview">
+    <div id="guideBanner"></div>
+    <div class="kpis three compact" id="budgetKpis"></div>
+    <div class="kpis six" id="monthKpis"></div>
+    <div class="kpis four" id="allTimeKpis"></div>
+
+    <div class="card">
+      <h2>Monthly Budget</h2>
+      <div id="paceBox"></div>
+      <div id="budgetBars"></div>
+      <div class="note" id="budgetNote"></div>
+      <div class="pace-line" id="paceLine"></div>
+      <div class="note" id="smokingLine" style="margin-top:8px"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Monthly Income vs Expense vs Savings</h2>
+        <div id="monthlyChart"></div>
+      </div>
+      <div class="card">
+        <h2 id="donutTitle">Where the money went</h2>
+        <div id="donut"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Account Balances</h2>
+      <div id="acctBars"></div>
+      <div class="note">City Bank হলো আলাদা দান ফান্ড। এটা মূল ব্যালেন্সে ধরা হয় না।</div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Transactions</h2>
+      <div id="recentTx"></div>
+    </div>
+
+    <div class="card">
+      <h2>Daan Fund (City Bank)</h2>
+      <div id="daanStrip"></div>
+      <div class="note">দান পুরো আলাদা: এই টাকা শুধু City Bank থেকে আসে, খরচ হিসেবে ধরা হয় না, মূল ব্যালেন্সেও না।</div>
+    </div>
+  </div>
+
+  <!-- ===== INVEST ===== -->
+  <div id="tab-invest" class="hidden">
+    <div class="kpis four" id="investKpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Shanta Amanah Shariah Fund (SIP)</h2><div id="sipCard"></div></div>
+      <div class="card"><h2>BRAC EPL Shares</h2><div id="bracCard"></div></div>
+    </div>
+    <div class="card"><h2>Holdings Detail</h2><div id="holdingsTable"></div></div>
+    <div class="card"><h2>Portfolio Value Trend</h2><div id="portfolioTrend"></div></div>
+    <div class="grid2e">
+      <div class="card"><h2>People Who Owe You</h2><div id="owedList"></div></div>
+      <div class="card"><h2>People You Owe</h2><div id="oweList"></div></div>
+    </div>
+    <div class="grid2e">
+      <div class="card"><h2>Daan Fund</h2><div id="daanCard"></div></div>
+      <div class="card"><h2>Coming Up</h2><div id="comingUp"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== MARKET ===== -->
+  <div id="tab-market" class="hidden">
+    <div class="kpis four" id="marketKpis"></div>
+    <div class="card"><h2 id="marketSummaryTitle">বাজারের সারাংশ</h2><div id="marketSummary"></div></div>
+    <div class="card"><h2>কেনা যায়</h2><div id="marketBuy"></div></div>
+    <div class="card"><h2>আপনার শেয়ার</h2><div id="marketHoldings"></div></div>
+  </div>
+</div>
+<footer>Masum's Personal Finance &bull; Data loads live from Supabase.</footer>
+</div>
+
+<div id="ticker" class="hidden"><span id="tickerText"></span></div>
+<nav class="bottomnav">
+  <button data-tab="overview" class="active">Overview</button>
+  <button data-tab="invest">বিনিয়োগ ও লোন</button>
+  <button data-tab="market">বাজার বিশ্লেষণ</button>
+</nav>
+<button id="fabAdd" class="fab" title="নতুন এন্ট্রি">+</button>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
 <script>
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+/* ================= utils ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const BN_D = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+const bn = n => String(n).replace(/[0-9]/g, d => BN_D[d]);
+const fmt = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0 = n => Math.round(Number(n)||0).toLocaleString('en-US');
+const round2 = n => Math.round((Number(n)||0)*100)/100;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function todayDhaka(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Dhaka'})); }
+function dstr(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+dd; }
+function monthKey(d){ return dstr(d).slice(0,7); }
+function monthLabel(key){ const [y,m]=key.split('-'); return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'short'})+' '+y; }
+function daysInMonthOf(key){ const [y,m]=key.split('-'); return new Date(+y,+m,0).getDate(); }
+function dMon(d){ return d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dhaka'}); }
+function toast(msg){ const t=document.createElement('div'); t.id='toast'; t.textContent=msg; $('#toastRoot').appendChild(t); setTimeout(()=>t.remove(),2600); }
+
+/* ================= supabase ================= */
+const CFG = window.FINANCE_CONFIG || {};
+let sb = null;
+function initSb(){
+  if(!CFG.SUPABASE_URL || CFG.SUPABASE_URL.includes('YOUR-PROJECT')){
+    $('#loginErr').textContent = 'Supabase এখনো সেট হয়নি (প্রজেক্ট বানানো বাকি)।';
+    return false;
+  }
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  return true;
+}
+const ADMIN_EMAIL = 'itsmbillah@gmail.com';
+
+/* ================= state ================= */
+const S = {
+  user:null, accounts:[], categories:[], expenses:[], income:[], investTx:[],
+  transfers:[], loans:[], loanPeople:[], daan:[], investments:[], dividends:[],
+  notes:[], specialDays:[], market:[], settings:{},
+  selectedMonth:'', months:[]
+};
+const settingsGet = (k, def) => (S.settings[k]!==undefined && S.settings[k]!=='' ? S.settings[k] : def);
+
+/* ================= auth ================= */
+async function doLogin(){
+  const pw = $('#loginPass').value.trim();
+  if(!pw){ $('#loginErr').textContent='Password dao.'; return; }
+  $('#loginBtn').disabled = true; $('#loginErr').textContent='';
+  const { data, error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: pw });
+  $('#loginBtn').disabled = false;
+  if(error){ $('#loginErr').textContent = 'Wrong password, abar try koro.'; return; }
+  S.user = data.user;
+  enterApp();
+}
+async function doSignup(){
+  const pw = $('#loginPass').value.trim();
+  if(!pw || pw.length < 4){ $('#loginErr').textContent='কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।'; return; }
+  $('#signupBtn').disabled = true;
+  const { data, error } = await sb.auth.signUp({ email: ADMIN_EMAIL, password: pw });
+  $('#signupBtn').disabled = false;
+  if(error){ $('#loginErr').textContent = error.message; return; }
+  if(data.user){ toast('অ্যাকাউন্ট হয়েছে। এখন লগইন করুন।'); }
+  else { toast('ইমেইলে কনফার্মেশন লিংক গেছে। কনফার্ম করে লগইন করুন।'); }
+}
+async function enterApp(){
+  $('#loginScreen').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  await loadAll();
+}
+async function doLogout(){
+  await sb.auth.signOut();
+  S.user = null;
+  $('#app').classList.add('hidden');
+  $('#loginScreen').classList.remove('hidden');
+  $('#loginPass').value='';
+}
+async function doRefresh(){
+  const btn = $('#refreshBtn');
+  if(btn.disabled) return;
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = 'Refreshing...';
+  try{
+    await loadAll();
+    toast('রিফ্রেশ হয়েছে।');
+  }catch(err){
+    toast('রিফ্রেশ হয়নি: '+err.message);
+  }
+  btn.disabled = false;
+  btn.textContent = old;
+}
+
+/* ================= data loading ================= */
+async function loadTable(name, order){
+  let q = sb.from(name).select('*');
+  if(order) q = q.order(order, {ascending:true});
+  const { data, error } = await q;
+  if(error){ console.error('load', name, error.message); return []; }
+  return data || [];
+}
+async function loadAll(){
+  const [accounts, categories, expenses, income, investTx, transfers, loans,
+    loanPeople, daan, investments, dividends, notes, specialDays, market, settingsRows] =
+    await Promise.all([
+      loadTable('accounts','sort_order'), loadTable('categories','sort_order'),
+      loadTable('expenses','date'), loadTable('income','date'),
+      loadTable('invest_tx','date'), loadTable('transfers','date'),
+      loadTable('loans','date'), loadTable('loan_people','name'),
+      loadTable('daan_fund','date'), loadTable('investments'),
+      loadTable('dividends','payment_date'), loadTable('notes'),
+      loadTable('special_days','date'), loadTable('market_analysis'),
+      loadTable('settings')
+    ]);
+  S.accounts=accounts; S.categories=categories; S.expenses=expenses; S.income=income;
+  S.investTx=investTx; S.transfers=transfers; S.loans=loans; S.loanPeople=loanPeople;
+  S.daan=daan; S.investments=investments; S.dividends=dividends; S.notes=notes;
+  S.specialDays=specialDays; S.market=market;
+  S.settings={}; settingsRows.forEach(r => S.settings[r.key]=r.value);
+  buildMonths();
+  renderAll();
+}
+function buildMonths(){
+  const keys = new Set();
+  [...S.income, ...S.expenses, ...S.investTx].forEach(r => { if(r.date) keys.add(String(r.date).slice(0,7)); });
+  keys.add(monthKey(todayDhaka()));
+  S.months = [...keys].sort();
+  const sel = $('#monthSel');
+  sel.innerHTML = S.months.map(k => '<option value="'+k+'">'+monthLabel(k)+'</option>').join('');
+  const cur = monthKey(todayDhaka());
+  S.selectedMonth = S.months.includes(cur) ? cur : S.months[S.months.length-1];
+  sel.value = S.selectedMonth;
+}
+
+/* ================= computed model ================= */
+function personalCats(){ return S.categories.filter(c => c.kind!=='income' && !c.is_fixed); }
+function fixedCats(){ return S.categories.filter(c => c.kind!=='income' && c.is_fixed); }
+function catIsFixed(name){ const c = S.categories.find(x => x.name===name); return c ? !!c.is_fixed : ['Rent','Groceries (Mess)','Mess Others'].includes(name); }
+function monthRows(rows){ return rows.filter(r => String(r.date||'').slice(0,7)===S.selectedMonth); }
+function compute(){
+  const t = todayDhaka(), curKey = monthKey(t);
+  const isCur = S.selectedMonth===curKey;
+  const dim = daysInMonthOf(S.selectedMonth);
+  const dayN = isCur ? t.getDate() : dim;
+  const daysLeft = isCur ? (dim - t.getDate() + 1) : 0;
+  const pCats = personalCats();
+  // V34 rule (Masum, 9 Dec 2026 20:25): budget KPIs show FULL totals (all
+  // categories, total budget 13,000). Only the PACE alerts/projection are
+  // personal-only. Fixed categories are still tracked in the budget.
+  const allCats = S.categories.filter(c => c.kind!=='income');
+  const budgetTotal = round2(allCats.reduce((a,c)=>a+Number(c.monthly_budget||0),0));
+  const mExp = monthRows(S.expenses);
+  const personalExpense = round2(mExp.filter(e=>!catIsFixed(e.category)&&!e.is_one_time).reduce((a,e)=>a+Number(e.amount||0),0));
+  const totalExpense = round2(mExp.reduce((a,e)=>a+Number(e.amount||0),0));
+  const perCat = {};
+  allCats.forEach(c=>{ perCat[c.name]={budget:Number(c.monthly_budget||0),spent:0,isFixed:!!c.is_fixed}; });
+  mExp.forEach(e=>{ if(perCat[e.category]) perCat[e.category].spent=round2(perCat[e.category].spent+Number(e.amount||0)); });
+  const budgetSpent = round2(totalExpense);
+  const budgetRemaining = round2(budgetTotal-budgetSpent);
+  const budgetDaily = daysLeft>0 ? round2(budgetRemaining/daysLeft) : 0;
+  const personalBudgetTotal = round2(pCats.reduce((a,c)=>a+Number(c.monthly_budget||0),0));
+  const personalBudgetSpent = round2(Object.entries(perCat).filter(([n,c])=>!c.isFixed).reduce((a,[n,c])=>a+c.spent,0));
+  const mInc = monthRows(S.income);
+  const incomeM = round2(mInc.reduce((a,r)=>a+Number(r.amount||0),0));
+  const mInv = monthRows(S.investTx);
+  const investM = round2(mInv.reduce((a,r)=>a+Number(r.amount||0),0));
+  const savingsM = round2(incomeM-totalExpense-investM);
+  const rate = incomeM>0 ? Math.round(savingsM/incomeM*1000)/10 : 0;
+  const city = S.accounts.find(a=>/city bank/i.test(a.name));
+  const cashInHand = round2(S.accounts.filter(a=>!/city bank/i.test(a.name)).reduce((a,x)=>a+Number(x.balance||0),0));
+  const allInc = round2(S.income.reduce((a,r)=>a+Number(r.amount||0),0));
+  const allExp = round2(S.expenses.reduce((a,r)=>a+Number(r.amount||0),0));
+  const allInv = round2(S.investTx.reduce((a,r)=>a+Number(r.amount||0),0));
+  const allBal = round2(allInc-allExp-allInv);
+  // loans: balance = opening + movements, per side.
+  // Sheet types: 'Lent' -> owed_to_you += amt; 'Received Back' -> owed_to_you -= amt;
+  // 'Borrowed' -> you_owe += amt; 'Repayment' -> you_owe -= amt.
+  const balByPerson = {};
+  S.loanPeople.forEach(p=>{ balByPerson[p.name]={owedToYou:Number(p.opening_owed_to_you||0), youOwe:Number(p.opening_you_owe||0)}; });
+  S.loans.forEach(l=>{
+    const b = balByPerson[l.person] || (balByPerson[l.person]={owedToYou:0, youOwe:0});
+    const amt = Number(l.amount||0);
+    const t = String(l.type||'').toLowerCase();
+    if(t==='lent') b.owedToYou=round2(b.owedToYou+amt);
+    else if(t==='received back') b.owedToYou=round2(b.owedToYou-amt);
+    else if(t==='borrowed') b.youOwe=round2(b.youOwe+amt);
+    else if(t==='repayment' || t==='repaid') b.youOwe=round2(b.youOwe-amt);
+  });
+  const owedList = Object.entries(balByPerson).filter(([n,b])=>b.owedToYou>=1).map(([n,b])=>({name:n,amount:round2(b.owedToYou)}));
+  const oweList = Object.entries(balByPerson).filter(([n,b])=>b.youOwe>=1).map(([n,b])=>({name:n,amount:round2(b.youOwe)}));
+  const owedTotal = round2(owedList.reduce((a,x)=>a+x.amount,0));
+  const oweTotal = round2(oweList.reduce((a,x)=>a+x.amount,0));
+  const netOwe = round2(oweTotal-owedTotal);
+  // investments
+  const invCost = round2(S.investments.reduce((a,x)=>a+Number(x.shares||0)*Number(x.avg_cost||0),0));
+  const invVal = round2(S.investments.reduce((a,x)=>a+Number(x.shares||0)*Number(x.current_price||0),0));
+  // daan
+  const salary = Number(settingsGet('salary','28000'))||28000;
+  const daanMonthly = round2(salary*0.05);
+  const dailyAuto = Number(settingsGet('daily_auto','20'))||20;
+  const cityBal = city ? Number(city.balance||0) : 0;
+  const daysCover = cityBal>0 ? Math.floor(cityBal/dailyAuto) : 0;
+  const daanDeposits = round2(S.daan.filter(d=>d.type==='deposit').reduce((a,d)=>a+Number(d.amount||0),0));
+  const daanGiven = round2(S.daan.filter(d=>d.type==='donation').reduce((a,d)=>a+Number(d.amount||0),0));
+  // dividends upcoming (hide if a Dividend income row starts with the company code)
+  const divReceived = new Set();
+  S.income.forEach(r=>{ if(String(r.category||'').toLowerCase()==='dividend'){ const code=String(r.details||'').trim().split(/\s+/)[0].toUpperCase(); if(code) divReceived.add(code); }});
+  const upcomingDivs = S.dividends.filter(d=>d.status==='upcoming' && !divReceived.has(String(d.company||'').toUpperCase()));
+  // pace (current month only) - PERSONAL-ONLY (V34): fixed categories never alert.
+  let pace=null, paceAlerts=[];
+  if(isCur){
+    const projected = dayN>0 ? Math.round(personalExpense/dayN*dim) : 0;
+    pace = { spent:personalExpense, daysElapsed:dayN, daysInMonth:dim, projected, budget:personalBudgetTotal };
+    Object.entries(perCat).forEach(([name,c])=>{
+      if(c.isFixed) return;
+      if(c.budget<=0) return;
+      const proRata = c.budget*dayN/dim;
+      if(c.spent>proRata){
+        paceAlerts.push({category:name, spent:c.spent, budget:c.budget, pct:Math.round(c.spent/c.budget*100), projected:Math.round(c.spent/dayN*dim), daysElapsed:dayN, daysInMonth:dim});
+      }
+    });
+  }
+  // smoking snapshot
+  let smCount=0, smAmt=0;
+  mExp.forEach(e=>{ if(e.category==='smoking 🚬'){ const m=String(e.details||'').match(/x\s*(\d+)/i); smCount+= m?Number(m[1]):1; smAmt=round2(smAmt+Number(e.amount||0)); }});
+  const smBudget = (perCat['smoking 🚬']||{budget:0}).budget;
+  return { isCur, dim, dayN, daysLeft, budgetTotal, budgetSpent, budgetRemaining, budgetDaily,
+    personalExpense, personalBudgetTotal, personalBudgetSpent, totalExpense, perCat, incomeM, investM, savingsM, rate, cashInHand,
+    allInc, allExp, allInv, allBal, owedList, oweList, owedTotal, oweTotal, netOwe,
+    invCost, invVal, salary, daanMonthly, dailyAuto, cityBal, daysCover, daanDeposits, daanGiven,
+    upcomingDivs, pace, paceAlerts, smCount, smAmt, smBudget, mExp, mInc, mInv };
+}
+
+/* ================= render ================= */
+function kpiCard(id, label, value, hint, tap, cls){
+  return '<button class="kpi '+(cls||'')+'" data-kpi="'+id+'"><div class="k-label">'+esc(label)+'</div><div class="k-value">'+esc(value)+'</div><div class="k-hint">'+esc(hint)+'</div>'+(tap?'<div class="k-tap">Tap for details</div>':'')+'</button>';
+}
+function renderAll(){
+  const C = compute();
+  const now = todayDhaka();
+  $('#updatedAt').textContent = dMon(now) + ', ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'});
+  renderBanner(C);
+  renderSpecial(C);
+  // budget KPIs (FULL totals, V34)
+  $('#budgetKpis').innerHTML =
+    kpiCard('budget','Monthly Budget',fmt(C.budgetTotal),'All expenses',true,'c-navy') +
+    kpiCard('remaining','Budget Remaining',fmt(C.budgetRemaining),'Spent '+fmt(C.budgetSpent)+' of '+fmt(C.budgetTotal),true,'c-green') +
+    kpiCard('daily','Daily Spendable',fmt(C.budgetDaily),'per day, '+C.daysLeft+' days left in month',false,'c-amber');
+  // month KPIs (Expense = FULL total, V34)
+  const ml = monthLabel(S.selectedMonth);
+  $('#monthKpis').innerHTML =
+    kpiCard('income','Income ('+ml+')',fmt(C.incomeM),'All time income: '+fmt(C.allInc),true,'c-teal') +
+    kpiCard('expense','Expense ('+ml+')',fmt(C.totalExpense),'All time expense: '+fmt(C.allExp),true,'c-coral') +
+    kpiCard('invest','Invested ('+ml+')',fmt(C.investM),'SIP + shares',true,'c-amber') +
+    kpiCard('savings','Savings ('+ml+')',fmt(C.savingsM),'All time savings: '+fmt(C.allBal),true,'c-green') +
+    kpiCard('rate','Savings Rate',C.rate+'%','of monthly income',true,'c-purple') +
+    kpiCard('cash','Cash in Hand',fmt(C.cashInHand),'City daan fund excluded',true,'c-amber');
+  // all-time KPIs
+  let at = kpiCard('allbal','All Time Balance',fmt(C.allBal),'Income - Expense - Invest',true,'c-navy') +
+    kpiCard('invval','Investment Value',fmt(C.invVal),'Gain/Loss: '+fmt(C.invVal-C.invCost),true,'c-teal');
+  if(C.owedTotal>=1) at += kpiCard('owed','You Are Owed',fmt(C.owedTotal),'People owe you',true,'c-green');
+  if(C.oweTotal>=1) at += kpiCard('owe','You Owe',fmt(C.oweTotal),'You owe people',true,'c-red');
+  $('#allTimeKpis').innerHTML = at;
+  // budget card
+  $('#paceBox').innerHTML = C.paceAlerts.length>1
+    ? '<div class="pace-box"><b>গতির সতর্কতা</b><br>'+C.paceAlerts.map(a=>esc(a.category)+': '+bn(fmt(a.spent))+' টাকা খরচ হয়েছে '+bn(fmt(a.budget))+' টাকার বাজেটে, মাত্র '+bn(a.daysElapsed)+' দিনে '+bn(a.pct)+'% শেষ। এই গতিতে চললে মাস শেষে '+bn(fmt(a.projected))+' টাকা হবে।').join('<br>')+'</div>' : '';
+  $('#budgetBars').innerHTML = Object.entries(C.perCat).map(([name,c])=>{
+    const pct = c.budget>0 ? Math.min(100, Math.round(c.spent/c.budget*100)) : 0;
+    const over = c.budget>0 && c.spent>c.budget;
+    return '<div class="bar-row"><div class="bar-top"><span>'+esc(name)+'</span><span>'+fmt(c.spent)+' / '+fmt(c.budget)+'</span></div><div class="bar-track"><div class="bar-fill'+(over?' over':'')+'" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
+  }).join('') || '<div class="empty">কোনো পার্সোনাল বাজেট ক্যাটাগরি নেই।</div>';
+  $('#budgetNote').textContent = 'Budget '+fmt(C.budgetTotal)+', spent '+fmt(C.budgetSpent)+', remaining '+fmt(C.budgetRemaining)+'. At this pace you can spend '+fmt(C.budgetDaily)+' per day for the '+C.daysLeft+' days left in the month.';
+  $('#paceLine').innerHTML = C.pace
+    ? 'Personal pace: '+monthLabel(S.selectedMonth)+' ends at '+fmt(C.pace.projected)+' (personal budget '+fmt(C.pace.budget)+') after '+C.pace.daysElapsed+' of '+C.pace.daysInMonth+' days. ' + (C.pace.projected>C.pace.budget ? '<span class="over">Over budget by '+fmt(C.pace.projected-C.pace.budget)+'.</span>' : '<span class="ok">Inside budget.</span>')
+    : '';
+  $('#smokingLine').textContent = C.smCount>0 ? 'Smoking this month: '+C.smCount+' cigarette(s), '+fmt(C.smAmt)+' of '+fmt(C.smBudget)+' budget.' : '';
+  renderCharts(C);
+  renderAccounts(C);
+  renderRecent(C);
+  renderDaan(C);
+  renderInvestTab(C);
+  renderLoans(C);
+  renderMarket(C);
+  renderTicker(C);
+  $$('#app .kpi').forEach(el=>{ el.onclick = ()=>openKpiModal(el.dataset.kpi, C); });
+}
+function renderBanner(C){
+  const el = $('#guideBanner');
+  let cls='', msg='', btn='', act='';
+  const nextDiv = C.upcomingDivs.length ? C.upcomingDivs[0] : null;
+  const sipDay = Number(settingsGet('sip_day','15'))||15;
+  const sipAmt = Number(settingsGet('sip_amount','2000'))||2000;
+  const sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
+  const t = todayDhaka();
+  const sipIn = sipDay - t.getDate();
+  if(C.paceAlerts.length){
+    const a=C.paceAlerts[0];
+    cls='warn';
+    msg='গতির সতর্কতা: '+a.category+' খরচ '+bn(fmt(a.spent))+' টাকা, বাজেটের '+bn(a.pct)+'% শেষ মাত্র '+bn(a.daysElapsed)+' দিনে। এই গতিতে চললে মাস শেষে '+bn(fmt(a.projected))+' টাকা হবে।';
+    btn='বাজেট দেখুন'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
+  } else if(C.daysCover<7){
+    cls='warn';
+    msg='দান ফান্ডে মাত্র '+bn(C.daysCover)+' দিনের টাকা বাকি আছে। City Bank-এ এই মাসের দান পাঠাতে মনে রাখবেন।';
+    btn='দান ফান্ড দেখুন'; act="document.querySelector('#daanStrip').scrollIntoView({behavior:'smooth'})";
+  } else if(nextDiv || (sipIn>=0 && sipIn<=3)){
+    cls='info';
+    const divDays = nextDiv ? Math.round((new Date(nextDiv.payment_date)-new Date(dstr(t)))/86400000) : 999;
+    if(nextDiv && divDays<=14 && divDays<=sipIn){
+      msg=nextDiv.company+' ডিভিডেন্ড '+bn(fmt(nextDiv.amount))+' টাকা আসছে '+(divDays<=0?'আজ':bn(divDays)+' দিন পর')+'।';
+    } else {
+      msg='SIP আসছে '+bn(sipDay)+' তারিখে, '+bn(fmt(sipAmt))+' টাকা '+esc(sipFund)+' এ যাবে।';
+    }
+    btn='আসছে দেখুন'; act="switchTab('invest')";
+  } else {
+    cls='';
+    msg='সব ঠিকঠাক চলছে। এই মাসে আজ পর্যন্ত সঞ্চয় '+bn(fmt(C.savingsM))+' টাকা।';
+    btn='বাজেট দেখুন'; act="document.querySelector('#budgetKpis').scrollIntoView({behavior:'smooth'})";
+  }
+  el.innerHTML = '<div class="banner '+cls+'"><div class="b-text">'+msg+'</div><div class="b-btns"><button onclick="'+act+'">'+btn+'</button><button onclick="openTodayModal()">আজকের খরচ</button></div></div>';
+}
+function renderSpecial(C){
+  const t = todayDhaka(), md = String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const lines = [];
+  S.specialDays.forEach(s=>{
+    const d = String(s.date||'');
+    if(s.type==='Eid' && d===dstr(t)) lines.push('🌙 '+(s.note||'ঈদ মোবারক!')+' • '+s.title);
+    else if(s.type==='Ramadan'){ const diff=Math.floor((t-new Date(d))/86400000); if(diff>=0&&diff<30) lines.push('🌙 '+(s.note||'রমজান মোবারক!')+' • '+s.title); }
+    else if(d.slice(5)===md) lines.push('🎂 '+(s.note||'শুভ জন্মদিন!')+' • '+s.title);
+  });
+  const dob = settingsGet('profile_dob','');
+  if(dob && dob.slice(5)===md){ const nm=settingsGet('profile_name','Masum')||'Masum'; lines.push('🎂 শুভ জন্মদিন! • '+nm); }
+  $('#specialBanner').innerHTML = lines.length ? '<div class="gold-banner">'+lines.map(esc).join('<br>')+'</div>' : '';
+}
+function renderCharts(C){
+  // monthly bars: last 6 months income/expense/savings
+  const keys = S.months.slice(-6);
+  const agg = {};
+  keys.forEach(k=>agg[k]={inc:0,exp:0,inv:0});
+  S.income.forEach(r=>{ const k=String(r.date||'').slice(0,7); if(agg[k]) agg[k].inc+=Number(r.amount||0); });
+  S.expenses.forEach(r=>{ const k=String(r.date||'').slice(0,7); if(agg[k]) agg[k].exp+=Number(r.amount||0); });
+  S.investTx.forEach(r=>{ const k=String(r.date||'').slice(0,7); if(agg[k]) agg[k].inv+=Number(r.amount||0); });
+  const max = Math.max(1, ...keys.map(k=>Math.max(agg[k].inc, agg[k].exp)));
+  $('#monthlyChart').innerHTML = '<div class="chart-bar">' + keys.map(k=>{
+    const a=agg[k], sav=round2(a.inc-a.exp-a.inv);
+    return '<div class="chart-col"><div style="display:flex;align-items:flex-end;gap:3px;height:110px">'
+      +'<div class="cb" style="height:'+Math.max(2,a.inc/max*100)+'%;background:#1f9d63" title="Income '+fmt(a.inc)+'"></div>'
+      +'<div class="cb" style="height:'+Math.max(2,a.exp/max*100)+'%;background:#d64545" title="Expense '+fmt(a.exp)+'"></div>'
+      +'<div class="cb" style="height:'+Math.max(2,Math.abs(sav)/max*100)+'%;background:'+(sav>=0?'#1565c0':'#b45309')+'" title="Savings '+fmt(sav)+'"></div>'
+      +'</div><div class="cl">'+monthLabel(k).replace(' ','<br>')+'</div></div>';
+  }).join('') + '</div><div class="note" style="margin-top:8px"><span style="color:#1f9d63">■</span> আয় &nbsp;<span style="color:#d64545">■</span> খরচ &nbsp;<span style="color:#1565c0">■</span> সঞ্চয়</div>';
+  // donut -> top categories this month (all categories)
+  const byCat = {};
+  monthRows(S.expenses).forEach(e=>{ byCat[e.category]=round2((byCat[e.category]||0)+Number(e.amount||0)); });
+  const top = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const tot = top.reduce((a,x)=>a+x[1],0)||1;
+  $('#donutTitle').textContent = 'Where the money went ('+monthLabel(S.selectedMonth)+')';
+  $('#donut').innerHTML = top.length ? top.map(([n,v])=>{
+    const pct=Math.round(v/tot*100);
+    return '<div class="bar-row"><div class="bar-top"><span>'+esc(n)+'</span><span>'+fmt(v)+' ('+pct+'%)</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
+  }).join('') : '<div class="empty">এই মাসে কোনো খরচ নেই।</div>';
+}
+function renderAccounts(C){
+  const accts = S.accounts.filter(a=>!/city bank/i.test(a.name));
+  const max = Math.max(1, ...accts.map(a=>Number(a.balance||0)));
+  $('#acctBars').innerHTML = S.accounts.map(a=>{
+    const isDaan=/city bank/i.test(a.name);
+    return '<div class="acct-bar"><span class="a-name">'+esc(a.name)+(isDaan?' <span class="badge inv">Daan fund</span>':'')+'</span><span class="a-track"><span class="a-fill" style="width:'+Math.max(2,Number(a.balance||0)/max*100)+'%;'+(isDaan?'background:#b45309':'')+'"></span></span><span class="a-val">'+fmt(a.balance)+'</span></div>';
+  }).join('');
+}
+function txRow(r, type){
+  const badge = type==='Income'?'<span class="badge inc">Income</span>':type==='Expense'?'<span class="badge exp">Expense</span>':'<span class="badge inv">Invest</span>';
+  const doc = r.doc_url ? ' <a class="doc" href="'+esc(r.doc_url)+'" target="_blank" rel="noopener">ছবি</a>' : '';
+  return '<tr><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+badge+'</td><td>'+esc(r.category||'')+'</td><td>'+esc(r.details||'')+doc+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>';
+}
+function renderRecent(C){
+  const all = [
+    ...S.income.map(r=>({...r,_t:'Income'})),
+    ...S.expenses.map(r=>({...r,_t:'Expense'})),
+    ...S.investTx.map(r=>({...r,_t:'Invest'}))
+  ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
+  $('#recentTx').innerHTML = all.length
+    ? '<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+all.map(r=>txRow(r,r._t)).join('')+'</table></div>'
+    : '<div class="empty">কোনো লেনদেন নেই।</div>';
+}
+function renderDaan(C){
+  const pills =
+    '<span class="daan-pill">আজ অটো-কাটা<b>'+fmt(C.dailyAuto)+'</b></span>'+
+    '<span class="daan-pill">মোট কাটা হয়েছে<b>'+fmt(C.daanGiven)+'</b></span>'+
+    '<span class="daan-pill">ব্যালেন্স (City Bank)<b>'+fmt(C.cityBal)+'</b></span>'+
+    '<span class="daan-pill">কত দিন চলবে<b>'+C.daysCover+' দিন</b></span>';
+  $('#daanStrip').innerHTML = pills;
+  $('#daanCard').innerHTML =
+    '<div class="pill"><span>City Bank ব্যালেন্স</span><b>'+fmt(C.cityBal)+'</b></div>'+
+    '<div class="pill"><span>মাসিক দান (বেতনের ৫%, '+fmt(C.salary)+')</span><b>'+fmt(C.daanMonthly)+'</b></div>'+
+    '<div class="pill"><span>আস-সুন্নাহতে অটো</span><b>'+fmt(C.dailyAuto)+' / দিন</b></div>'+
+    '<div class="pill"><span>বর্তমান ব্যালেন্সে চলবে প্রায়</span><b>'+C.daysCover+' দিন</b></div>'+
+    '<div class="pill"><span>মোট জমা</span><b>'+fmt(C.daanDeposits)+'</b></div>'+
+    '<div class="pill"><span>মোট দান দেওয়া হয়েছে</span><b>'+fmt(C.daanGiven)+'</b></div>';
+}
+function renderInvestTab(C){
+  const gain = round2(C.invVal-C.invCost);
+  const pct = C.invCost>0 ? Math.round(gain/C.invCost*1000)/10 : 0;
+  $('#investKpis').innerHTML =
+    kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',false,'c-navy') +
+    kpiCard('invval2','Current Value',fmt(C.invVal),'',false,'c-teal') +
+    kpiCard('invgain','Gain / Loss',(gain>=0?'+ ':'- ')+fmt(Math.abs(gain)),'Unrealised ('+pct+'%) vs total cost',false,'c-red') +
+    kpiCard('daan','Daan Fund (City Bank)',fmt(C.cityBal),fmt(C.daanMonthly)+' per month from Dec 2026',false,'c-amber');
+  const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
+  $('#sipCard').innerHTML = sip.name ? '<div class="pill"><span>ইউনিট</span><b>'+fmt(sip.shares)+'</b></div><div class="pill"><span>গড় দাম</span><b>'+fmt(sip.avg_cost)+'</b></div><div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div><div class="pill"><span>মোট খরচ</span><b>'+fmt(Number(sip.shares||0)*Number(sip.avg_cost||0))+'</b></div><div class="pill"><span>বর্তমান মূল্য</span><b>'+fmt(Number(sip.shares||0)*Number(sip.current_price||0))+'</b></div><div class="note">SIP '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' টাকা প্রতি মাসে, মাসের '+settingsGet('sip_day','15')+' তারিখে।</div>' : '<div class="empty">SIP ডেটা এখনো মাইগ্রেট হয়নি।</div>';
+  const shares = S.investments.filter(x=>!/shanta/i.test(x.name||''));
+  $('#bracCard').innerHTML = shares.length ? shares.map(s=>'<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+'টি)</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('') : '<div class="empty">শেয়ার ডেটা এখনো মাইগ্রেট হয়নি।</div>';
+  $('#holdingsTable').innerHTML = S.investments.length ? '<div class="table-wrap"><table class="table-wide"><tr><th>Investment</th><th class="num">Qty</th><th class="num">Avg Cost</th><th class="num">Total Cost</th><th class="num">Price/NAV</th><th class="num">Value</th><th class="num">Gain/Loss</th></tr>'
+    + S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)); return '<tr><td>'+esc(s.name)+'</td><td class="num">'+fmt(s.shares)+'</td><td class="num">'+fmt(s.avg_cost)+'</td><td class="num">'+fmt(cost)+'</td><td class="num">'+fmt(s.current_price)+'</td><td class="num">'+fmt(val)+'</td><td class="num">'+fmt(val-cost)+'</td></tr>'; }).join('')
+    + '<tr><td><b>Total active</b></td><td></td><td></td><td class="num"><b>'+fmt(C.invCost)+'</b></td><td></td><td class="num"><b>'+fmt(C.invVal)+'</b></td><td class="num"><b>'+fmt(gain)+'</b></td></tr></table></div>'
+    : '<div class="empty">হোল্ডিং ডেটা এখনো মাইগ্রেট হয়নি।</div>';
+  $('#portfolioTrend').innerHTML = '<div class="empty">পোর্টফোলিও ট্রেন্ড Phase 3-এ আসবে (Price History মাইগ্রেশনের পর)।</div>';
+  const sipDay = Number(settingsGet('sip_day','15'))||15, sipAmt = Number(settingsGet('sip_amount','2000'))||2000, sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
+  let up = C.upcomingDivs.map(d=>'<div class="pill"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
+  up += '<div class="pill"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
+  if(C.upcomingDivs.length) up = '<div class="pill"><span>Total dividends coming</span><b>'+fmt(C.upcomingDivs.reduce((a,d)=>a+Number(d.amount||0),0))+'</b></div>' + up;
+  $('#comingUp').innerHTML = up;
+}
+function renderLoans(C){
+  const docFor = name => { const rows=S.loans.filter(l=>l.person===name&&l.doc_url).sort((a,b)=>String(b.date).localeCompare(String(a.date))); return rows.length?rows[0].doc_url:null; };
+  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill"><span>'+esc(p.name)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener">ছবি</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">কেউ নেই।</div>';
+  $('#owedList').innerHTML = list(C.owedList) + (C.owedList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>':'');
+  $('#oweList').innerHTML = list(C.oweList) + (C.oweList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div><div class="note">Loan movements this month are tracked in the Loan section.</div>':'');
+}
+function renderMarket(C){
+  const get = label => S.market.find(r=>String(r.label||r.symbol||'')===label);
+  const dsex=get('DSEX'), dses=get('DSES'), ds30=get('DS30'), turn=get('মোট টার্নওভার (মিলিয়ন টাকা)');
+  $('#marketKpis').innerHTML =
+    kpiCard('dsex','DSEX',dsex?fmt(dsex.value):'-',dsex?String(dsex.change||''):'',false,'c-navy') +
+    kpiCard('dses','DSES',dses?fmt(dses.value):'-',dses?String(dses.change||''):'',false,'c-teal') +
+    kpiCard('ds30','DS30',ds30?fmt(ds30.value):'-',ds30?String(ds30.change||''):'',false,'c-purple') +
+    kpiCard('turn','Turnover',turn?fmt(turn.value)+' mn':'-',turn?String(turn.note||turn.change||''):'',false,'c-amber');
+  if(!S.market.length){
+    $('#marketSummary').innerHTML='<div class="empty">মার্কেট ডেটা এখনো মাইগ্রেট হয়নি - Phase 3-এ আসবে।</div>';
+    $('#marketBuy').innerHTML='<div class="empty">Phase 3-এ আসবে।</div>';
+    $('#marketHoldings').innerHTML='<div class="empty">Phase 3-এ আসবে।</div>';
+    return;
+  }
+  $('#marketSummary').innerHTML='<div class="empty">মার্কেট সারাংশ দেখানো হচ্ছে।</div>';
+  const buys = S.market.filter(r=>r.verdict && /^(নজরে রাখার মতো|শক্তিশালী|কেনা)/.test(String(r.verdict)));
+  $('#marketBuy').innerHTML = buys.length ? buys.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+' ('+esc(r.history||'')+' ইতিহাস)</span></div><div class="note">'+esc(String(r.reason||'').split('।')[0]+'।')+'<br>মতামত: '+esc(r.verdict)+'</div>').join('') : '<div class="empty">আজ কোনো শক্তিশালী কেনার সাজেশন নেই।</div>';
+  const holds = S.market.filter(r=>r.section==='holdings');
+  $('#marketHoldings').innerHTML = holds.length ? holds.map(r=>'<div class="pill"><span>'+esc(r.symbol)+' · '+fmt(r.price)+'</span><b>'+esc(r.gain_pct||'')+'</b></div>').join('') : '<div class="empty">কোনো ডেটা নেই।</div>';
+}
+function renderTicker(C){
+  const msgs=[];
+  if(C.daysCover<7) msgs.push("Only "+C.daysCover+" days of daan money left! 20 taka goes to As Sunnah every day. Remember to send this month's "+fmt(C.daanMonthly)+" taka to City Bank.");
+  if(C.budgetRemaining<0) msgs.push('Budget over by '+fmt(Math.abs(C.budgetRemaining))+' this month.');
+  const sipDay = Number(settingsGet('sip_day','15'))||15;
+  const sipIn = sipDay - todayDhaka().getDate();
+  if(sipIn>=0&&sipIn<=3) msgs.push('SIP date is coming: '+sipDay+'th, '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' taka will go to '+settingsGet('sip_fund','Shanta Amanah Shariah Fund')+'.');
+  C.upcomingDivs.forEach(d=>{ const dd=Math.round((new Date(d.payment_date)-new Date(dstr(todayDhaka())))/86400000); if(dd>=0&&dd<=7) msgs.push('Dividend coming: '+d.company+' '+fmt(d.amount)+' on '+d.payment_date+'.'); });
+  if(C.upcomingDivs.length) msgs.push('Coming up: '+C.upcomingDivs.map(d=>d.company+' '+fmt(d.amount)).join(' • '));
+  const el=$('#ticker');
+  document.body.classList.toggle('has-ticker', msgs.length>0);
+  if(!msgs.length){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.classList.toggle('amber', !(C.daysCover<7 || C.budgetRemaining<0));
+  $('#tickerText').textContent = msgs.join(' • ');
+}
+
+/* ================= modals ================= */
+function openModal(html){
+  $('#modalRoot').innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button>'+html+'</div></div>';
+}
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+function pills(rows){ return rows.map(([a,b])=>'<div class="pill"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join(''); }
+function openKpiModal(id, C){
+  let h='';
+  const last5 = (rows)=> rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+  if(id==='income'){
+    const by={}; monthRows(S.income).forEach(r=>{ by[r.category]=round2((by[r.category]||0)+Number(r.amount||0)); });
+    h='<h2>Income - '+monthLabel(S.selectedMonth)+'</h2>'+pills(Object.entries(by).map(([k,v])=>[k,fmt(v)]))+'<h3>Last 5</h3>'+last5(monthRows(S.income)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>All time income</span><b>'+fmt(C.allInc)+'</b></div>';
+  } else if(id==='expense'){
+    const by={}; monthRows(S.expenses).forEach(r=>{ by[r.category]=round2((by[r.category]||0)+Number(r.amount||0)); });
+    h='<h2>Expense - '+monthLabel(S.selectedMonth)+'</h2><div class="note">সব ক্যাটাগরি (ভাড়া, মেস খরচসহ) - মোট খরচ। গতির সতর্কতা শুধু পার্সোনাল ক্যাটাগরির জন্য।</div>'+pills(Object.entries(by).map(([k,v])=>[k,fmt(v)]))+'<h3>Last 5</h3>'+last5(monthRows(S.expenses)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>All time expense</span><b>'+fmt(C.allExp)+'</b></div>';
+  } else if(id==='invest'){
+    h='<h2>Invested - '+monthLabel(S.selectedMonth)+'</h2>'+last5(monthRows(S.investTx)).map(r=>'<div class="pill"><span>'+esc(r.date)+' · '+esc(r.details||'')+'</span><b>'+fmt(r.amount)+'</b></div>').join('')+'<div class="pill"><span>Investment value</span><b>'+fmt(C.invVal)+'</b></div><div class="pill"><span>Investment cost</span><b>'+fmt(C.invCost)+'</b></div>';
+  } else if(id==='savings'){
+    const months=[...S.months].reverse();
+    h='<h2>Savings per month</h2>'+months.map(k=>{ const inc=S.income.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const ex=S.expenses.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const iv=S.investTx.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); return '<div class="pill"><span>'+monthLabel(k)+'</span><b>'+fmt(inc-ex-iv)+'</b></div>'; }).join('');
+  } else if(id==='rate'){
+    h='<h2>Savings rate per month</h2>'+[...S.months].reverse().map(k=>{ const inc=S.income.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const ex=S.expenses.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const iv=S.investTx.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const sv=inc-ex-iv; return '<div class="pill"><span>'+monthLabel(k)+' (income '+fmt(inc)+')</span><b>'+(inc>0?Math.round(sv/inc*1000)/10:0)+'%</b></div>'; }).join('');
+  } else if(id==='cash'){
+    h='<h2>Cash in Hand</h2>'+S.accounts.filter(a=>!/city bank/i.test(a.name)).map(a=>'<div class="pill"><span>'+esc(a.name)+'</span><b>'+fmt(a.balance)+'</b></div>').join('')+'<div class="pill"><span><b>Total (daan excluded)</b></span><b>'+fmt(C.cashInHand)+'</b></div>';
+  } else if(id==='allbal'){
+    h='<h2>All Time Balance</h2><div class="pill"><span>Total income</span><b>'+fmt(C.allInc)+'</b></div><div class="pill"><span>Total expense</span><b>'+fmt(C.allExp)+'</b></div><div class="pill"><span>Total invested</span><b>'+fmt(C.allInv)+'</b></div><div class="pill"><span><b>Balance</b></span><b>'+fmt(C.allBal)+'</b></div>';
+  } else if(id==='invval'){
+    h='<h2>Holdings Detail</h2>'+S.investments.map(s=>'<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+')</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('');
+  } else if(id==='owed'){
+    h='<h2>People Who Owe You</h2>'+C.owedList.map(p=>'<div class="pill"><span>'+esc(p.name)+'</span><b>'+fmt(p.amount)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>';
+  } else if(id==='owe'){
+    h='<h2>People You Owe</h2>'+C.oweList.map(p=>'<div class="pill"><span>'+esc(p.name)+'</span><b>'+fmt(p.amount)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div>';
+  } else if(id==='budget' || id==='remaining'){
+    h='<h2>Monthly Budget - all categories</h2>'+Object.entries(C.perCat).map(([n,c])=>'<div class="pill"><span>'+esc(n)+'</span><b>'+fmt(c.spent)+' / '+fmt(c.budget)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.budgetSpent)+' / '+fmt(C.budgetTotal)+'</b></div><div class="note">ভাড়া, মেস বাজার, মেস আদারস বাজেটে ধরা হয়, কিন্তু গতির সতর্কতা দেয় না (মাসে একবারের খরচ)। বদলাতে চাইলে মেনু → বাজেট সেটিংস।</div>';
+  } else { return; }
+  openModal(h);
+}
+function openTodayModal(){
+  const today = dstr(todayDhaka());
+  const inc = S.income.filter(r=>r.date===today);
+  const exp = S.expenses.filter(r=>r.date===today);
+  const ti = round2(inc.reduce((a,r)=>a+Number(r.amount||0),0));
+  const te = round2(exp.reduce((a,r)=>a+Number(r.amount||0),0));
+  let h='<h2>আজকের খরচ ('+dMon(todayDhaka())+')</h2>'
+    +'<span class="daan-pill">আজকের আয়<b>'+fmt(ti)+'</b></span>'
+    +'<span class="daan-pill">আজকের খরচ<b>'+fmt(te)+'</b></span>'
+    +'<span class="daan-pill">আজকের সঞ্চয়<b>'+fmt(round2(ti-te))+'</b></span>';
+  const rows=[...inc.map(r=>({...r,_t:'Income'})),...exp.map(r=>({...r,_t:'Expense'}))];
+  h += rows.length ? '<div class="table-wrap"><table><tr><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.category)+'</td><td>'+esc(r.details||'')+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>').join('')+'</table></div>' : '<div class="empty">আজ কোনো transaction নাই।</div>';
+  openModal(h);
+}
+
+/* ================= entry forms ================= */
+let entryType='expense';
+const ACCT_NAMES = ()=> S.accounts.map(a=>a.name);
+const EXP_CATS = ()=> S.categories.filter(c=>c.kind!=='income').map(c=>c.name);
+function opt(list, sel){ return list.map(v=>'<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(v)+'</option>').join(''); }
+// Source (account) select: always starts with an empty "pick one" option so the
+// user MUST actively choose a source. No pre-selected default.
+function optSrc(list){ return '<option value="">সোর্স বাছুন...</option>'+opt(list); }
+function acctExists(name){ return S.accounts.some(a=>a.name===name); }
+function entryTabsHtml(){
+  const types=[['expense','খরচ'],['income','আয়'],['transfer','ট্রান্সফার'],['loan','লোন'],['daan','দান']];
+  return '<div class="entry-tabs" id="entryTabs">'+types.map(([v,l])=>'<button data-form="'+v+'"'+(v===entryType?' class="active"':'')+'>'+l+'</button>').join('')+'</div>';
+}
+function openEntryMenu(){
+  openModal('<h2>নতুন এন্ট্রি দিন</h2>'
+    +'<button class="pick-btn" onclick="openEntryForm(\'expense\')">খরচ</button>'
+    +'<button class="pick-btn" onclick="openEntryForm(\'income\')">আয়</button>'
+    +'<button class="pick-btn" onclick="openEntryForm(\'transfer\')">ট্রান্সফার</button>'
+    +'<button class="pick-btn" onclick="openEntryForm(\'loan\')">লোন</button>'
+    +'<button class="pick-btn" onclick="openEntryForm(\'daan\')">দান</button>');
+}
+function openEntryForm(type){
+  entryType = type;
+  openModal('<h2>নতুন এন্ট্রি দিন</h2>'+entryTabsHtml()+'<form id="entryForm" novalidate></form>');
+  bindEntryModal();
+  renderEntryForm();
+}
+function bindEntryModal(){
+  $$('#entryTabs button').forEach(b=>{ b.onclick=()=>{ entryType=b.dataset.form; $$('#entryTabs button').forEach(x=>x.classList.toggle('active', x===b)); renderEntryForm(); }; });
+  $('#entryForm').addEventListener('submit', submitEntry);
+}
+function renderEntryForm(){
+  const form = $('#entryForm');
+  if(!form) return;
+  const today = dstr(todayDhaka());
+  let h='';
+  if(entryType==='expense'){
+    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>ক্যাটাগরি</label><select id="f_category">'+opt(EXP_CATS())+'</select>'
+      +'<label>বিবরণ</label><input id="f_details" placeholder="যেমন: lunch - bonruti">'
+      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>পেমেন্ট মাধ্যম</label><select id="f_method">'+opt(['cash','Brac','Nagad','DBBL','bKash','City Bank','netBanking'],'cash')+'</select>'
+      +'<label>সোর্স (অ্যাকাউন্ট) (ব্যালেন্স থেকে কাটবে) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label class="check-row"><input type="checkbox" id="f_onetime"> One-time খরচ (বাজেট/গতির হিসাবে ধরবে না)</label>'
+      +'<label>ডকুমেন্ট লিংক (যদি থাকে)</label><input id="f_doc" placeholder="https://...">';
+  } else if(entryType==='income'){
+    const cats=[...new Set(S.income.map(r=>r.category))];
+    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>ক্যাটাগরি</label><input id="f_category" list="incCats" value="Salary" placeholder="Salary / Dividend / Refund"><datalist id="incCats">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'
+      +'<label>বিবরণ</label><input id="f_details" placeholder="যেমন: PTCPI Salary for November-2026">'
+      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>সোর্স (অ্যাকাউন্ট) (ব্যালেন্সে যোগ হবে) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>';
+  } else if(entryType==='transfer'){
+    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>কোন অ্যাকাউন্ট থেকে *</label><select id="f_from" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label>কোন অ্যাকাউন্টে *</label><select id="f_to" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>নোট</label><input id="f_details" placeholder="যেমন: Brac to Cash">';
+  } else if(entryType==='loan'){
+    const people=[...new Set([...S.loanPeople.map(p=>p.name), ...S.loans.map(l=>l.person)])];
+    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>ধরন</label><select id="f_type"><option value="Lent">ধার দিলাম (Lent)</option><option value="Received Back">ফেরত পেলাম (Received Back)</option><option value="Borrowed">ধার নিলাম (Borrowed)</option><option value="Repayment">ফেরত দিলাম (Repayment)</option></select>'
+      +'<label>ব্যক্তি</label><input id="f_person" list="loanPeople" placeholder="নাম লিখুন"><datalist id="loanPeople">'+people.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist>'
+      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>সোর্স (অ্যাকাউন্ট) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES())+'</select>'
+      +'<label>নোট</label><input id="f_details">'
+      +'<label>ডকুমেন্ট লিংক (যদি থাকে)</label><input id="f_doc" placeholder="https://...">';
+  } else if(entryType==='daan'){
+    h = '<label>তারিখ</label><input type="date" id="f_date" value="'+today+'">'
+      +'<label>ধরন</label><select id="f_type"><option value="deposit">জমা (Deposit)</option><option value="donation">দান (Donation)</option><option value="fee">চার্জ (Fee)</option></select>'
+      +'<label>সোর্স (অ্যাকাউন্ট)</label><select disabled><option>City Bank (দান ফান্ড)</option></select>'
+      +'<label>টাকা</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
+      +'<label>সেকশন</label><input id="f_details" placeholder="যেমন: As-Sunnah / Skill Development">'
+      +'<label>নোট</label><input id="f_note">';
+  }
+  h += '<button class="btn-primary" type="submit">এন্ট্রি সেভ করুন</button>';
+  form.innerHTML = h;
+}
+async function updateAccount(name, delta){
+  const a = S.accounts.find(x=>x.name===name);
+  if(!a) throw new Error('অ্যাকাউন্ট পাওয়া যায়নি: '+name);
+  const nb = round2(Number(a.balance||0)+delta);
+  const { error } = await sb.from('accounts').update({balance:nb, updated_at:new Date().toISOString()}).eq('id', a.id);
+  if(error) throw error;
+  a.balance = nb;
+}
+async function submitEntry(e){
+  e.preventDefault();
+  const btn = $('#entryForm .btn-primary');
+  btn.disabled = true;
+  try{
+    const date = $('#f_date').value;
+    const amount = Number($('#f_amount').value);
+    if(!date || !(amount>0)){ toast('তারিখ আর টাকা ঠিক করে দিন।'); btn.disabled=false; return; }
+    if(entryType==='expense'){
+      const category=$('#f_category').value, details=$('#f_details').value.trim(), method=$('#f_method').value, account=$('#f_account').value;
+      if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
+      if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      const one = $('#f_onetime').checked, doc=$('#f_doc').value.trim()||null;
+      const { error } = await sb.from('expenses').insert({date, category, details, amount, payment_method:method, account, is_one_time:one, doc_url:doc});
+      if(error) throw error;
+      await updateAccount(account, -amount);
+    } else if(entryType==='income'){
+      const category=$('#f_category').value.trim(), details=$('#f_details').value.trim(), account=$('#f_account').value;
+      if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
+      if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      const { error } = await sb.from('income').insert({date, category, details, amount, account});
+      if(error) throw error;
+      await updateAccount(account, amount);
+    } else if(entryType==='transfer'){
+      const from=$('#f_from').value, to=$('#f_to').value, note=$('#f_details').value.trim();
+      if(!from || !to){ toast('কোন অ্যাকাউন্ট থেকে আর কোন অ্যাকাউন্টে, দুটোই দিতে হবে।'); btn.disabled=false; return; }
+      if(!acctExists(from) || !acctExists(to)){ toast('অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      if(from===to){ toast('দুটো অ্যাকাউন্ট আলাদা হতে হবে।'); btn.disabled=false; return; }
+      const { error } = await sb.from('transfers').insert({date, from_account:from, to_account:to, amount, note});
+      if(error) throw error;
+      await updateAccount(from, -amount);
+      await updateAccount(to, amount);
+    } else if(entryType==='loan'){
+      const type=$('#f_type').value, person=$('#f_person').value.trim(), account=$('#f_account').value, note=$('#f_details').value.trim(), doc=$('#f_doc').value.trim()||null;
+      if(!person){ toast('ব্যক্তির নাম দিন।'); btn.disabled=false; return; }
+      if(!account){ toast('সোর্স (অ্যাকাউন্ট) দিতে হবে।'); btn.disabled=false; return; }
+      if(!acctExists(account)){ toast('এই অ্যাকাউন্ট পাওয়া যায়নি।'); btn.disabled=false; return; }
+      const { error } = await sb.from('loans').insert({date, type, person, amount, account, note, doc_url:doc});
+      if(error) throw error;
+      if(!S.loanPeople.some(p=>p.name===person)){
+        await sb.from('loan_people').insert({name:person, opening_owed_to_you:0, opening_you_owe:0});
+      }
+      const lt = String(type).toLowerCase();
+      const delta = (lt==='lent'||lt==='repayment') ? -amount : amount;
+      await updateAccount(account, delta);
+    } else if(entryType==='daan'){
+      const type=$('#f_type').value, section=$('#f_details').value.trim(), note=$('#f_note').value.trim();
+      if(!acctExists('City Bank')){ toast('City Bank অ্যাকাউন্ট পাওয়া যায়নি, তাই দান সেভ করা যাবে না।'); btn.disabled=false; return; }
+      const { error } = await sb.from('daan_fund').insert({date, type, amount, section, note});
+      if(error) throw error;
+      const delta = type==='deposit' ? amount : -amount;
+      await updateAccount('City Bank', delta);
+    }
+    toast('এন্ট্রি হয়েছে।');
+    closeModal();
+    await loadAll();
+  }catch(err){ toast('হয়নি: '+err.message); }
+  btn.disabled=false;
+}
+
+/* ================= settings modals ================= */
+function openBudgetSettings(){
+  const rows = S.categories.filter(c=>c.kind!=='income').map(c=>{
+    return '<div class="toggle-row"><span>'+esc(c.name)+'<br><span style="font-size:12px;color:var(--muted)">বাজেট: </span><input type="number" step="1" min="0" value="'+Number(c.monthly_budget||0)+'" data-budget="'+c.id+'" style="width:110px;display:inline-block;padding:6px 8px"></span><label class="switch" title="মাসে একবারের খরচ হলে অন করুন"><input type="checkbox" data-fixed="'+c.id+'" '+(c.is_fixed?'checked':'')+'><span class="slider"></span></label></div>';
+  }).join('');
+  openModal('<h2>বাজেট সেটিংস</h2><div class="note">সুইচ অন থাকলে ঐ ক্যাটাগরি "মাসে একবারের খরচ" - গতির সতর্কতা দেবে না, তবে বাজেটে ঠিকই ধরা থাকবে। বাজেটের টাকা এখানেই বদলানো যাবে।</div>'+rows+'<h3>নতুন ক্যাটাগরি যোগ করুন</h3><label>নাম</label><input id="newCatName" placeholder="যেমন: Gifts & Donations"><label>মাসিক বাজেট</label><input id="newCatBudget" type="number" min="0" value="0"><button class="btn-primary" onclick="saveBudgetSettings()">সেভ করুন</button>');
+}
+async function saveBudgetSettings(){
+  const ups=[];
+  $$('#modalRoot [data-fixed]').forEach(t=>{ ups.push(sb.from('categories').update({is_fixed:t.checked}).eq('id', t.dataset.fixed)); });
+  $$('#modalRoot [data-budget]').forEach(inp=>{ const v=Number(inp.value)||0; ups.push(sb.from('categories').update({monthly_budget:v}).eq('id', inp.dataset.budget)); });
+  const newName = ($('#newCatName')||{}).value ? $('#newCatName').value.trim() : '';
+  if(newName){
+    const nb = Number(($('#newCatBudget')||{}).value)||0;
+    ups.push(sb.from('categories').insert({name:newName, monthly_budget:nb, is_fixed:false, kind:'expense', sort_order:99}));
+  }
+  await Promise.all(ups);
+  closeModal(); toast('বাজেট সেটিংস সেভ হয়েছে।'); await loadAll();
+}
+function openNotes(){
+  const q = ($('#noteSearch')?$('#noteSearch').value:'').toLowerCase();
+  const list = S.notes.filter(n=>!q || (n.title+' '+n.body).toLowerCase().includes(q));
+  openModal('<h2>Important Notes</h2><input id="noteSearch" placeholder="খুঁজুন..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
+    + (list.length ? list.map(n=>'<div class="card" style="margin:10px 0"><h3>'+esc(n.title)+'</h3><div class="note">'+esc(n.body).replace(/;/g,'<br>')+'</div><button class="btn-ghost" style="margin-top:8px" onclick="editNote(\''+n.id+'\')">Edit</button></div>').join('') : '<div class="empty">কোনো নোট নেই।</div>')
+    + '<h3>নতুন নোট / আপডেট</h3><label>Title</label><input id="noteTitle"><label>Details ( ; দিয়ে আলাদা লাইন)</label><textarea id="noteBody" rows="3"></textarea><button class="btn-primary" onclick="saveNote()">সেভ করুন</button>');
+}
+async function editNote(id){
+  const n = S.notes.find(x=>x.id===id); if(!n) return;
+  $('#noteTitle').value=n.title; $('#noteBody').value=n.body;
+  $('#noteTitle').scrollIntoView();
+}
+async function saveNote(){
+  const title=$('#noteTitle').value.trim(), body=$('#noteBody').value.trim();
+  if(!title){ toast('Title dao.'); return; }
+  const ex = S.notes.find(n=>n.title===title);
+  if(ex) await sb.from('notes').update({body, updated_at:new Date().toISOString()}).eq('id', ex.id);
+  else await sb.from('notes').insert({title, body});
+  toast('নোট সেভ হয়েছে।'); await loadAll(); openNotes();
+}
+function openProfile(){
+  openModal('<h2>Profile</h2>'
+    +'<label>Name</label><input id="pf_name" value="'+esc(settingsGet('profile_name',''))+'">'
+    +'<label>Date of Birth</label><input id="pf_dob" type="date" value="'+esc(settingsGet('profile_dob',''))+'">'
+    +'<label>Phone</label><input id="pf_phone" value="'+esc(settingsGet('profile_phone',''))+'">'
+    +'<label>Email</label><input id="pf_email" value="'+esc(settingsGet('profile_email',''))+'">'
+    +'<button class="btn-primary" onclick="saveProfile()">সেভ করুন</button>'
+    +'<h3 style="margin-top:22px">পাসওয়ার্ড বদলান</h3>'
+    +'<label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pf_newpw" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড লিখুন">'
+    +'<div id="pwMsg" style="font-size:13px;color:var(--red);min-height:18px;margin-top:6px"></div>'
+    +'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="changePassword()">পাসওয়ার্ড বদলান</button>');
+}
+async function saveProfile(){
+  const vals = { profile_name:$('#pf_name').value.trim(), profile_dob:$('#pf_dob').value, profile_phone:$('#pf_phone').value.trim(), profile_email:$('#pf_email').value.trim() };
+  for(const [k,v] of Object.entries(vals)){
+    await sb.from('settings').upsert({key:k, value:v}, {onConflict:'key'});
+  }
+  toast('Profile save hoye geche.'); closeModal(); await loadAll();
+}
+async function changePassword(){
+  const pw = $('#pf_newpw').value.trim();
+  const msg = $('#pwMsg');
+  if(!pw || pw.length < 6){ msg.style.color='var(--red)'; msg.textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'; return; }
+  msg.style.color='var(--muted)'; msg.textContent='বদলানো হচ্ছে...';
+  const { error } = await sb.auth.updateUser({ password: pw });
+  if(error){ msg.style.color='var(--red)'; msg.textContent='হয়নি: '+error.message; return; }
+  msg.style.color='var(--green)'; msg.textContent='পাসওয়ার্ড বদলে গেছে।';
+  $('#pf_newpw').value='';
+  toast('পাসওয়ার্ড বদলে গেছে।');
+}
+
+/* ================= tabs / wiring ================= */
+function switchTab(name){
+  $$('.tabs button, .bottomnav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  ['overview','invest','market'].forEach(t=>$('#tab-'+t).classList.toggle('hidden', t!==name));
+  window.scrollTo({top:0});
+}
+function init(){
+  if(!initSb()) return;
+  $('#loginBtn').onclick = doLogin;
+  $('#signupBtn').onclick = doSignup;
+  $('#loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  $('#refreshBtn').onclick = ()=>doRefresh();
+  $('#monthSel').onchange = e=>{ S.selectedMonth=e.target.value; renderAll(); };
+  $('#menuBtn').onclick = e=>{ e.stopPropagation(); $('#menu').classList.toggle('hidden'); };
+  document.addEventListener('click', ()=>$('#menu').classList.add('hidden'));
+  $('#mNotes').onclick = ()=>{ openNotes(); };
+  $('#mProfile').onclick = ()=>{ openProfile(); };
+  $('#mBudget').onclick = ()=>{ openBudgetSettings(); };
+  $('#mLogout').onclick = ()=>{ doLogout(); };
+  $$('.tabs button, .bottomnav button').forEach(b=>{ b.onclick=()=>switchTab(b.dataset.tab); });
+  $('#fabAdd').onclick = ()=>openEntryMenu();
+  sb.auth.getSession().then(({data})=>{
+    if(data.session){ S.user=data.session.user; enterApp(); }
+  });
+  sb.auth.onAuthStateChange((_ev, session)=>{ if(session && !S.user){ S.user=session.user; enterApp(); } });
+}
+init();
+</script>
+<script>
+// PWA: register the service worker so the app is installable and opens fast.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
