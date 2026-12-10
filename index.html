@@ -697,7 +697,7 @@ function renderBanner(C){
     const a=C.paceAlerts[0];
     cls='warn';
     msg='Pace warning: '+a.category+' spent '+bn(fmt(a.spent))+' Taka, '+bn(a.pct)+'% of budget used in just '+bn(a.daysElapsed)+' days. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.';
-    btn='View Budget'; act="document.querySelector('#budgetSection').scrollIntoView({behavior:'smooth'})";
+    btn='View Budget'; act="openKpiModal('budget', compute())";
   } else if(C.daysCover<7){
     cls='warn';
     msg='Only '+bn(C.daysCover)+' days of donation money left in the fund. Remember to send this month\'s donation from City Bank.';
@@ -714,7 +714,7 @@ function renderBanner(C){
   } else {
     cls='';
     msg='All on track. Savings so far this month: '+bn(fmt(C.savingsM))+' Taka.';
-    btn='View Budget'; act="document.querySelector('#budgetSection').scrollIntoView({behavior:'smooth'})";
+    btn='View Budget'; act="openKpiModal('budget', compute())";
   }
   el.innerHTML = '<div class="banner '+cls+'"><div class="b-text">'+msg+'</div><div class="b-btns"><button onclick="'+act+'">'+btn+'</button><button onclick="openTodayModal()">Today\'s Expense</button></div></div>';
 }
