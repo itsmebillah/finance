@@ -638,7 +638,7 @@ function renderAll(){
   $('#budgetKpis').innerHTML =
     kpiCard('remaining','Budget Remaining',fmt(C.budgetRemaining),'Spent '+fmt(C.budgetSpent)+' of '+fmt(C.budgetTotal),true,'c-green') +
     kpiCard('daily','Daily Spendable',fmt(C.budgetDaily),'per day, '+C.daysLeft+' days left in month',true,'c-amber') +
-    kpiCard('carry','Carry-over Balance',fmt(Math.abs(C.carryTotal)),'Budget minus spent, all months',true,C.carryTotal>=0?'c-green v-green':'c-red v-red');
+    kpiCard('carry','Carry-over',fmt(Math.abs(C.carryTotal)),'Budget minus spent, all months',true,C.carryTotal>=0?'c-green v-green':'c-red v-red');
   // month KPIs (Expense = FULL total, V34)
   const ml = monthLabel(S.selectedMonth);
   $('#monthKpis').innerHTML =
