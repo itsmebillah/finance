@@ -197,8 +197,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 .daan-pill b{display:block;font-size:16px}
 .chart-bar{display:flex;align-items:flex-end;gap:8px}
 .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.chart-col .cb{width:100%;max-width:44px;border-radius:5px 5px 0 0}
+.chart-col .cb{flex:1;max-width:44px;border-radius:5px 5px 0 0}
 .chart-col .cl{text-align:center;font-size:12px;color:var(--muted);line-height:1.25}
+/* tappable rows/pills: everything shows details on tap */
+.tap-row{cursor:pointer}
+.bar-row.tap-row:hover .bar-track, .acct-bar.tap-row:hover .a-track{background:#dbe3ea}
+tr.tap-row{cursor:pointer}
+tr.tap-row:hover td{background:#f7f9fb}
+.pill.tap{cursor:pointer}
+.pill.tap:hover{background:#eef1f5}
+#daanStrip,#daanCard{cursor:pointer}
+.chart-col.tap{cursor:pointer}
+#ticker{cursor:pointer}
 @media (max-width:900px){
   .kpis, .kpis.four, .kpis.three, .kpis.six{grid-template-columns:repeat(2, minmax(0,1fr))}
   .kpis:not(.compact) .kpi:last-child:nth-child(odd){grid-column:1 / -1}
@@ -352,7 +362,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 <footer>Masum's Personal Finance &bull; Data loads live from Supabase.</footer>
 </div>
 
-<div id="ticker" class="hidden"><span id="tickerText"></span></div>
+<div id="ticker" class="hidden" onclick="openTickerModal()"><span id="tickerText"></span></div>
 <nav class="bottomnav">
   <button data-tab="overview" class="active">Overview</button>
   <button data-tab="invest">Investment & Loan</button>
@@ -400,6 +410,7 @@ const S = {
   selectedMonth:'', months:[]
 };
 const settingsGet = (k, def) => (S.settings[k]!==undefined && S.settings[k]!=='' ? S.settings[k] : def);
+let LAST_RECENT = []; // recent transactions, for the tap-to-view detail modal
 
 /* ================= auth ================= */
 async function doLogin(){
@@ -618,7 +629,7 @@ function renderAll(){
   $('#budgetKpis').innerHTML =
     kpiCard('budget','Monthly Budget',fmt(C.budgetTotal),'All expenses',true,'c-navy') +
     kpiCard('remaining','Budget Remaining',fmt(C.budgetRemaining),'Spent '+fmt(C.budgetSpent)+' of '+fmt(C.budgetTotal),true,'c-green') +
-    kpiCard('daily','Daily Spendable',fmt(C.budgetDaily),'per day, '+C.daysLeft+' days left in month',false,'c-amber');
+    kpiCard('daily','Daily Spendable',fmt(C.budgetDaily),'per day, '+C.daysLeft+' days left in month',true,'c-amber');
   // month KPIs (Expense = FULL total, V34)
   const ml = monthLabel(S.selectedMonth);
   $('#monthKpis').innerHTML =
@@ -640,7 +651,7 @@ function renderAll(){
   $('#budgetBars').innerHTML = Object.entries(C.perCat).map(([name,c])=>{
     const pct = c.budget>0 ? Math.min(100, Math.round(c.spent/c.budget*100)) : 0;
     const over = c.budget>0 && c.spent>c.budget;
-    return '<div class="bar-row"><div class="bar-top"><span>'+esc(name)+'</span><span>'+fmt(c.spent)+' / '+fmt(c.budget)+'</span></div><div class="bar-track"><div class="bar-fill'+(over?' over':'')+'" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
+    return '<div class="bar-row tap-row" data-cat="'+esc(name)+'" onclick="openCategoryModal(this.dataset.cat)"><div class="bar-top"><span>'+esc(name)+'</span><span>'+fmt(c.spent)+' / '+fmt(c.budget)+'</span></div><div class="bar-track"><div class="bar-fill'+(over?' over':'')+'" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
   }).join('') || '<div class="empty">No personal budget categories.</div>';
   $('#budgetNote').textContent = 'Budget '+fmt(C.budgetTotal)+', spent '+fmt(C.budgetSpent)+', remaining '+fmt(C.budgetRemaining)+'. At this pace you can spend '+fmt(C.budgetDaily)+' per day for the '+C.daysLeft+' days left in the month.';
   $('#paceLine').innerHTML = C.pace
@@ -656,6 +667,13 @@ function renderAll(){
   renderMarket(C);
   renderTicker(C);
   $$('#app .kpi').forEach(el=>{ el.onclick = ()=>openKpiModal(el.dataset.kpi, C); });
+  // Pace warning box, pace line and smoking line are tappable too.
+  $('#paceBox').onclick = C.paceAlerts.length ? ()=>openPaceModal() : null;
+  $('#paceBox').style.cursor = C.paceAlerts.length ? 'pointer' : '';
+  $('#paceLine').onclick = C.pace ? ()=>openPaceModal() : null;
+  $('#paceLine').style.cursor = C.pace ? 'pointer' : '';
+  $('#smokingLine').onclick = C.smCount>0 ? ()=>openCategoryModal('smoking 🚬') : null;
+  $('#smokingLine').style.cursor = C.smCount>0 ? 'pointer' : '';
 }
 function renderBanner(C){
   const el = $('#guideBanner');
@@ -715,7 +733,7 @@ function renderCharts(C){
   const max = Math.max(1, ...keys.map(k=>Math.max(agg[k].inc, agg[k].exp)));
   $('#monthlyChart').innerHTML = '<div class="chart-bar">' + keys.map(k=>{
     const a=agg[k], sav=round2(a.inc-a.exp-a.inv);
-    return '<div class="chart-col"><div style="display:flex;align-items:flex-end;gap:3px;height:110px">'
+    return '<div class="chart-col tap" data-mk="'+k+'" onclick="openMonthModal(this.dataset.mk)" title="Tap for details"><div style="display:flex;align-items:flex-end;gap:3px;height:110px;width:100%;justify-content:center">'
       +'<div class="cb" style="height:'+Math.max(2,a.inc/max*100)+'%;background:#1f9d63" title="Income '+fmt(a.inc)+'"></div>'
       +'<div class="cb" style="height:'+Math.max(2,a.exp/max*100)+'%;background:#d64545" title="Expense '+fmt(a.exp)+'"></div>'
       +'<div class="cb" style="height:'+Math.max(2,Math.abs(sav)/max*100)+'%;background:'+(sav>=0?'#1565c0':'#b45309')+'" title="Savings '+fmt(sav)+'"></div>'
@@ -731,7 +749,7 @@ function renderCharts(C){
   $('#donutTitle').textContent = 'Where the money went ('+monthLabel(S.selectedMonth)+')';
   $('#donut').innerHTML = top.length ? top.map(([n,v])=>{
     const pct=Math.round(v/tot*100);
-    return '<div class="bar-row"><div class="bar-top"><span>'+esc(n)+'</span><span>'+fmt(v)+' ('+pct+'%)</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
+    return '<div class="bar-row tap-row" data-cat="'+esc(n)+'" onclick="openCategoryModal(this.dataset.cat)"><div class="bar-top"><span>'+esc(n)+'</span><span>'+fmt(v)+' ('+pct+'%)</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
   }).join('') : '<div class="empty">No expenses this month.</div>';
 }
 function renderAccounts(C){
@@ -739,14 +757,14 @@ function renderAccounts(C){
   const max = Math.max(1, ...accts.map(a=>Number(a.balance||0)));
   $('#acctBars').innerHTML = S.accounts.map(a=>{
     const isDaan=/city bank/i.test(a.name);
-    return '<div class="acct-bar"><span class="a-name">'+esc(a.name)+(isDaan?' <span class="badge inv">Daan fund</span>':'')+'</span><span class="a-track"><span class="a-fill" style="width:'+Math.max(2,Number(a.balance||0)/max*100)+'%;'+(isDaan?'background:#b45309':'')+'"></span></span><span class="a-val">'+fmt(a.balance)+'</span></div>';
+    return '<div class="acct-bar tap-row" data-acct="'+esc(a.name)+'" onclick="openAccountModal(this.dataset.acct)"><span class="a-name">'+esc(a.name)+(isDaan?' <span class="badge inv">Daan fund</span>':'')+'</span><span class="a-track"><span class="a-fill" style="width:'+Math.max(2,Number(a.balance||0)/max*100)+'%;'+(isDaan?'background:#b45309':'')+'"></span></span><span class="a-val">'+fmt(a.balance)+'</span></div>';
   }).join('');
 }
-function txRow(r, type){
+function txRow(r, type, idx){
   const badge = type==='Income'?'<span class="badge inc">Income</span>':type==='Expense'?'<span class="badge exp">Expense</span>':'<span class="badge inv">Invest</span>';
   const docUrl = r.doc_url || (/^https?:\/\//.test(String(r.note||'').trim()) ? String(r.note).trim() : '');
-  const doc = docUrl ? ' <a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener">Photo</a>' : '';
-  return '<tr><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+badge+'</td><td>'+esc(r.category||'')+'</td><td>'+esc(r.details||'')+doc+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>';
+  const doc = docUrl ? ' <a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Photo</a>' : '';
+  return '<tr class="tap-row" onclick="openTxModal('+idx+')"><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+badge+'</td><td>'+esc(r.category||'')+'</td><td>'+esc(r.details||'')+doc+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>';
 }
 function renderRecent(C){
   const all = [
@@ -754,8 +772,9 @@ function renderRecent(C){
     ...S.expenses.map(r=>({...r,_t:'Expense'})),
     ...S.investTx.map(r=>({...r,_t:'Invest'}))
   ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
+  LAST_RECENT = all;
   $('#recentTx').innerHTML = all.length
-    ? '<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+all.map(r=>txRow(r,r._t)).join('')+'</table></div>'
+    ? '<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+all.map((r,i)=>txRow(r,r._t,i)).join('')+'</table></div>'
     : '<div class="empty">No transactions.</div>';
 }
 function renderDaan(C){
@@ -765,6 +784,7 @@ function renderDaan(C){
     '<span class="daan-pill">Balance (City Bank)<b>'+fmt(C.cityBal)+'</b></span>'+
     '<span class="daan-pill">Days it will last<b>'+C.daysCover+' days</b></span>';
   $('#daanStrip').innerHTML = pills;
+  $('#daanStrip').onclick = ()=>openKpiModal('daan', C);
   $('#daanCard').innerHTML =
     '<div class="pill"><span>City Bank balance</span><b>'+fmt(C.cityBal)+'</b></div>'+
     '<div class="pill"><span>Monthly donation (5% of salary, '+fmt(C.salary)+')</span><b>'+fmt(C.daanMonthly)+'</b></div>'+
@@ -772,6 +792,7 @@ function renderDaan(C){
     '<div class="pill"><span>Current balance will last about</span><b>'+C.daysCover+' days</b></div>'+
     '<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'+
     '<div class="pill"><span>Total donated</span><b>'+fmt(C.daanAutoTotal + C.daanGiven)+'</b></div>';
+  $('#daanCard').onclick = ()=>openKpiModal('daan', C);
 }
 function renderInvestTab(C){
   const gain = round2(C.invVal-C.invCost);
@@ -783,28 +804,28 @@ function renderInvestTab(C){
     kpiCard('owe','I Owe',fmt(C.oweTotal),'I owe others',true,'c-red v-red') +
     kpiCard('loanNet','Net',(net>=0?'+ ':'- ')+fmt(Math.abs(net)),net>=0?'Overall I will receive':'Overall I will pay',true,net>=0?'c-green v-green':'c-red v-red');
   $('#investKpis').innerHTML =
-    kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',false,'c-navy') +
-    kpiCard('invval2','Current Value',fmt(C.invVal),'',false,'c-teal') +
-    kpiCard('invgain','Gain / Loss',(gain>=0?'+ ':'- ')+fmt(Math.abs(gain)),'Unrealised ('+pct+'%) vs total cost',false,gain>=0?'c-green':'c-red') +
-    kpiCard('daan','Daan Fund (City Bank)',fmt(C.cityBal),fmt(C.daanMonthly)+' per month from Dec 2026',false,'c-amber');
+    kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',true,'c-navy') +
+    kpiCard('invval2','Current Value',fmt(C.invVal),'',true,'c-teal') +
+    kpiCard('invgain','Gain / Loss',(gain>=0?'+ ':'- ')+fmt(Math.abs(gain)),'Unrealised ('+pct+'%) vs total cost',true,gain>=0?'c-green':'c-red') +
+    kpiCard('daan','Daan Fund (City Bank)',fmt(C.cityBal),fmt(C.daanMonthly)+' per month from Dec 2026',true,'c-amber');
   const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
-  $('#sipCard').innerHTML = sip.name ? '<div class="pill"><span>Units</span><b>'+fmt(sip.shares)+'</b></div><div class="pill"><span>Avg. price</span><b>'+fmt(sip.avg_cost)+'</b></div><div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div><div class="pill"><span>Total cost</span><b>'+fmt(Number(sip.shares||0)*Number(sip.avg_cost||0))+'</b></div><div class="pill"><span>Current value</span><b>'+fmt(Number(sip.shares||0)*Number(sip.current_price||0))+'</b></div><div class="note">SIP '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' Taka every month, on the '+settingsGet('sip_day','15')+'th.</div>' : '<div class="empty">SIP data not migrated yet.</div>';
+  $('#sipCard').innerHTML = sip.name ? '<div class="pill"><span>Units</span><b>'+fmt(sip.shares)+'</b></div><div class="pill"><span>Avg. price</span><b>'+fmt(sip.avg_cost)+'</b></div><div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div><div class="pill tap" data-inv="'+esc(sip.name)+'" onclick="openHoldingModal(this.dataset.inv)"><span>Total cost</span><b>'+fmt(Number(sip.shares||0)*Number(sip.avg_cost||0))+'</b></div><div class="pill tap" data-inv="'+esc(sip.name)+'" onclick="openHoldingModal(this.dataset.inv)"><span>Current value</span><b>'+fmt(Number(sip.shares||0)*Number(sip.current_price||0))+'</b></div><div class="note">SIP '+fmt(Number(settingsGet('sip_amount','2000'))||2000)+' Taka every month, on the '+settingsGet('sip_day','15')+'th.</div>' : '<div class="empty">SIP data not migrated yet.</div>';
   const shares = S.investments.filter(x=>!/shanta/i.test(x.name||''));
-  $('#bracCard').innerHTML = shares.length ? shares.map(s=>'<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+' shares)</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('') : '<div class="empty">Share data not migrated yet.</div>';
+  $('#bracCard').innerHTML = shares.length ? shares.map(s=>'<div class="pill tap" data-inv="'+esc(s.name)+'" onclick="openHoldingModal(this.dataset.inv)"><span>'+esc(s.name)+' ('+fmt(s.shares)+' shares)</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('') : '<div class="empty">Share data not migrated yet.</div>';
   $('#holdingsTable').innerHTML = S.investments.length ? '<div class="table-wrap"><table class="table-wide"><tr><th>Investment</th><th class="num">Qty</th><th class="num">Avg Cost</th><th class="num">Total Cost</th><th class="num">Price/NAV</th><th class="num">Value</th><th class="num">Gain/Loss</th></tr>'
-    + S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)); return '<tr><td>'+esc(s.name)+'</td><td class="num">'+fmt(s.shares)+'</td><td class="num">'+fmt(s.avg_cost)+'</td><td class="num">'+fmt(cost)+'</td><td class="num">'+fmt(s.current_price)+'</td><td class="num">'+fmt(val)+'</td><td class="num">'+fmt(val-cost)+'</td></tr>'; }).join('')
+    + S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)); return '<tr class="tap-row" data-inv="'+esc(s.name)+'" onclick="openHoldingModal(this.dataset.inv)"><td>'+esc(s.name)+'</td><td class="num">'+fmt(s.shares)+'</td><td class="num">'+fmt(s.avg_cost)+'</td><td class="num">'+fmt(cost)+'</td><td class="num">'+fmt(s.current_price)+'</td><td class="num">'+fmt(val)+'</td><td class="num">'+fmt(val-cost)+'</td></tr>'; }).join('')
     + '<tr><td><b>Total active</b></td><td></td><td></td><td class="num"><b>'+fmt(C.invCost)+'</b></td><td></td><td class="num"><b>'+fmt(C.invVal)+'</b></td><td class="num"><b>'+fmt(gain)+'</b></td></tr></table></div>'
     : '<div class="empty">Holding data not migrated yet.</div>';
   $('#portfolioTrend').innerHTML = '<div class="empty">Portfolio trend coming in Phase 3 (after Price History migration).</div>';
   const sipDay = Number(settingsGet('sip_day','15'))||15, sipAmt = Number(settingsGet('sip_amount','2000'))||2000, sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
-  let up = C.upcomingDivs.map(d=>'<div class="pill"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
-  up += '<div class="pill"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
-  if(C.upcomingDivs.length) up = '<div class="pill"><span>Total dividends coming</span><b>'+fmt(C.upcomingDivs.reduce((a,d)=>a+Number(d.amount||0),0))+'</b></div>' + up;
+  let up = C.upcomingDivs.map(d=>'<div class="pill tap" data-co="'+esc(d.company)+'" onclick="openDividendModal(this.dataset.co)"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
+  up += '<div class="pill tap" onclick="openSipModal()"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
+  if(C.upcomingDivs.length) up = '<div class="pill tap" onclick="openDividendModal()"><span>Total dividends coming</span><b>'+fmt(C.upcomingDivs.reduce((a,d)=>a+Number(d.amount||0),0))+'</b></div>' + up;
   $('#comingUp').innerHTML = up;
 }
 function renderLoans(C){
   const docFor = name => { const rows=S.loans.filter(l=>l.person===name&&l.doc_url).sort((a,b)=>String(b.date).localeCompare(String(a.date))); return rows.length?rows[0].doc_url:null; };
-  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill"><span>'+esc(p.name)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener">Photo</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">Nobody.</div>';
+  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill tap" data-person="'+esc(p.name)+'" onclick="openPersonModal(this.dataset.person)"><span>'+esc(p.name)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Photo</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">Nobody.</div>';
   $('#owedList').innerHTML = list(C.owedList) + (C.owedList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>':'');
   $('#oweList').innerHTML = list(C.oweList) + (C.oweList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div><div class="note">Loan movements this month are tracked in the Loan section.</div>':'');
 }
@@ -853,15 +874,15 @@ function renderMarket(C){
   const wl = useLive ? live.map(r=>({symbol:r.symbol, price:null, sessions:r.sessions, verdict:verdictEn(r.verdict), halal:!!r.is_halal, reason:String(r.verdict||'')})) : MARKET_SNAPSHOT.watchlist;
   const idx = MARKET_SNAPSHOT.indices;
   $('#marketKpis').innerHTML =
-    kpiCard('dsex','DSEX',fmt(idx[0].value),idx[0].change,false,'c-navy') +
-    kpiCard('dses','DSES',fmt(idx[1].value),idx[1].change,false,'c-teal') +
-    kpiCard('ds30','DS30',fmt(idx[2].value),idx[2].change,false,'c-purple') +
-    kpiCard('turn','Turnover',fmt(idx[3].value)+' mn',idx[3].change,false,'c-amber');
+    kpiCard('dsex','DSEX',fmt(idx[0].value),idx[0].change,true,'c-navy') +
+    kpiCard('dses','DSES',fmt(idx[1].value),idx[1].change,true,'c-teal') +
+    kpiCard('ds30','DS30',fmt(idx[2].value),idx[2].change,true,'c-purple') +
+    kpiCard('turn','Turnover',fmt(idx[3].value)+' mn',idx[3].change,true,'c-amber');
   const srcNote = useLive ? 'Live data from the database.' : 'Snapshot as of '+MARKET_SNAPSHOT.date+' (from the Sheet). The database market table is empty, so live updates are pending.';
-  $('#marketSummary').innerHTML = '<div class="note">'+srcNote+'</div><div class="pill"><span>Market status</span><b>DSE closed Fri-Sat</b></div><div class="pill"><span>Watchlist symbols</span><b>'+wl.length+'</b></div><div class="pill"><span>Your holdings</span><b>'+fmt0(S.investments.filter(x=>x.kind==='share').reduce((a,x)=>a+Number(x.shares||0),0))+' shares</b></div>';
+  $('#marketSummary').innerHTML = '<div class="note">'+srcNote+'</div><div class="pill"><span>Market status</span><b>DSE closed Fri-Sat</b></div><div class="pill"><span>Watchlist symbols</span><b>'+wl.length+'</b></div><div class="pill tap" onclick="openKpiModal(\'invval\', compute())"><span>Your holdings</span><b>'+fmt0(S.investments.filter(x=>x.kind==='share').reduce((a,x)=>a+Number(x.shares||0),0))+' shares</b></div>';
   $('#marketBuy').innerHTML = wl.length ? wl.map(r=>{
     const halalTag = r.halal ? 'Halal' : 'Not halal';
-    return '<div class="pill"><span>'+esc(r.symbol)+(r.price!=null?' · '+fmt(r.price):'')+' ('+(r.sessions||'')+' sessions)</span><b>'+esc(r.verdict)+'</b></div><div class="note">'+esc(r.reason)+' · '+halalTag+'</div>';
+    return '<div class="pill tap" data-sym="'+esc(r.symbol)+'" onclick="openWatchModal(this.dataset.sym)"><span>'+esc(r.symbol)+(r.price!=null?' · '+fmt(r.price):'')+' ('+(r.sessions||'')+' sessions)</span><b>'+esc(r.verdict)+'</b></div><div class="note">'+esc(r.reason)+' · '+halalTag+'</div>';
   }).join('') : '<div class="empty">No watchlist data.</div>';
   // Your shares: live prices from the investments table, verdict and halal
   // from the live rows or the snapshot.
@@ -877,7 +898,7 @@ function renderMarket(C){
     const gpct = cost ? Math.round((val-cost)/cost*1000)/10 : 0;
     const halalTag = halal===null ? '' : (halal ? ' · Halal' : ' · Not halal');
     const reason = liveRow ? String(liveRow.verdict||'') : (snap ? snap.reason : '');
-    return '<div class="pill"><span>'+esc(sym)+' · '+fmt(x.current_price)+' ('+fmt(x.shares)+' shares)</span><b>'+(gpct>=0?'+':'')+gpct+'%</b></div><div class="note">Value '+fmt(val)+' · Cost '+fmt(cost)+' · '+esc(verdict)+halalTag+(reason?' · '+esc(reason):'')+'</div>';
+    return '<div class="pill tap" data-inv="'+esc(x.name)+'" onclick="openHoldingModal(this.dataset.inv)"><span>'+esc(sym)+' · '+fmt(x.current_price)+' ('+fmt(x.shares)+' shares)</span><b>'+(gpct>=0?'+':'')+gpct+'%</b></div><div class="note">Value '+fmt(val)+' · Cost '+fmt(cost)+' · '+esc(verdict)+halalTag+(reason?' · '+esc(reason):'')+'</div>';
   }).join('') : '<div class="empty">No share holdings.</div>';
 }
 function shortDate(ds){
@@ -886,7 +907,10 @@ function shortDate(ds){
   const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
   return d.getDate()+' '+mon+(d.getFullYear()!==todayDhaka().getFullYear()?' '+d.getFullYear():'');
 }
-function renderTicker(C){
+/* Ticker items: alerts + upcoming items in the rolling window [today,
+   max(month-end, today+15d)]. Shared by renderTicker and openTickerModal
+   (tap the ticker to see the full list). */
+function computeTicker(C){
   const alerts=[];
   if(C.daysCover<7) alerts.push("Only "+C.daysCover+" days of daan money left! 20 taka goes to As Sunnah every day. Remember to send this month's "+fmt(C.daanMonthly)+" taka to City Bank.");
   if(C.budgetRemaining<0) alerts.push('Budget over by '+fmt(Math.abs(C.budgetRemaining))+' this month.');
@@ -917,6 +941,10 @@ function renderTicker(C){
   // Special days.
   (S.specialDays||[]).forEach(s=>{ if(inWindow(s.date)) up.push({date:s.date, text:(s.title||s.type||'Special day')+' on '+shortDate(s.date)}); });
   up.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  return {alerts, up, windowEnd};
+}
+function renderTicker(C){
+  const {alerts, up} = computeTicker(C);
   // Each notice is its own chip, so one notice is easy to tell apart from the next.
   const coming = up.map(x=>x.text);
   const all = alerts.concat(coming);
@@ -928,6 +956,15 @@ function renderTicker(C){
   let html = alerts.map(c=>'<span class="tick-chip">'+esc(c)+'</span>').join('');
   if(coming.length) html += '<span class="tick-label">Coming up:</span> ' + coming.map(c=>'<span class="tick-chip">'+esc(c)+'</span>').join('');
   $('#tickerText').innerHTML = html;
+}
+function openTickerModal(){
+  const C = compute();
+  const {alerts, up, windowEnd} = computeTicker(C);
+  let h='<h2>Coming Up</h2><div class="note">Showing items up to '+esc(windowEnd)+' (this month, plus the next 15 days near month-end).</div>';
+  if(alerts.length) h+='<h3>Alerts</h3>'+alerts.map(a=>'<div class="pill"><span>'+esc(a)+'</span></div>').join('');
+  if(up.length) h+='<h3>Upcoming</h3>'+up.map(x=>'<div class="pill"><span>'+esc(x.text)+'</span><b>'+esc(shortDate(x.date))+'</b></div>').join('');
+  if(!alerts.length && !up.length) h+='<div class="empty">Nothing coming up.</div>';
+  openModal(h);
 }
 
 /* ================= modals ================= */
@@ -989,7 +1026,234 @@ function openKpiModal(id, C){
     h='<h2>Net Loan</h2><div class="pill"><span>I Receive</span><b>'+fmt(C.owedTotal)+'</b></div><div class="pill"><span>I Owe</span><b>'+fmt(C.oweTotal)+'</b></div><div class="pill"><span><b>Net</b></span><b>'+(net>=0?'+ ':'- ')+fmt(Math.abs(net))+'</b></div><div class="note">'+(net>=0?'Overall you will receive.':'Overall you will pay.')+'</div>';
   } else if(id==='budget' || id==='remaining'){
     h='<h2>Monthly Budget - all categories</h2>'+Object.entries(C.perCat).map(([n,c])=>'<div class="pill"><span>'+esc(n)+'</span><b>'+fmt(c.spent)+' / '+fmt(c.budget)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.budgetSpent)+' / '+fmt(C.budgetTotal)+'</b></div><div class="note">Rent, mess groceries and mess others count in the budget but do not trigger pace warnings (once-a-month expenses). To change, go to Menu → Settings → Budget Settings.</div>';
+  } else if(id==='daily'){
+    h='<h2>Daily Spendable</h2><div class="note">How much you can spend per day for the rest of the month, from the full budget (all categories).</div>'
+      +'<div class="pill"><span>Monthly budget (all categories)</span><b>'+fmt(C.budgetTotal)+'</b></div>'
+      +'<div class="pill"><span>Spent so far</span><b>'+fmt(C.budgetSpent)+'</b></div>'
+      +'<div class="pill"><span>Remaining</span><b>'+fmt(C.budgetRemaining)+'</b></div>'
+      +'<div class="pill"><span>Days left in month</span><b>'+C.daysLeft+'</b></div>'
+      +'<div class="pill"><span><b>Daily spendable</b></span><b>'+fmt(C.budgetDaily)+'</b></div>'
+      +(C.pace ? '<div class="note">Personal pace: projected '+fmt(C.pace.projected)+' against a personal budget of '+fmt(C.pace.budget)+'.</div>' : '<div class="note">This is a past month, so there are no days left.</div>');
+  } else if(id==='invcost'){
+    h='<h2>Investment Cost</h2><div class="note">What you paid for each holding (units x average cost).</div>'
+      +S.investments.map(s=>'<div class="pill"><span>'+esc(s.name)+'</span><b>'+fmt(round2(Number(s.shares||0)*Number(s.avg_cost||0)))+'</b></div>').join('')
+      +'<div class="pill"><span><b>Total cost</b></span><b>'+fmt(C.invCost)+'</b></div>';
+  } else if(id==='invval2'){
+    h='<h2>Current Value</h2><div class="note">What each holding is worth now (units x current price / NAV).</div>'
+      +S.investments.map(s=>'<div class="pill"><span>'+esc(s.name)+'</span><b>'+fmt(round2(Number(s.shares||0)*Number(s.current_price||0)))+'</b></div>').join('')
+      +'<div class="pill"><span><b>Total value</b></span><b>'+fmt(C.invVal)+'</b></div>'
+      +'<div class="pill"><span>Gain / Loss</span><b>'+fmt(round2(C.invVal-C.invCost))+'</b></div>';
+  } else if(id==='invgain'){
+    const gain = round2(C.invVal-C.invCost);
+    h='<h2>Gain / Loss</h2><div class="note">Unrealised gain or loss per holding.</div>'
+      +S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)), g=round2(val-cost), gp=cost?Math.round(g/cost*1000)/10:0; return '<div class="pill"><span>'+esc(s.name)+'</span><b>'+(g>=0?'+ ':'- ')+fmt(Math.abs(g))+' ('+gp+'%)</b></div>'; }).join('')
+      +'<div class="pill"><span><b>Total</b></span><b>'+(gain>=0?'+ ':'- ')+fmt(Math.abs(gain))+'</b></div>';
+  } else if(id==='daan'){
+    const lastDaan = S.daan.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+    h='<h2>Daan Fund (City Bank)</h2><div class="note">Donations are fully separate: this money only comes from City Bank. It is not counted as an expense or in the main balance.</div>'
+      +'<div class="pill"><span>City Bank balance</span><b>'+fmt(C.cityBal)+'</b></div>'
+      +'<div class="pill"><span>Monthly donation (5% of salary '+fmt(C.salary)+')</span><b>'+fmt(C.daanMonthly)+'</b></div>'
+      +'<div class="pill"><span>Auto to As-Sunnah</span><b>'+fmt(C.dailyAuto)+' / day</b></div>'
+      +'<div class="pill"><span>Auto-deducted so far</span><b>'+fmt(C.daanAutoTotal)+'</b></div>'
+      +'<div class="pill"><span>Balance will last about</span><b>'+C.daysCover+' days</b></div>'
+      +'<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'
+      +'<div class="pill"><span>Total donated (auto + manual)</span><b>'+fmt(C.daanAutoTotal + C.daanGiven)+'</b></div>'
+      +'<h3>Last 5 entries</h3>'+(lastDaan.length?lastDaan.map(d=>'<div class="pill"><span>'+esc(d.date)+' · '+esc(d.type)+(d.section?' · '+esc(d.section):'')+'</span><b>'+fmt(d.amount)+'</b></div>').join(''):'<div class="empty">No daan entries yet.</div>');
+  } else if(id==='dsex' || id==='dses' || id==='ds30' || id==='turn'){
+    const idxMap = {dsex:0, dses:1, ds30:2, turn:3};
+    const ix = MARKET_SNAPSHOT.indices[idxMap[id]];
+    h='<h2>'+esc(ix.label)+'</h2><div class="note">Snapshot as of '+MARKET_SNAPSHOT.date+' (from the Sheet). The database market table is empty, so live updates are pending.</div>'
+      +'<div class="pill"><span>'+esc(ix.label)+'</span><b>'+fmt(ix.value)+(id==='turn'?' mn':'')+'</b></div>'
+      +'<div class="pill"><span>Change</span><b>'+esc(ix.change)+'</b></div>'
+      +(id==='turn' ? '<div class="note">Total value of shares traded on the Dhaka Stock Exchange that day.</div>' : '<div class="note">DSE closed Friday and Saturday.</div>');
   } else { return; }
+  openModal(h);
+}
+/* ================= detail modals (everything tappable) ================= */
+function rowsFor(rows, key){ return rows.filter(r=>String(r.date||'').slice(0,7)===key); }
+function openCategoryModal(name){
+  const C = compute();
+  const c = C.perCat[name] || {budget:0, spent:0, isFixed:false};
+  const rows = monthRows(S.expenses).filter(e=>e.category===name).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const rem = round2(c.budget-c.spent);
+  const pct = c.budget>0 ? Math.round(c.spent/c.budget*100) : 0;
+  let h='<h2>'+esc(name)+'</h2><div class="note">'+monthLabel(S.selectedMonth)+' · '+(c.isFixed?'Once-a-month category (no pace warning).':'Personal category.')+'</div>'
+    +'<div class="pill"><span>Budget</span><b>'+fmt(c.budget)+'</b></div>'
+    +'<div class="pill"><span>Spent</span><b>'+fmt(c.spent)+' ('+pct+'%)</b></div>'
+    +'<div class="pill"><span>Remaining</span><b>'+fmt(rem)+'</b></div>'
+    +'<h3>Entries this month ('+rows.length+')</h3>'
+    +(rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Details</th><th class="num">Amount</th></tr>'+rows.map(r=>'<tr><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+esc(r.details||'')+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>').join('')+'</table></div>':'<div class="empty">No entries this month.</div>');
+  openModal(h);
+}
+function openAccountModal(name){
+  const a = S.accounts.find(x=>x.name===name);
+  if(!a){ toast('Account not found.'); return; }
+  const isDaan=/city bank/i.test(name);
+  const rows=[];
+  S.expenses.forEach(r=>{ if(r.account===name) rows.push({date:r.date, label:'Expense · '+(r.category||''), det:r.details||'', amt:-Number(r.amount||0)}); });
+  S.income.forEach(r=>{ if(r.account===name) rows.push({date:r.date, label:'Income · '+(r.category||''), det:r.details||'', amt:Number(r.amount||0)}); });
+  S.investTx.forEach(r=>{ if(r.account===name) rows.push({date:r.date, label:'Invest', det:r.details||'', amt:-Number(r.amount||0)}); });
+  S.transfers.forEach(r=>{ if(r.from_account===name) rows.push({date:r.date, label:'Transfer to '+r.to_account, det:r.note||'', amt:-Number(r.amount||0)}); if(r.to_account===name) rows.push({date:r.date, label:'Transfer from '+r.from_account, det:r.note||'', amt:Number(r.amount||0)}); });
+  S.loans.forEach(r=>{ if(r.account===name){ const t=String(r.type||'').toLowerCase(); const out=(t==='lent'||t==='repayment'); rows.push({date:r.date, label:'Loan · '+r.type+' · '+r.person, det:r.note||'', amt: out?-Number(r.amount||0):Number(r.amount||0)}); } });
+  if(isDaan) S.daan.forEach(r=>{ rows.push({date:r.date, label:'Daan · '+r.type, det:(r.section||'')+(r.note?' · '+r.note:''), amt: r.type==='deposit'?Number(r.amount||0):-Number(r.amount||0)}); });
+  rows.sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+  const last = rows.slice(0,10);
+  let h='<h2>'+esc(name)+'</h2>'
+    +'<div class="pill"><span>Balance</span><b>'+fmt(a.balance)+'</b></div>'
+    +(a.note?'<div class="note">'+esc(a.note)+'</div>':'')
+    +(isDaan?'<div class="note">Daan fund: separate from the main balance. The daily auto-deduction of '+fmt(Number(settingsGet('daily_auto','20'))||20)+' is derived from 1 Dec 2026, not a row here.</div>':'')
+    +'<div class="note">The balance includes the opening balance, so these rows alone do not add up to it.</div>'
+    +'<h3>Recent transactions ('+rows.length+' total, showing '+last.length+')</h3>'
+    +(last.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Amount</th></tr>'+last.map(r=>'<tr><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+esc(r.label)+(r.det?' · '+esc(r.det):'')+'</td><td class="num"><b>'+(r.amt>=0?'+ ':'- ')+fmt(Math.abs(r.amt))+'</b></td></tr>').join('')+'</table></div>':'<div class="empty">No transactions for this account.</div>');
+  openModal(h);
+}
+function findHolding(name){
+  const n = String(name||'');
+  return S.investments.find(x=>x.name===n) || S.investments.find(x=>(x.symbol||'').toUpperCase()===n.toUpperCase()) || null;
+}
+function openHoldingModal(name){
+  const s = findHolding(name);
+  if(!s){ toast('Holding not found.'); return; }
+  const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)), g=round2(val-cost), gp=cost?Math.round(g/cost*1000)/10:0;
+  const sym = String(s.symbol||s.name||'').toUpperCase();
+  const snap = MARKET_SNAPSHOT.holdings[sym];
+  const div = S.dividends.find(d=>String(d.company||'').toUpperCase()===sym);
+  let h='<h2>'+esc(s.name)+'</h2>'
+    +'<div class="pill"><span>Quantity</span><b>'+fmt(s.shares)+'</b></div>'
+    +'<div class="pill"><span>Average cost</span><b>'+fmt(s.avg_cost)+'</b></div>'
+    +'<div class="pill"><span>Current price / NAV</span><b>'+fmt(s.current_price)+'</b></div>'
+    +'<div class="pill"><span>Total cost</span><b>'+fmt(cost)+'</b></div>'
+    +'<div class="pill"><span>Current value</span><b>'+fmt(val)+'</b></div>'
+    +'<div class="pill"><span>Gain / Loss</span><b>'+(g>=0?'+ ':'- ')+fmt(Math.abs(g))+' ('+gp+'%)</b></div>';
+  if(s.kind) h+='<div class="pill"><span>Type</span><b>'+esc(s.kind)+'</b></div>';
+  if(s.note) h+='<div class="note">'+esc(s.note)+'</div>';
+  if(snap) h+='<div class="note">Verdict: '+esc(snap.verdict)+' · '+(snap.halal?'Halal':'Not halal')+' · '+esc(snap.reason)+'</div>';
+  if(div) h+='<div class="pill"><span>Dividend ('+esc(div.status)+')</span><b>'+fmt(div.amount)+' on '+esc(div.payment_date)+'</b></div>';
+  if(/shanta/i.test(s.name||'')){
+    const sipDay=settingsGet('sip_day','15'), sipAmt=Number(settingsGet('sip_amount','2000'))||2000;
+    h+='<div class="note">SIP '+fmt(sipAmt)+' Taka every month, on the '+sipDay+'th.</div>';
+  }
+  openModal(h);
+}
+function openPersonModal(name){
+  const p = S.loanPeople.find(x=>x.name===name);
+  const rows = S.loans.filter(l=>l.person===name).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const b = {owedToYou:0, youOwe:0};
+  if(p){ b.owedToYou=Number(p.opening_owed_to_you||0); b.youOwe=Number(p.opening_you_owe||0); }
+  S.loans.filter(l=>l.person===name).forEach(l=>{ const amt=Number(l.amount||0), t=String(l.type||'').toLowerCase();
+    if(t==='lent') b.owedToYou=round2(b.owedToYou+amt);
+    else if(t==='received back') b.owedToYou=round2(b.owedToYou-amt);
+    else if(t==='borrowed') b.youOwe=round2(b.youOwe+amt);
+    else if(t==='repayment'||t==='repaid') b.youOwe=round2(b.youOwe-amt);
+  });
+  let h='<h2>'+esc(name)+'</h2>'
+    +'<div class="pill"><span>They owe you</span><b>'+fmt(b.owedToYou)+'</b></div>'
+    +'<div class="pill"><span>You owe them</span><b>'+fmt(b.youOwe)+'</b></div>'
+    +'<h3>All movements ('+rows.length+')</h3>'
+    +(rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Amount</th></tr>'+rows.map(l=>'<tr><td>'+esc(dMon(new Date(l.date)))+'</td><td>'+esc(l.type)+(l.note?' · '+esc(l.note):'')+(l.doc_url?' <a class="doc" href="'+esc(l.doc_url)+'" target="_blank" rel="noopener">Photo</a>':'')+'</td><td class="num"><b>'+fmt(l.amount)+'</b></td></tr>').join('')+'</table></div>':'<div class="empty">No loan movements recorded.</div>');
+  openModal(h);
+}
+function openDividendModal(company){
+  const C = compute();
+  if(!company){
+    let h='<h2>Upcoming Dividends</h2>'
+      + (C.upcomingDivs.length ? C.upcomingDivs.map(d=>'<div class="pill tap" data-co="'+esc(d.company)+'" onclick="openDividendModal(this.dataset.co)"><span>'+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('') : '<div class="empty">No upcoming dividends.</div>');
+    const rec = S.dividends.filter(d=>d.status==='received');
+    if(rec.length) h+='<h3>Received</h3>'+rec.map(d=>'<div class="pill"><span>'+esc(d.company)+'</span><b>'+fmt(d.amount)+'</b></div>').join('');
+    openModal(h); return;
+  }
+  const d = S.dividends.find(x=>String(x.company||'').toUpperCase()===String(company).toUpperCase());
+  if(!d){ toast('Dividend not found.'); return; }
+  const received = S.income.some(r=>String(r.category||'').toLowerCase()==='dividend' && String(r.details||'').trim().split(/\s+/)[0].toUpperCase()===String(company).toUpperCase());
+  let h='<h2>'+esc(d.company)+' Dividend</h2>'
+    +'<div class="pill"><span>Amount</span><b>'+fmt(d.amount)+'</b></div>'
+    +(d.gross_amount!=null?'<div class="pill"><span>Gross amount</span><b>'+fmt(d.gross_amount)+'</b></div>':'')
+    +(d.tax!=null?'<div class="pill"><span>Tax</span><b>'+fmt(d.tax)+'</b></div>':'')
+    +'<div class="pill"><span>Payment date</span><b>'+esc(d.payment_date||'')+'</b></div>'
+    +'<div class="pill"><span>Status</span><b>'+esc(d.status||'')+'</b></div>'
+    +(d.note?'<div class="note">'+esc(d.note)+'</div>':'')
+    +'<div class="note">'+(received?'This dividend is already recorded as Dividend income.':'Not received yet. Dividends are reinvested, not spent.')+'</div>';
+  openModal(h);
+}
+function openMonthModal(key){
+  const inc=rowsFor(S.income,key).reduce((a,r)=>a+Number(r.amount||0),0);
+  const exp=rowsFor(S.expenses,key).reduce((a,r)=>a+Number(r.amount||0),0);
+  const inv=rowsFor(S.investTx,key).reduce((a,r)=>a+Number(r.amount||0),0);
+  const sav=round2(inc-exp-inv);
+  const rate=inc>0?Math.round(sav/inc*1000)/10:0;
+  const by={}; rowsFor(S.expenses,key).forEach(e=>{ by[e.category]=round2((by[e.category]||0)+Number(e.amount||0)); });
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  let h='<h2>'+monthLabel(key)+'</h2>'
+    +'<div class="pill"><span>Income</span><b>'+fmt(inc)+'</b></div>'
+    +'<div class="pill"><span>Expense</span><b>'+fmt(exp)+'</b></div>'
+    +'<div class="pill"><span>Invested</span><b>'+fmt(inv)+'</b></div>'
+    +'<div class="pill"><span>Savings</span><b>'+fmt(sav)+'</b></div>'
+    +'<div class="pill"><span>Savings rate</span><b>'+rate+'%</b></div>'
+    +(top.length?'<h3>Top expenses</h3>'+top.map(([n,v])=>'<div class="pill"><span>'+esc(n)+'</span><b>'+fmt(v)+'</b></div>').join(''):'');
+  openModal(h);
+}
+function openSipModal(){
+  const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
+  const sipDay=Number(settingsGet('sip_day','15'))||15, sipAmt=Number(settingsGet('sip_amount','2000'))||2000, sipFund=settingsGet('sip_fund','Shanta Amanah Shariah Fund');
+  const paidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===monthKey(todayDhaka()));
+  const t=todayDhaka();
+  let next = new Date(t.getFullYear(), t.getMonth(), sipDay);
+  if(dstr(next)<dstr(t)) next = new Date(t.getFullYear(), t.getMonth()+1, sipDay);
+  let h='<h2>Shanta SIP</h2>'
+    +'<div class="pill"><span>Fund</span><b>'+esc(sipFund)+'</b></div>'
+    +'<div class="pill"><span>Monthly amount</span><b>'+fmt(sipAmt)+'</b></div>'
+    +'<div class="pill"><span>Day of month</span><b>'+sipDay+'th</b></div>'
+    +'<div class="pill"><span>Next SIP</span><b>'+esc(dMon(next))+'</b></div>'
+    +'<div class="pill"><span>Paid this month</span><b>'+(paidThisMonth?'Yes':'Not yet')+'</b></div>';
+  if(sip.name){
+    h+='<div class="pill"><span>Units</span><b>'+fmt(sip.shares)+'</b></div>'
+      +'<div class="pill"><span>Average cost</span><b>'+fmt(sip.avg_cost)+'</b></div>'
+      +'<div class="pill"><span>NAV</span><b>'+fmt(sip.current_price)+'</b></div>'
+      +'<div class="pill"><span>Current value</span><b>'+fmt(round2(Number(sip.shares||0)*Number(sip.current_price||0)))+'</b></div>';
+  }
+  openModal(h);
+}
+function openWatchModal(symbol){
+  const sym = String(symbol||'').toUpperCase();
+  const live = (S.market||[]).find(r=>String(r.symbol||'').toUpperCase()===sym);
+  const snap = MARKET_SNAPSHOT.watchlist.find(r=>r.symbol===sym);
+  if(!live && !snap){ toast('Symbol not found.'); return; }
+  const verdict = live ? verdictEn(live.verdict) : snap.verdict;
+  const halal = live ? !!live.is_halal : snap.halal;
+  const reason = live ? String(live.verdict||'') : snap.reason;
+  const price = snap ? snap.price : null;
+  const sessions = live ? live.sessions : (snap ? snap.sessions : null);
+  let h='<h2>'+esc(sym)+'</h2>'
+    +'<div class="note">'+(live?'Live data from the database.':'Snapshot as of '+MARKET_SNAPSHOT.date+' (from the Sheet). The database market table is empty, so live updates are pending.')+'</div>'
+    +(price!=null?'<div class="pill"><span>Price</span><b>'+fmt(price)+'</b></div>':'')
+    +(sessions!=null?'<div class="pill"><span>History</span><b>'+sessions+' sessions</b></div>':'')
+    +'<div class="pill"><span>Verdict</span><b>'+esc(verdict)+'</b></div>'
+    +'<div class="pill"><span>Halal</span><b>'+(halal?'Halal':'Not halal')+'</b></div>'
+    +'<div class="note">'+esc(reason)+'</div>';
+  openModal(h);
+}
+function openTxModal(i){
+  const r = LAST_RECENT[i];
+  if(!r){ return; }
+  const sign = r._t==='Income' ? '+ ' : '- ';
+  let h='<h2>'+esc(r._t)+' - '+esc(dMon(new Date(r.date)))+'</h2>'
+    +'<div class="pill"><span>Category</span><b>'+esc(r.category||'')+'</b></div>'
+    +'<div class="pill"><span>Details</span><b>'+esc(r.details||'-')+'</b></div>'
+    +'<div class="pill"><span>Amount</span><b>'+sign+fmt(r.amount)+'</b></div>'
+    +(r.account?'<div class="pill"><span>Account</span><b>'+esc(r.account)+'</b></div>':'')
+    +(r.payment_method?'<div class="pill"><span>Payment method</span><b>'+esc(r.payment_method)+'</b></div>':'');
+  const docUrl = r.doc_url || (/^https?:\/\//.test(String(r.note||'').trim()) ? String(r.note).trim() : '');
+  if(docUrl) h+='<div class="pill"><span>Receipt photo</span><b><a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener">Open photo</a></b></div>';
+  if(r.note && !/^https?:\/\//.test(String(r.note).trim())) h+='<div class="note">'+esc(r.note)+'</div>';
+  openModal(h);
+}
+function openPaceModal(){
+  const C = compute();
+  if(!C.pace && !C.paceAlerts.length){ toast('No pace data for this month.'); return; }
+  let h='<h2>Pace - '+monthLabel(S.selectedMonth)+'</h2><div class="note">Personal categories only. Fixed once-a-month categories (Rent, Groceries (Mess), Mess Others) never trigger a pace warning.</div>';
+  if(C.pace) h+='<div class="pill"><span>Personal spent so far</span><b>'+fmt(C.pace.spent)+'</b></div><div class="pill"><span>Personal budget</span><b>'+fmt(C.pace.budget)+'</b></div><div class="pill"><span>Projected at month end</span><b>'+fmt(C.pace.projected)+'</b></div><div class="pill"><span>Days elapsed</span><b>'+C.pace.daysElapsed+' of '+C.pace.daysInMonth+'</b></div>';
+  if(C.paceAlerts.length) h+='<h3>Categories over pace</h3>'+C.paceAlerts.map(a=>'<div class="pill"><span>'+esc(a.category)+'</span><b>'+fmt(a.spent)+' / '+fmt(a.budget)+' ('+a.pct+'%)</b></div><div class="note">Projected '+fmt(a.projected)+' by month end.</div>').join('');
+  else h+='<div class="note">No category is over pace right now.</div>';
   openModal(h);
 }
 function openTodayModal(){
