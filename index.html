@@ -204,11 +204,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 .pt-change{font-size:13.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f7f9fb;border:1px solid var(--line)}
 .pt-change.up{color:var(--green);background:#e3f5ec;border-color:#bce6d0}
 .pt-change.dn{color:var(--red);background:#fdeaea;border-color:#f5c2c0}
+.pt-change.sm{font-size:10.5px;padding:2px 7px;white-space:nowrap}
 .pt-svg-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .pt-svg{width:100%;min-width:520px;height:185px;display:block}
 .pt-note{font-size:12px;color:var(--muted);margin:6px 0 12px}
 .pt-ranges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.pt-range{font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#f7f9fb;color:var(--muted);cursor:pointer}
+.pt-range{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#f7f9fb;color:var(--muted);cursor:pointer}
 .pt-range.on{background:var(--teal);border-color:var(--teal);color:#fff}
 /* tappable rows/pills: everything shows details on tap */
 .tap-row{cursor:pointer}
@@ -1036,7 +1037,7 @@ function renderInvestTab(C){
      in the range-button row, right side. Same amount + % style as the
      period-change pill below it. */
   const totPct = C.invCost>0 ? (Math.abs(gain)/C.invCost*100).toFixed(2) : '0.00';
-  const rangeBtns = '<div class="pt-ranges">' + [['all','All'],['1W','1W'],['1M','1M'],['1Y','1Y']].map(([k,label]) => '<button type="button" class="pt-range' + ((S.trendRange||'all')===k ? ' on' : '') + '" onclick="setTrendRange(\'' + k + '\')">' + label + '</button>').join('') + '<span class="pt-change ' + (gain>=0 ? 'up' : 'dn') + '" style="margin-left:auto">Total ' + (gain>=0 ? '+' : '-') + fmt(Math.abs(gain)) + ' BDT (' + (gain>=0 ? '+' : '-') + totPct + '%)</span></div>';
+  const rangeBtns = '<div class="pt-ranges">' + [['all','All'],['1W','1W'],['1M','1M'],['1Y','1Y']].map(([k,label]) => '<button type="button" class="pt-range' + ((S.trendRange||'all')===k ? ' on' : '') + '" onclick="setTrendRange(\'' + k + '\')">' + label + '</button>').join('') + '<span class="pt-change sm ' + (gain>=0 ? 'up' : 'dn') + '" style="margin-left:auto">' + (gain>=0 ? '+' : '-') + fmt(Math.abs(gain)) + ' BDT (' + (gain>=0 ? '+' : '-') + totPct + '%)</span></div>';
   $('#portfolioTrend').innerHTML =
     rangeBtns
     + '<div class="pt-head"><span class="note" style="margin:0">' + esc(shortDate(firstPt.date)) + ' to ' + esc(shortDate(lastPt.date)) + '</span>'
