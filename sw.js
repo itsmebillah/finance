@@ -4,7 +4,7 @@
 // Gemini audit 3.4: navigation/HTML requests are network-first so a deploy
 // shows immediately on first open (the old stale-while-revalidate shell made
 // returning users see the previous version until a second reload).
-const CACHE = "masum-finance-v3";
+const CACHE = "masum-finance-v4";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
