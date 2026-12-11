@@ -437,9 +437,10 @@ const ADMIN_EMAIL = 'itsmbillah@gmail.com';
 const S = {
   user:null, loaded:false, accounts:[], categories:[], expenses:[], income:[], investTx:[],
   transfers:[], loans:[], loanPeople:[], daan:[], investments:[], dividends:[],
-  notes:[], specialDays:[], market:[], sharePrices:[], marketHistory:[], settings:{},
+  notes:[], specialDays:[], market:[], sharePrices:[], marketHistory:[], snapshots:[], settings:{},
   selectedMonth:'', months:[], trendRange:'all'
 };
+let SNAPSHOT_SAVED_FOR = ''; // date (YYYY-MM-DD) of the last daily snapshot upsert, once per day
 const settingsGet = (k, def) => (S.settings[k]!==undefined && S.settings[k]!=='' ? S.settings[k] : def);
 let LAST_RECENT = []; // recent transactions, for the tap-to-view detail modal
 
@@ -533,7 +534,7 @@ async function loadTable(name, order){
 async function loadAll(){
   S.loaded = false;
   const [accounts, categories, expenses, income, investTx, transfers, loans,
-    loanPeople, daan, investments, dividends, notes, specialDays, market, settingsRows, sharePrices, marketHistory] =
+    loanPeople, daan, investments, dividends, notes, specialDays, market, settingsRows, sharePrices, marketHistory, snapshots] =
     await Promise.all([
       loadTable('accounts','sort_order'), loadTable('categories','sort_order'),
       loadTable('expenses','date'), loadTable('income','date'),
@@ -543,12 +544,13 @@ async function loadAll(){
       loadTable('dividends','payment_date'), loadTable('notes'),
       loadTable('special_days','date'), loadTable('market_analysis'),
       loadTable('settings'), loadTable('share_prices','date'),
-      loadTable('market_history','date')
+      loadTable('market_history','date'), loadTable('portfolio_snapshots','date')
     ]);
   S.accounts=accounts; S.categories=categories; S.expenses=expenses; S.income=income;
   S.investTx=investTx; S.transfers=transfers; S.loans=loans; S.loanPeople=loanPeople;
   S.daan=daan; S.investments=investments; S.dividends=dividends; S.notes=notes;
   S.specialDays=specialDays; S.market=market; S.sharePrices=sharePrices; S.marketHistory=marketHistory;
+  S.snapshots=snapshots;
   S.settings={}; settingsRows.forEach(r => S.settings[r.key]=r.value);
   S.loaded = true;
   buildMonths();
@@ -956,15 +958,9 @@ function renderDaan(C){
 // from migration/price-history.json (30 Nov - 9 Dec 2026). Missing dates have no
 // data and are never invented or interpolated. The live point is computed at
 // runtime from S.investments.
-const PRICE_HISTORY = [
-  { date: '2026-11-30', shares: 5528.30, shanta: 7993.39, total: 13521.69 },
-  { date: '2026-12-01', shares: 5528.30, shanta: 7988.91, total: 13517.21 },
-  { date: '2026-12-03', shares: 5540.10, shanta: 7982.95, total: 13523.05 },
-  { date: '2026-12-06', shares: 5545.20, shanta: 7982.95, total: 13528.15 },
-  { date: '2026-12-07', shares: 5539.10, shanta: 7968.03, total: 13507.13 },
-  { date: '2026-12-08', shares: 5537.10, shanta: 7973.99, total: 13511.09 },
-  { date: '2026-12-09', shares: 5570.90, shanta: 7974.74, total: 13545.64 }
-];
+/* Portfolio trend history lives in Supabase (portfolio_snapshots), not in
+   the code (Masum, 11 Dec 2026): the old hardcoded PRICE_HISTORY points
+   were visible to anyone reading the public repo. */
 function renderInvestTab(C){
   const gain = round2(C.invVal-C.invCost);
   const pct = C.invCost>0 ? Math.round(gain/C.invCost*1000)/10 : 0;
@@ -987,7 +983,7 @@ function renderInvestTab(C){
     + S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)); return '<tr class="tap-row" data-inv="'+esc(s.name)+'" onclick="openHoldingModal(this.dataset.inv)"><td>'+esc(s.name)+'</td><td class="num">'+fmt(s.shares)+'</td><td class="num">'+fmt(s.avg_cost)+'</td><td class="num">'+fmt(cost)+'</td><td class="num">'+fmt(s.current_price)+'</td><td class="num">'+fmt(val)+'</td><td class="num">'+fmt(val-cost)+'</td></tr>'; }).join('')
     + '<tr><td><b>Total active</b></td><td></td><td></td><td class="num"><b>'+fmt(C.invCost)+'</b></td><td></td><td class="num"><b>'+fmt(C.invVal)+'</b></td><td class="num"><b>'+fmt(gain)+'</b></td></tr></table></div>'
     : '<div class="empty">Holding data not migrated yet.</div>';
-  const pts = PRICE_HISTORY.map(p => ({ ...p, isLive: false }));
+  const pts = (S.snapshots || []).map(p => ({ date: String(p.date).slice(0,10), shares: Number(p.shares) || 0, shanta: Number(p.shanta) || 0, total: Number(p.total) || 0, isLive: false }));
   if (S.investments && S.investments.length) {
     const shantaVal = round2(S.investments.filter(x => /shanta/i.test(x.name || '')).reduce((a, x) => a + Number(x.shares || 0) * Number(x.current_price || 0), 0));
     const sharesVal = round2(S.investments.filter(x => !/shanta/i.test(x.name || '')).reduce((a, x) => a + Number(x.shares || 0) * Number(x.current_price || 0), 0));
@@ -998,6 +994,12 @@ function renderInvestTab(C){
       const idx = pts.findIndex(p => p.date === todayKey);
       if (idx >= 0) pts[idx] = livePt;
       else pts.push(livePt);
+      /* Daily snapshot (Masum, 11 Dec 2026): save today's totals to Supabase
+         once per day so the trend history grows by itself. */
+      if (SNAPSHOT_SAVED_FOR !== todayKey) {
+        SNAPSHOT_SAVED_FOR = todayKey;
+        sb.from('portfolio_snapshots').upsert({ date: todayKey, shares: sharesVal, shanta: shantaVal, total: liveTotal }, { onConflict: 'date' }).then(({ error }) => { if (error) console.error('snapshot save failed', error.message); });
+      }
     }
   }
   /* Masum (11 Dec 2026): week / month / year filter for the trend. The range
@@ -1027,10 +1029,12 @@ function renderInvestTab(C){
   }));
   const poly = coords.map(c => c.x + ',' + c.y).join(' ');
   const hasLive = chartPts.some(p => p.isLive);
+  const recPts = pts.filter(p => !p.isLive);
+  const recRange = recPts.length ? ' (' + shortDate(recPts[0].date) + ' - ' + shortDate(recPts[recPts.length - 1].date) + ')' : '';
   const noteTxt = (S.trendRange && S.trendRange !== 'all' ? 'Showing the last ' + ({'1W':'week','1M':'month','1Y':'year'})[S.trendRange] + ' (' + chartPts.length + ' of ' + pts.length + ' points). ' : '')
     + (hasLive
-    ? '7 recorded points (30 Nov - 9 Dec 2026) plus today\'s live value. Missing dates have no data and are not shown.'
-    : '7 recorded points (30 Nov - 9 Dec 2026). Missing dates have no data and are not shown.');
+    ? recPts.length + ' recorded points' + recRange + ' plus today\'s live value. Missing dates have no data and are not shown.'
+    : recPts.length + ' recorded points' + recRange + '. Missing dates have no data and are not shown.');
   const svgHtml = '<div class="pt-svg-wrap"><svg class="pt-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">'
     + '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="var(--line)" stroke-width="1"/>'
     + '<polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="' + poly + '"/>'
