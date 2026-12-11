@@ -15,10 +15,10 @@
 <style>
 :root{
   --navy:#0f2a43; --navy2:#16395c; --teal:#14919b; --teal-d:#0e7c86;
-  --amber:#f2a33c; --gold:#f2a33c; --gold2:#f7c948;
+  --amber:#f2a33c; --gold2:#f7c948;
   --coral:#e4572e; --green:#1f9d63; --red:#d64545;
   --purple:#6c5ce7; --pink:#e84393; --blue:#2f80ed; --bg:#eef1f5;
-  --card:#ffffff; --ink:#1c2733; --text:#1c2733; --muted:#6b7a8a; --line:#e3e8ee; --border:#e3e8ee;
+  --card:#ffffff; --ink:#1c2733; --muted:#6b7a8a; --line:#e3e8ee;
   --amber2:#f59e0b; --blue2:#1e88e5;
 }
 *{box-sizing:border-box}
@@ -60,11 +60,11 @@ button.refresh{background:var(--amber);border:1px solid var(--amber);color:#2316
 button.refresh:hover{filter:brightness(1.07)}
 button.refresh:disabled{opacity:.6;cursor:default}
 .menu-wrap{position:relative}
-.menu-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:19px;font-weight:700;cursor:pointer;padding:7px 11px;border-radius:8px;line-height:1}
+.menu-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:19px;font-weight:700;cursor:pointer;padding:7px 11px;border-radius:8px;line-height:1;display:flex;align-items:center;justify-content:center}
 .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,42,67,.18);min-width:180px;max-width:calc(100vw - 16px);z-index:60;overflow:hidden}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;font-size:14px;color:var(--ink);padding:11px 14px;cursor:pointer}
 .menu button:hover{background:#f1f5f9}
-.tabs{display:flex;gap:8px;margin-top:16px;max-width:1240px;margin-left:auto;margin-right:auto}
+.tabs{display:flex;gap:8px;margin-top:16px;max-width:1240px;margin-left:auto;margin-right:auto;padding:0 20px}
 .tabs button{font-size:14.5px;font-weight:700;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#dce7f0;cursor:pointer}
 .tabs button.active{background:#fff;color:var(--navy);border-color:#fff}
 /* ---------- layout ---------- */
@@ -97,6 +97,7 @@ button.refresh:disabled{opacity:.6;cursor:default}
 .kpi.v-green .k-value{color:var(--green)} .kpi.v-red .k-value{color:var(--red)}
 .kpi .k-label{font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
 .kpi .k-value{font-size:30px;font-weight:800;margin-top:6px;letter-spacing:.2px;overflow-wrap:anywhere}
+.kpis.six .kpi .k-value{font-size:clamp(20px, 1.9vw, 25px)}
 .kpi .k-hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .kpi .k-tap{font-size:11px;color:var(--teal);font-weight:700;margin-top:6px}
 .card{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 2px 10px rgba(15,42,67,.08);min-width:0;margin-bottom:16px}
@@ -146,7 +147,7 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .switch input:checked + .slider{background:var(--teal)}
 .switch input:checked + .slider:before{transform:translateX(20px)}
-.fab{position:fixed;right:16px;bottom:100px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#231600;font-size:32px;font-weight:800;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.fab{position:fixed;right:16px;bottom:100px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:var(--amber);color:#231600;font-size:32px;font-weight:800;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .fab:active{transform:scale(.94)}
 .pick-btn{display:block;width:100%;text-align:left;padding:13px 14px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;font-weight:700;color:var(--ink)}
 .pick-btn:active{background:#f4f6f9}
@@ -158,7 +159,7 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 .modal .cap{font-size:12.5px;color:var(--muted);margin:4px 0 14px}
 .modal table{font-size:13px}
 .modal th, .modal td{padding:7px 5px}
-.modal .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted)}
+.modal .close{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#f7f9fb;font-size:17px;line-height:1;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center}
 .modal .close:hover{background:#eef1f5;color:var(--ink)}
 /* FAB + / - menu: two small glossy pills floating directly over the dimmed backdrop, no card behind them */
 .fabmenu-bg{position:fixed;inset:0;background:rgba(15,42,67,.55);z-index:100}
@@ -191,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 .acct-bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
 .acct-bar .a-name{width:170px;flex:none}
 .acct-bar .a-track{flex:1;height:14px;background:#eef1f5;border-radius:99px;overflow:hidden}
-.acct-bar .a-fill{height:100%;background:linear-gradient(90deg, var(--teal), #2bb3bd);min-width:2%}
+.acct-bar .a-fill{display:block;height:100%;background:linear-gradient(90deg, var(--teal), #2bb3bd);min-width:2%}
 .acct-bar .a-val{width:110px;text-align:right;font-weight:700;white-space:nowrap}
 .daan-pill{display:inline-block;background:#eef2f7;border-radius:9px;padding:8px 12px;margin:0 6px 8px 0;font-size:13.5px}
 .daan-pill b{display:block;font-size:16px}
@@ -199,6 +200,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .chart-col .cb{flex:1;max-width:44px;border-radius:5px 5px 0 0}
 .chart-col .cl{text-align:center;font-size:12px;color:var(--muted);line-height:1.25}
+.pt-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pt-change{font-size:13.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f7f9fb;border:1px solid var(--line)}
+.pt-change.up{color:var(--green);background:#e3f5ec;border-color:#bce6d0}
+.pt-change.dn{color:var(--red);background:#fdeaea;border-color:#f5c2c0}
+.pt-svg-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pt-svg{width:100%;min-width:520px;height:185px;display:block}
+.pt-note{font-size:12px;color:var(--muted);margin:6px 0 12px}
+.pt-ranges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pt-range{font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#f7f9fb;color:var(--muted);cursor:pointer}
+.pt-range.on{background:var(--teal);border-color:var(--teal);color:#fff}
 /* tappable rows/pills: everything shows details on tap */
 .tap-row{cursor:pointer}
 .bar-row.tap-row:hover .bar-track, .acct-bar.tap-row:hover .a-track{background:#dbe3ea}
@@ -209,6 +220,12 @@ tr.tap-row:hover td{background:#f7f9fb}
 #daanStrip,#daanCard{cursor:pointer}
 .chart-col.tap{cursor:pointer}
 #ticker{cursor:pointer}
+/* Gemini Bug 5 (11 Dec 2026): on desktop the fixed bottom ticker overlaps
+   the footer and modal action buttons. Give the page bottom room whenever
+   the ticker is visible, at every width (the mobile media query repeats
+   these values for the bottom nav). */
+body.has-ticker .wrap{padding-bottom:150px}
+body.has-ticker footer{padding-bottom:110px}
 @media (max-width:900px){
   .kpis, .kpis.four, .kpis.three, .kpis.six{grid-template-columns:repeat(2, minmax(0,1fr))}
   .kpis:not(.compact) .kpi:last-child:nth-child(odd){grid-column:1 / -1}
@@ -232,10 +249,18 @@ tr.tap-row:hover td{background:#f7f9fb}
   .bottomnav button.active{background:linear-gradient(180deg,rgba(14,124,134,.20),rgba(14,124,134,.10));color:var(--teal-d);font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.7)}
   .bottomnav button:active{transform:scale(.97)}
   body.has-ticker #ticker{bottom:calc(70.5px + env(safe-area-inset-bottom))}
+  /* Gemini audit 3.1: when the ticker is visible, raise the gold + FAB so its
+     bottom does not overlap the right end of the ticker pill on mobile. */
+  body.has-ticker .fab{bottom:calc(112px + env(safe-area-inset-bottom))}
+  body.has-ticker .fabmenu{bottom:calc(182px + env(safe-area-inset-bottom))}
   .wrap{padding-bottom:110px}
   body.has-ticker .wrap{padding-bottom:150px}
   footer{padding-bottom:70px}
   body.has-ticker footer{padding-bottom:110px}
+  /* Gemini mobile audit (11 Dec 2026): on a 375px screen the 170px name +
+     110px value leave only ~15px for the bar track. Shrink both on mobile. */
+  .acct-bar .a-name{width:115px;font-size:13px}
+  .acct-bar .a-val{width:88px;font-size:13px}
 }
 </style>
 </head>
@@ -249,8 +274,6 @@ tr.tap-row:hover td{background:#f7f9fb}
     <input id="loginPass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
     <button id="loginBtn">Login</button>
     <div id="loginErr"></div>
-    <p style="font-size:12px;text-align:center">First time: create an account below with your email, then log in.</p>
-    <button id="signupBtn" style="background:#fff;color:var(--navy);border:1px solid var(--border);margin-top:8px">Create Account</button>
   </div>
 </div>
 
@@ -267,7 +290,7 @@ tr.tap-row:hover td{background:#f7f9fb}
       <select id="monthSel" title="Month"></select>
       <button class="refresh" id="refreshBtn" title="Refresh">Refresh</button>
       <div class="menu-wrap">
-        <button class="menu-btn" id="menuBtn" title="Menu">&#9776;</button>
+        <button class="menu-btn" id="menuBtn" title="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="4.5" x2="16" y2="4.5"/><line x1="2" y1="9" x2="16" y2="9"/><line x1="2" y1="13.5" x2="16" y2="13.5"/></svg></button>
         <div id="menu" class="menu hidden">
           <button id="mNotes">Important Notes</button>
           <button id="mProfile">Profile</button>
@@ -285,6 +308,7 @@ tr.tap-row:hover td{background:#f7f9fb}
 </header>
 
 <div class="wrap">
+  <div id="loadError"></div>
   <div id="specialBanner"></div>
   <!-- ===== OVERVIEW ===== -->
   <div id="tab-overview">
@@ -340,7 +364,6 @@ tr.tap-row:hover td{background:#f7f9fb}
       <div class="card"><h2>BRAC EPL Shares</h2><div id="bracCard"></div></div>
     </div>
     <div class="card"><h2>Holdings Detail</h2><div id="holdingsTable"></div></div>
-    <div class="card"><h2>Portfolio Value Trend</h2><div id="portfolioTrend"></div></div>
     <div class="grid2e">
       <div class="card"><h2>People Who Owe You</h2><div id="owedList"></div></div>
       <div class="card"><h2>People You Owe</h2><div id="oweList"></div></div>
@@ -349,6 +372,7 @@ tr.tap-row:hover td{background:#f7f9fb}
       <div class="card"><h2>Daan Fund</h2><div id="daanCard"></div></div>
       <div class="card"><h2>Coming Up</h2><div id="comingUp"></div></div>
     </div>
+    <div class="card"><h2>Portfolio Value Trend</h2><div id="portfolioTrend"></div></div>
   </div>
 
   <!-- ===== MARKET ===== -->
@@ -376,13 +400,19 @@ tr.tap-row:hover td{background:#f7f9fb}
 /* ================= utils ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-const bn = n => String(n);
 const fmt = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt0 = n => Math.round(Number(n)||0).toLocaleString('en-US');
+/* Masum (11 Dec 2026): if a value has no paise after the point (e.g. 712.00),
+   show it rounded (712); if it has a real decimal value (e.g. 712.74), show it. */
+const fmtTrim = n => { const v = Number(n)||0; return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
 const round2 = n => Math.round((Number(n)||0)*100)/100;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function todayDhaka(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Dhaka'})); }
 function dstr(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+dd; }
+// Gemini audit 2.4: parse a YYYY-MM-DD string as LOCAL midnight, not UTC midnight.
+// new Date("2026-12-10") is UTC midnight; mixing it with Dhaka wall-clock time
+// introduces a 6-hour offset in day arithmetic (Ramadan count).
+function dLocal(ds){ return new Date(String(ds||'')+'T00:00:00'); }
 function monthKey(d){ return dstr(d).slice(0,7); }
 function monthLabel(key){ const [y,m]=key.split('-'); return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'short'})+' '+y; }
 function daysInMonthOf(key){ const [y,m]=key.split('-'); return new Date(+y,+m,0).getDate(); }
@@ -404,10 +434,10 @@ const ADMIN_EMAIL = 'itsmbillah@gmail.com';
 
 /* ================= state ================= */
 const S = {
-  user:null, accounts:[], categories:[], expenses:[], income:[], investTx:[],
+  user:null, loaded:false, accounts:[], categories:[], expenses:[], income:[], investTx:[],
   transfers:[], loans:[], loanPeople:[], daan:[], investments:[], dividends:[],
-  notes:[], specialDays:[], market:[], settings:{},
-  selectedMonth:'', months:[]
+  notes:[], specialDays:[], market:[], sharePrices:[], marketHistory:[], settings:{},
+  selectedMonth:'', months:[], trendRange:'all'
 };
 const settingsGet = (k, def) => (S.settings[k]!==undefined && S.settings[k]!=='' ? S.settings[k] : def);
 let LAST_RECENT = []; // recent transactions, for the tap-to-view detail modal
@@ -423,24 +453,29 @@ async function doLogin(){
   S.user = data.user;
   enterApp();
 }
-async function doSignup(){
-  const pw = $('#loginPass').value.trim();
-  if(!pw || pw.length < 4){ $('#loginErr').textContent='Enter a password of at least 4 characters.'; return; }
-  $('#signupBtn').disabled = true;
-  const { data, error } = await sb.auth.signUp({ email: ADMIN_EMAIL, password: pw });
-  $('#signupBtn').disabled = false;
-  if(error){ $('#loginErr').textContent = error.message; return; }
-  if(data.user){ toast('Account created. Now log in.'); }
-  else { toast('A confirmation link was sent to your email. Confirm it, then log in.'); }
-}
+/* B10 (Claude, 11 Dec 2026): the Create Account button and doSignup were
+   removed. This is a single-user app; new signups are also disabled in
+   Supabase Auth so no one can create an account from outside. */
+/* B1/F03 (Claude + GPT, 11 Dec 2026): if the initial load fails, show a
+   clear error banner instead of an empty-looking dashboard. */
 async function enterApp(){
   $('#loginScreen').classList.add('hidden');
   $('#app').classList.remove('hidden');
-  await loadAll();
+  try{
+    await loadAll();
+    const le = $('#loadError'); if(le) le.innerHTML = '';
+  }catch(err){
+    const le = $('#loadError');
+    if(le) le.innerHTML = '<div class="banner warn"><div class="b-text">Data could not be loaded: '+esc(err.message)+'. The numbers below may be incomplete. Please press Refresh to try again.</div><div class="b-btns"><button onclick="doRefresh()">Retry</button></div></div>';
+    toast('Data load failed: '+err.message);
+  }
 }
 async function doLogout(){
   await sb.auth.signOut();
   S.user = null;
+  /* B13 (Claude, 11 Dec 2026): close any open modal (e.g. Settings) so it
+     is not left open on the login screen. */
+  closeModal();
   $('#app').classList.add('hidden');
   $('#loginScreen').classList.remove('hidden');
   $('#loginPass').value='';
@@ -462,16 +497,30 @@ async function doRefresh(){
 }
 
 /* ================= data loading ================= */
+/* B1/F03 (Claude + GPT, 11 Dec 2026): loadTable now fetches ALL rows in
+   pages of 1000 (Supabase caps one request at 1000, so older code silently
+   dropped newer entries once a table passed 1000 rows) and THROWS on error
+   instead of returning [] (a failed load used to look like empty data). */
 async function loadTable(name, order){
-  let q = sb.from(name).select('*');
-  if(order) q = q.order(order, {ascending:true});
-  const { data, error } = await q;
-  if(error){ console.error('load', name, error.message); return []; }
-  return data || [];
+  const PAGE = 1000;
+  let rows = [];
+  let from = 0;
+  for(;;){
+    let q = sb.from(name).select('*').range(from, from + PAGE - 1);
+    if(order) q = q.order(order, {ascending:true});
+    const { data, error } = await q;
+    if(error){ console.error('load', name, error.message); throw new Error('Failed to load '+name+': '+error.message); }
+    const page = data || [];
+    rows = rows.concat(page);
+    if(page.length < PAGE) break;
+    from += PAGE;
+  }
+  return rows;
 }
 async function loadAll(){
+  S.loaded = false;
   const [accounts, categories, expenses, income, investTx, transfers, loans,
-    loanPeople, daan, investments, dividends, notes, specialDays, market, settingsRows] =
+    loanPeople, daan, investments, dividends, notes, specialDays, market, settingsRows, sharePrices, marketHistory] =
     await Promise.all([
       loadTable('accounts','sort_order'), loadTable('categories','sort_order'),
       loadTable('expenses','date'), loadTable('income','date'),
@@ -480,25 +529,33 @@ async function loadAll(){
       loadTable('daan_fund','date'), loadTable('investments'),
       loadTable('dividends','payment_date'), loadTable('notes'),
       loadTable('special_days','date'), loadTable('market_analysis'),
-      loadTable('settings')
+      loadTable('settings'), loadTable('share_prices','date'),
+      loadTable('market_history','date')
     ]);
   S.accounts=accounts; S.categories=categories; S.expenses=expenses; S.income=income;
   S.investTx=investTx; S.transfers=transfers; S.loans=loans; S.loanPeople=loanPeople;
   S.daan=daan; S.investments=investments; S.dividends=dividends; S.notes=notes;
-  S.specialDays=specialDays; S.market=market;
+  S.specialDays=specialDays; S.market=market; S.sharePrices=sharePrices; S.marketHistory=marketHistory;
   S.settings={}; settingsRows.forEach(r => S.settings[r.key]=r.value);
+  S.loaded = true;
   buildMonths();
   renderAll();
 }
 function buildMonths(){
   const keys = new Set();
-  [...S.income, ...S.expenses, ...S.investTx].forEach(r => { if(r.date) keys.add(String(r.date).slice(0,7)); });
+  /* F08 (GPT, 11 Dec 2026): also include months that only have transfers,
+     loans or Daan entries. Before, a month with only those records could
+     not be selected at all. */
+  [...S.income, ...S.expenses, ...S.investTx, ...S.transfers, ...S.loans, ...S.daan].forEach(r => { if(r.date) keys.add(String(r.date).slice(0,7)); });
   keys.add(monthKey(todayDhaka()));
   S.months = [...keys].sort();
   const sel = $('#monthSel');
   sel.innerHTML = S.months.map(k => '<option value="'+k+'">'+monthLabel(k)+'</option>').join('');
   const cur = monthKey(todayDhaka());
-  S.selectedMonth = S.months.includes(cur) ? cur : S.months[S.months.length-1];
+  /* B13 (Claude, 11 Dec 2026): keep the month the user was viewing when
+     loadAll() runs again (e.g. after saving). Only fall back to the
+     current month when the viewed month no longer exists. */
+  S.selectedMonth = (S.selectedMonth && S.months.includes(S.selectedMonth)) ? S.selectedMonth : (S.months.includes(cur) ? cur : S.months[S.months.length-1]);
   sel.value = S.selectedMonth;
 }
 
@@ -527,8 +584,11 @@ function compute(){
   // Any expense category not in the Budget tab (e.g. an older category) still
   // gets a bar (budget 0) so the bars always add up to the month total.
   mExp.forEach(e=>{ if(!perCat[e.category]) perCat[e.category]={budget:0,spent:0,isFixed:false}; });
-  mExp.forEach(e=>{ if(perCat[e.category]) perCat[e.category].spent=round2(perCat[e.category].spent+Number(e.amount||0)); });
-  const budgetSpent = round2(totalExpense);
+  // Gemini audit 2.1: one-time expenses are excluded from the budget (the form
+  // says "excluded from budget/pace"). They still count in totalExpense for
+  // cashflow/savings, but must not eat the 13,000 budget or Daily Spendable.
+  mExp.forEach(e=>{ if(e.is_one_time) return; if(perCat[e.category]) perCat[e.category].spent=round2(perCat[e.category].spent+Number(e.amount||0)); });
+  const budgetSpent = round2(Object.values(perCat).reduce((a,c)=>a+c.spent,0));
   const budgetRemaining = round2(budgetTotal-budgetSpent);
   const budgetDaily = daysLeft>0 ? round2(budgetRemaining/daysLeft) : 0;
   const personalBudgetTotal = round2(pCats.reduce((a,c)=>a+Number(c.monthly_budget||0),0));
@@ -540,7 +600,11 @@ function compute(){
   const savingsM = round2(incomeM-totalExpense-investM);
   const rate = incomeM>0 ? Math.round(savingsM/incomeM*1000)/10 : 0;
   const city = S.accounts.find(a=>/city bank/i.test(a.name));
-  const cashInHand = round2(S.accounts.filter(a=>!/city bank/i.test(a.name)).reduce((a,x)=>a+Number(x.balance||0),0));
+  // Gemini audit 2.2: broker cash (BRAC EPL / Shanta Securities) is investment
+  // cash, not spendable cash in hand. Exclude it (and the City Bank Daan Fund)
+  // from Cash in Hand so the KPI is not inflated.
+  const isBrokerCash = a => /epl|shanta/i.test(a.name||'');
+  const cashInHand = round2(S.accounts.filter(a=>!/city bank/i.test(a.name) && !isBrokerCash(a)).reduce((a,x)=>a+Number(x.balance||0),0));
   const allInc = round2(S.income.reduce((a,r)=>a+Number(r.amount||0),0));
   const allExp = round2(S.expenses.reduce((a,r)=>a+Number(r.amount||0),0));
   const allInv = round2(S.investTx.reduce((a,r)=>a+Number(r.amount||0),0));
@@ -548,10 +612,20 @@ function compute(){
   // loans: balance = opening + movements, per side.
   // Sheet types: 'Lent' -> owed_to_you += amt; 'Received Back' -> owed_to_you -= amt;
   // 'Borrowed' -> you_owe += amt; 'Repayment' -> you_owe -= amt.
+  // Gemini audit 2.6: group people by a normalised (lowercase, trimmed) key so
+  // "Arif Bhai" and "arif bhai" merge instead of creating duplicate people.
   const balByPerson = {};
-  S.loanPeople.forEach(p=>{ balByPerson[p.name]={owedToYou:Number(p.opening_owed_to_you||0), youOwe:Number(p.opening_you_owe||0)}; });
+  const personDisplay = {};
+  /* F06 (GPT, 11 Dec 2026): accumulate opening balances instead of
+     overwriting. Two loan_people rows that differ only in case (e.g.
+     "Arif Bhai" and "arif bhai") normalise to the same key; the old code
+     kept only the last one. The database unique constraint is
+     case-sensitive, so both rows can exist. */
+  S.loanPeople.forEach(p=>{ const k=String(p.name||'').trim().toLowerCase(); if(!k) return; const b = balByPerson[k] || (balByPerson[k]={owedToYou:0, youOwe:0}); b.owedToYou = round2(b.owedToYou + Number(p.opening_owed_to_you||0)); b.youOwe = round2(b.youOwe + Number(p.opening_you_owe||0)); if(!personDisplay[k]) personDisplay[k]=p.name; });
   S.loans.forEach(l=>{
-    const b = balByPerson[l.person] || (balByPerson[l.person]={owedToYou:0, youOwe:0});
+    const k=String(l.person||'').trim().toLowerCase(); if(!k) return;
+    const b = balByPerson[k] || (balByPerson[k]={owedToYou:0, youOwe:0});
+    if(!personDisplay[k]) personDisplay[k]=l.person;
     const amt = Number(l.amount||0);
     const t = String(l.type||'').toLowerCase();
     if(t==='lent') b.owedToYou=round2(b.owedToYou+amt);
@@ -559,20 +633,24 @@ function compute(){
     else if(t==='borrowed') b.youOwe=round2(b.youOwe+amt);
     else if(t==='repayment' || t==='repaid') b.youOwe=round2(b.youOwe-amt);
   });
-  const owedList = Object.entries(balByPerson).filter(([n,b])=>b.owedToYou>=1).map(([n,b])=>({name:n,amount:round2(b.owedToYou)}));
-  const oweList = Object.entries(balByPerson).filter(([n,b])=>b.youOwe>=1).map(([n,b])=>({name:n,amount:round2(b.youOwe)}));
+  const owedList = Object.entries(balByPerson).filter(([k,b])=>b.owedToYou>=1).map(([k,b])=>({name:personDisplay[k]||k,amount:round2(b.owedToYou)}));
+  const oweList = Object.entries(balByPerson).filter(([k,b])=>b.youOwe>=1).map(([k,b])=>({name:personDisplay[k]||k,amount:round2(b.youOwe)}));
   const owedTotal = round2(owedList.reduce((a,x)=>a+x.amount,0));
   const oweTotal = round2(oweList.reduce((a,x)=>a+x.amount,0));
   const netOwe = round2(oweTotal-owedTotal);
   // investments
-  const invCost = round2(S.investments.reduce((a,x)=>a+Number(x.shares||0)*Number(x.avg_cost||0),0));
-  const invVal = round2(S.investments.reduce((a,x)=>a+Number(x.shares||0)*Number(x.current_price||0),0));
+  /* F10 (GPT, 11 Dec 2026): an unknown price is NOT zero. The old code
+     used Number(x.current_price || 0), so a holding with no price looked
+     like a total loss. Now a missing price is excluded from the value and
+     flagged, so the total is never silently wrong. */
+  let priceMissing = false;
+  const invCost = round2(S.investments.reduce((a,x)=>{ if((x.shares||0)>0 && (x.avg_cost==null || x.avg_cost==='')) priceMissing = true; return a+Number(x.shares||0)*Number(x.avg_cost||0); },0));
+  const invVal = round2(S.investments.reduce((a,x)=>{ if((x.shares||0)>0 && (x.current_price==null || x.current_price==='')) priceMissing = true; return a+Number(x.shares||0)*(x.current_price==null || x.current_price==='' ? 0 : Number(x.current_price)); },0));
   // daan
   const salary = Number(settingsGet('salary','28000'))||28000;
   const daanMonthly = round2(salary*0.05);
   const dailyAuto = Number(settingsGet('daily_auto','20'))||20;
   const cityBal = city ? Number(city.balance||0) : 0;
-  const daysCover = cityBal>0 ? Math.floor(cityBal/dailyAuto) : 0;
   const daanDeposits = round2(S.daan.filter(d=>d.type==='deposit').reduce((a,d)=>a+Number(d.amount||0),0));
   const daanGiven = round2(S.daan.filter(d=>d.type==='donation').reduce((a,d)=>a+Number(d.amount||0),0));
   const daanFees = round2(S.daan.filter(d=>d.type==='fee').reduce((a,d)=>a+Number(d.amount||0),0));
@@ -586,10 +664,28 @@ function compute(){
   const todayMs = new Date(dstr(t)+'T00:00:00Z').getTime();
   const autoDays = !isNaN(autoStartMs) && todayMs>=autoStartMs ? Math.floor((todayMs-autoStartMs)/86400000)+1 : 0;
   const daanAutoTotal = round2(autoDays*dailyAuto);
-  // dividends upcoming (hide if a Dividend income row starts with the company code)
+  /* B3 / F12 (Claude + GPT, 11 Dec 2026): separate SCHEDULED auto-daan
+     from ACTUAL recorded payments. daanAutoTotal is only a schedule
+     (days x daily amount), not a confirmed bank debit. The amount still
+     waiting to be paid is the schedule minus the As-Sunnah donations
+     actually recorded in daan_fund. Days-cover is computed from the
+     balance AFTER that pending amount, so it never overstates how long
+     the fund will last. The stored City Bank balance itself is not
+     changed here; it is the reconciled bank figure. */
+  const daanAutoPaid = round2(S.daan.filter(d=>d.type==='donation' && /as-sunnah/i.test(String(d.section||''))).reduce((a,d)=>a+Number(d.amount||0),0));
+  const daanAutoPending = round2(Math.max(0, daanAutoTotal - daanAutoPaid));
+  const daysCover = cityBal>0 ? Math.floor(Math.max(0, cityBal - daanAutoPending)/dailyAuto) : 0;
+  // dividends upcoming (hide if a Dividend income row mentions the company code)
+  // Gemini audit 2.2: the old first-word match failed when details started with
+  // "Dividend ..." instead of the company code. Match the code as a whole word
+  // anywhere in the details.
   const divReceived = new Set();
-  S.income.forEach(r=>{ if(String(r.category||'').toLowerCase()==='dividend'){ const code=String(r.details||'').trim().split(/\s+/)[0].toUpperCase(); if(code) divReceived.add(code); }});
-  const upcomingDivs = S.dividends.filter(d=>d.status==='upcoming' && !divReceived.has(String(d.company||'').toUpperCase()));
+  const divCodes = [...new Set(S.dividends.map(d=>String(d.company||'').trim()).filter(Boolean))];
+  S.income.forEach(r=>{ if(String(r.category||'').toLowerCase()==='dividend'){ const d=String(r.details||''); divCodes.forEach(code=>{ if(new RegExp('\\b'+code.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(d)) divReceived.add(code.toUpperCase()); }); }});
+  /* F09 (GPT, 11 Dec 2026): track each dividend by its own status. The old
+     code hid ALL upcoming dividends for a company once any dividend income
+     mentioned that company, so a second upcoming dividend vanished. */
+  const upcomingDivs = S.dividends.filter(d=>d.status==='upcoming');
   // pace (current month only) - PERSONAL-ONLY (V34): fixed categories never alert.
   let pace=null, paceAlerts=[];
   if(isCur){
@@ -605,23 +701,38 @@ function compute(){
     });
   }
   // smoking snapshot
+  // Gemini audit 2.5: match the smoking category by name ignoring case and emoji,
+  // so it still works if the category is stored as "smoking" without the emoji.
+  const isSmokingCat = n => String(n||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,'').trim()==='smoking';
+  const smCat = Object.keys(perCat).find(isSmokingCat) || 'smoking 🚬';
   let smCount=0, smAmt=0;
-  mExp.forEach(e=>{ if(e.category==='smoking 🚬'){ const m=String(e.details||'').match(/x\s*(\d+)/i); smCount+= m?Number(m[1]):1; smAmt=round2(smAmt+Number(e.amount||0)); }});
-  const smBudget = (perCat['smoking 🚬']||{budget:0}).budget;
+  mExp.forEach(e=>{ if(isSmokingCat(e.category)){ const m=String(e.details||'').match(/x\s*(\d+)/i); smCount+= m?Number(m[1]):1; smAmt=round2(smAmt+Number(e.amount||0)); }});
+  const smBudget = (perCat[smCat]||{budget:0}).budget;
   // carry-over balance: running total of (monthly budget - monthly spent)
   // across months that have expense data. The monthly budget itself never
   // grows; this only reports whether spending is ahead (+) or behind (-)
   // overall. The current month is partial (in progress).
+  // Gemini audit 2.3: use each month's OWN budget, not today's budgetTotal.
+  // budget_history (settings key) maps YYYY-MM -> the budget total in effect
+  // then; it is snapshotted in saveBudgetSettings so a later budget change
+  // cannot retroactively rewrite a past month's carry-over. A month with no
+  // snapshot falls back to the current budgetTotal.
+  let budgetHist = {};
+  try{ budgetHist = JSON.parse(settingsGet('budget_history','{}')||'{}'); }catch(e){ budgetHist = {}; }
   const carryMonths = S.months.filter(k=>S.expenses.some(r=>String(r.date||'').slice(0,7)===k)).map(k=>{
-    const spent = round2(S.expenses.filter(r=>String(r.date||'').slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0));
-    return {month:k, budget:budgetTotal, spent, carry:round2(budgetTotal-spent), isCurrent:k===curKey};
+    const spent = round2(S.expenses.filter(r=>!r.is_one_time && String(r.date||'').slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0));
+    const b = Number(budgetHist[k])>0 ? Number(budgetHist[k]) : budgetTotal;
+    return {month:k, budget:b, spent, carry:round2(b-spent), isCurrent:k===curKey};
   });
-  const carryTotal = round2(carryMonths.reduce((a,m)=>a+m.carry,0));
+  /* B6 (Claude, 11 Dec 2026): carry-over counts only COMPLETED months.
+     The old code included the current (in-progress) month, so money not
+     yet spent this month looked like savings. */
+  const carryTotal = round2(carryMonths.filter(m=>!m.isCurrent).reduce((a,m)=>a+m.carry,0));
   return { isCur, dim, dayN, daysLeft, budgetTotal, budgetSpent, budgetRemaining, budgetDaily,
     personalExpense, personalBudgetTotal, personalBudgetSpent, totalExpense, perCat, incomeM, investM, savingsM, rate, cashInHand,
     allInc, allExp, allInv, allBal, owedList, oweList, owedTotal, oweTotal, netOwe,
-    invCost, invVal, salary, daanMonthly, dailyAuto, cityBal, daysCover, daanDeposits, daanGiven, daanAutoTotal,
-    upcomingDivs, pace, paceAlerts, smCount, smAmt, smBudget, mExp, mInc, mInv, carryMonths, carryTotal };
+    invCost, invVal, priceMissing, salary, daanMonthly, dailyAuto, cityBal, daysCover, daanDeposits, daanGiven, daanAutoTotal, daanAutoPaid, daanAutoPending,
+    upcomingDivs, divReceived, pace, paceAlerts, smCount, smAmt, smBudget, smCat, mExp, mInc, mInv, carryMonths, carryTotal };
 }
 
 /* ================= render ================= */
@@ -630,7 +741,7 @@ function kpiCard(id, label, value, hint, tap, cls){
 }
 function renderAll(){
   const C = compute();
-  const now = todayDhaka();
+  const now = new Date();
   $('#updatedAt').textContent = dMon(now) + ', ' + now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Dhaka'});
   renderBanner(C);
   renderSpecial(C);
@@ -638,7 +749,10 @@ function renderAll(){
   $('#budgetKpis').innerHTML =
     kpiCard('remaining','Budget Remaining',fmt(C.budgetRemaining),'Spent '+fmt(C.budgetSpent)+' of '+fmt(C.budgetTotal),true,'c-green') +
     kpiCard('daily','Daily Spendable',fmt(C.budgetDaily),'per day, '+C.daysLeft+' days left in month',true,'c-amber') +
-    kpiCard('carry','Carry-over',fmt(Math.abs(C.carryTotal)),'Budget minus spent, all months',true,C.carryTotal>=0?'c-green v-green':'c-red v-red');
+    /* B6 (Claude + GPT, 11 Dec 2026): show the sign on the Carry-over card.
+       The old code showed the absolute value, so a negative carry-over
+       looked like a positive saving. Colour alone is not enough. */
+    kpiCard('carry','Carry-over',fmtTrim(Math.abs(C.carryTotal)),'Budget minus spent, completed months',true,C.carryTotal>=0?'c-green v-green':'c-red v-red');
   // month KPIs (Expense = FULL total, V34)
   const ml = monthLabel(S.selectedMonth);
   $('#monthKpis').innerHTML =
@@ -649,14 +763,17 @@ function renderAll(){
     kpiCard('rate','Savings Rate',C.rate+'%','of monthly income',true,'c-purple') +
     kpiCard('cash','Cash in Hand',fmt(C.cashInHand),'City daan fund excluded',true,'c-amber');
   // all-time KPIs
-  let at = kpiCard('allbal','All Time Balance',fmt(C.allBal),'Income - Expense - Invest',true,'c-navy') +
-    kpiCard('invval','Investment Value',fmt(C.invVal),'Gain/Loss: '+fmt(C.invVal-C.invCost),true,'c-teal');
+  /* F11 (Claude + GPT, 11 Dec 2026): renamed from "All Time Balance". It
+     is income minus expense minus invested, NOT net worth: it ignores
+     loans, Daan and opening balances. */
+  let at = kpiCard('allbal','All-Time Cash Flow',fmt(C.allBal),'Income - Expense - Invest',true,'c-navy') +
+    kpiCard('invval','Investment Value',fmt(C.invVal),(C.priceMissing ? 'Price missing for a holding, value is partial. ' : '')+'Gain/Loss: '+fmt(C.invVal-C.invCost),true,'c-teal');
   if(C.owedTotal>=1) at += kpiCard('owed','You Are Owed',fmt(C.owedTotal),'People owe you',true,'c-green');
   if(C.oweTotal>=1) at += kpiCard('owe','You Owe',fmt(C.oweTotal),'You owe people',true,'c-red');
   $('#allTimeKpis').innerHTML = at;
   // budget card
   $('#paceBox').innerHTML = C.paceAlerts.length
-    ? '<div class="pace-box"><b>Pace Warning</b><br>'+C.paceAlerts.map(a=>esc(a.category)+': '+bn(fmt(a.spent))+' Taka spent of '+bn(fmt(a.budget))+' Taka budget, in just '+bn(a.daysElapsed)+' days, '+bn(a.pct)+'% used. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.').join('<br>')+'</div>' : '';
+    ? '<div class="pace-box"><b>Pace Warning</b><br>'+C.paceAlerts.map(a=>esc(a.category)+': '+String(fmt(a.spent))+' Taka spent of '+String(fmt(a.budget))+' Taka budget, in just '+String(a.daysElapsed)+' days, '+String(a.pct)+'% used. At this pace it will be '+String(fmt(a.projected))+' Taka by month end.').join('<br>')+'</div>' : '';
   $('#budgetBars').innerHTML = Object.entries(C.perCat).map(([name,c])=>{
     const pct = c.budget>0 ? Math.min(100, Math.round(c.spent/c.budget*100)) : 0;
     const over = c.budget>0 && c.spent>c.budget;
@@ -681,7 +798,7 @@ function renderAll(){
   $('#paceBox').style.cursor = C.paceAlerts.length ? 'pointer' : '';
   $('#paceLine').onclick = C.pace ? ()=>openPaceModal() : null;
   $('#paceLine').style.cursor = C.pace ? 'pointer' : '';
-  $('#smokingLine').onclick = C.smCount>0 ? ()=>openCategoryModal('smoking 🚬') : null;
+  $('#smokingLine').onclick = C.smCount>0 ? ()=>openCategoryModal(C.smCat||'smoking 🚬') : null;
   $('#smokingLine').style.cursor = C.smCount>0 ? 'pointer' : '';
 }
 function renderBanner(C){
@@ -696,24 +813,35 @@ function renderBanner(C){
   if(C.paceAlerts.length){
     const a=C.paceAlerts[0];
     cls='warn';
-    msg='Pace warning: '+a.category+' spent '+bn(fmt(a.spent))+' Taka, '+bn(a.pct)+'% of budget used in just '+bn(a.daysElapsed)+' days. At this pace it will be '+bn(fmt(a.projected))+' Taka by month end.';
+    /* B8 (Claude, 11 Dec 2026): escape the category name. It comes from
+       the database and is inserted as raw HTML here. */
+    msg='Pace warning: '+esc(a.category)+' spent '+String(fmt(a.spent))+' Taka, '+String(a.pct)+'% of budget used in just '+String(a.daysElapsed)+' days. At this pace it will be '+String(fmt(a.projected))+' Taka by month end.';
     btn='View Budget'; act="openKpiModal('budget', compute())";
   } else if(C.daysCover<7){
     cls='warn';
-    msg='Only '+bn(C.daysCover)+' days of donation money left in the fund. Remember to send this month\'s donation from City Bank.';
+    msg='Only '+String(C.daysCover)+' days of donation money left in the fund. Remember to send this month\'s donation from City Bank.';
     btn='View Donation Fund'; act="document.querySelector('#daanStrip').scrollIntoView({behavior:'smooth'})";
-  } else if(nextDiv || (sipIn>=0 && sipIn<=3)){
+  } else if((nextDiv && Math.round((dLocal(nextDiv.payment_date)-dLocal(dstr(t)))/86400000)<=14) || (sipIn>=0 && sipIn<=3)){
     cls='info';
-    const divDays = nextDiv ? Math.round((new Date(nextDiv.payment_date)-new Date(dstr(t)))/86400000) : 999;
-    if(nextDiv && divDays<=14 && divDays<=sipIn){
-      msg=nextDiv.company+' dividend of '+bn(fmt(nextDiv.amount))+' Taka coming '+(divDays<=0?'today':bn(divDays)+' days later')+'.';
+    const divDays = nextDiv ? Math.round((dLocal(nextDiv.payment_date)-dLocal(dstr(t)))/86400000) : 999;
+    const sipSoon = (sipIn>=0 && sipIn<=3);
+    if(nextDiv && divDays<=14 && (!sipSoon || divDays<=sipIn)){
+      /* B8 (Claude, 11 Dec 2026): escape the company name. It comes from
+         the database and is inserted as raw HTML here. */
+      msg=esc(nextDiv.company)+' dividend of '+String(fmt(nextDiv.amount))+' Taka coming '+(divDays<=0?'today':String(divDays)+' days later')+'.';
     } else {
-      msg='SIP coming on the '+bn(sipDay)+'th, '+bn(fmt(sipAmt))+' Taka will go to '+esc(sipFund)+'.';
+      msg='SIP coming on the '+String(sipDay)+'th, '+String(fmt(sipAmt))+' Taka will go to '+esc(sipFund)+'.';
     }
     btn='View Upcoming'; act="switchTab('invest')";
+  } else if(C.budgetRemaining < 0){
+    /* B11 (Claude, 11 Dec 2026): do not say "All on track" while the
+       budget is already over. */
+    cls='warn';
+    msg='Over budget by '+String(fmt(-C.budgetRemaining))+' Taka this month. Savings so far: '+String(fmt(C.savingsM))+' Taka.';
+    btn='View Budget'; act="openKpiModal('budget', compute())";
   } else {
     cls='';
-    msg='All on track. Savings so far this month: '+bn(fmt(C.savingsM))+' Taka.';
+    msg='All on track. Savings so far this month: '+String(fmt(C.savingsM))+' Taka.';
     btn='View Budget'; act="openKpiModal('budget', compute())";
   }
   el.innerHTML = '<div class="banner '+cls+'"><div class="b-text">'+msg+'</div><div class="b-btns"><button onclick="'+act+'">'+btn+'</button><button onclick="openTodayModal()">Today\'s Expense</button></div></div>';
@@ -724,7 +852,7 @@ function renderSpecial(C){
   S.specialDays.forEach(s=>{
     const d = String(s.date||'');
     if(s.type==='Eid' && d===dstr(t)) lines.push('🌙 '+(s.note||'Eid Mubarak!')+' • '+s.title);
-    else if(s.type==='Ramadan'){ const diff=Math.floor((t-new Date(d))/86400000); if(diff>=0&&diff<30) lines.push('🌙 '+(s.note||'Ramadan Mubarak!')+' • '+s.title); }
+    else if(s.type==='Ramadan'){ const diff=Math.floor((t-dLocal(d))/86400000); if(diff>=0&&diff<30) lines.push('🌙 '+(s.note||'Ramadan Mubarak!')+' • '+s.title); }
     else if(d.slice(5)===md) lines.push('🎂 '+(s.note||'Happy Birthday!')+' • '+s.title);
   });
   const dob = settingsGet('profile_dob','');
@@ -771,8 +899,9 @@ function renderAccounts(C){
 }
 function txRow(r, type, idx){
   const badge = type==='Income'?'<span class="badge inc">Income</span>':type==='Expense'?'<span class="badge exp">Expense</span>':'<span class="badge inv">Invest</span>';
-  const docUrl = r.doc_url || (/^https?:\/\//.test(String(r.note||'').trim()) ? String(r.note).trim() : '');
-  const doc = docUrl ? ' <a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Photo</a>' : '';
+  const docUrl = docRef(r);
+  /* B9 (Claude, 11 Dec 2026): receipts are private; open via a signed URL. */
+  const doc = docUrl ? ' <a class="doc" href="javascript:void(0)" onclick="event.stopPropagation();openReceipt(\''+esc(docUrl).replace(/'/g,'\\\'')+'\')">Photo</a>' : '';
   return '<tr class="tap-row" onclick="openTxModal('+idx+')"><td>'+esc(dMon(new Date(r.date)))+'</td><td>'+badge+'</td><td>'+esc(r.category||'')+'</td><td>'+esc(r.details||'')+doc+'</td><td class="num"><b>'+fmt(r.amount)+'</b></td></tr>';
 }
 function renderRecent(C){
@@ -780,16 +909,21 @@ function renderRecent(C){
     ...S.income.map(r=>({...r,_t:'Income'})),
     ...S.expenses.map(r=>({...r,_t:'Expense'})),
     ...S.investTx.map(r=>({...r,_t:'Invest'}))
-  ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12);
+  ].sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,12);
   LAST_RECENT = all;
   $('#recentTx').innerHTML = all.length
     ? '<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr>'+all.map((r,i)=>txRow(r,r._t,i)).join('')+'</table></div>'
     : '<div class="empty">No transactions.</div>';
 }
 function renderDaan(C){
+  /* B3 / F12 (Claude + GPT, 11 Dec 2026): "Total deducted" used to present
+     the SCHEDULED auto-daan as if it had left the bank. It is now labelled
+     as scheduled, and the still-unpaid part is shown separately. "Total
+     donated" now counts only donations actually recorded. */
   const pills =
     '<span class="daan-pill">Auto-deducted today<b>'+fmt(C.dailyAuto)+'</b></span>'+
-    '<span class="daan-pill">Total deducted<b>'+fmt(C.daanAutoTotal)+'</b></span>'+
+    '<span class="daan-pill">Auto-daan scheduled<b>'+fmt(C.daanAutoTotal)+'</b></span>'+
+    (C.daanAutoPending>0 ? '<span class="daan-pill">Still to pay (auto)<b>'+fmt(C.daanAutoPending)+'</b></span>' : '')+
     '<span class="daan-pill">Balance (City Bank)<b>'+fmt(C.cityBal)+'</b></span>'+
     '<span class="daan-pill">Days it will last<b>'+C.daysCover+' days</b></span>';
   $('#daanStrip').innerHTML = pills;
@@ -800,9 +934,24 @@ function renderDaan(C){
     '<div class="pill"><span>Auto to As-Sunnah</span><b>'+fmt(C.dailyAuto)+' / day</b></div>'+
     '<div class="pill"><span>Current balance will last about</span><b>'+C.daysCover+' days</b></div>'+
     '<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'+
-    '<div class="pill"><span>Total donated</span><b>'+fmt(C.daanAutoTotal + C.daanGiven)+'</b></div>';
+    '<div class="pill"><span>Auto-daan scheduled</span><b>'+fmt(C.daanAutoTotal)+'</b></div>'+
+    '<div class="pill"><span>Auto-daan paid (recorded)</span><b>'+fmt(C.daanAutoPaid)+'</b></div>'+
+    '<div class="pill"><span>Total donated (recorded)</span><b>'+fmt(C.daanGiven)+'</b></div>';
   $('#daanCard').onclick = ()=>openKpiModal('daan', C);
 }
+// Portfolio Value Trend (Gemini-built, verified 10 Dec 2026): 7 real recorded points
+// from migration/price-history.json (30 Nov - 9 Dec 2026). Missing dates have no
+// data and are never invented or interpolated. The live point is computed at
+// runtime from S.investments.
+const PRICE_HISTORY = [
+  { date: '2026-11-30', shares: 5528.30, shanta: 7993.39, total: 13521.69 },
+  { date: '2026-12-01', shares: 5528.30, shanta: 7988.91, total: 13517.21 },
+  { date: '2026-12-03', shares: 5540.10, shanta: 7982.95, total: 13523.05 },
+  { date: '2026-12-06', shares: 5545.20, shanta: 7982.95, total: 13528.15 },
+  { date: '2026-12-07', shares: 5539.10, shanta: 7968.03, total: 13507.13 },
+  { date: '2026-12-08', shares: 5537.10, shanta: 7973.99, total: 13511.09 },
+  { date: '2026-12-09', shares: 5570.90, shanta: 7974.74, total: 13545.64 }
+];
 function renderInvestTab(C){
   const gain = round2(C.invVal-C.invCost);
   const pct = C.invCost>0 ? Math.round(gain/C.invCost*1000)/10 : 0;
@@ -811,7 +960,7 @@ function renderInvestTab(C){
   $('#loanSumKpis').innerHTML =
     kpiCard('owed','I Receive',fmt(C.owedTotal),'Others owe me',true,'c-green v-green') +
     kpiCard('owe','I Owe',fmt(C.oweTotal),'I owe others',true,'c-red v-red') +
-    kpiCard('loanNet','Net',(net>=0?'+ ':'- ')+fmt(Math.abs(net)),net>=0?'Overall I will receive':'Overall I will pay',true,net>=0?'c-green v-green':'c-red v-red');
+    kpiCard('loanNet','Net',fmt(Math.abs(net)),net>=0?'Overall I will receive':'Overall I will pay',true,net>=0?'c-green v-green':'c-red v-red');
   $('#investKpis').innerHTML =
     kpiCard('invcost','Investment Cost',fmt(C.invCost),'Shanta SIP + BRAC EPL shares',true,'c-navy') +
     kpiCard('invval2','Current Value',fmt(C.invVal),'',true,'c-teal') +
@@ -825,16 +974,88 @@ function renderInvestTab(C){
     + S.investments.map(s=>{ const cost=round2(Number(s.shares||0)*Number(s.avg_cost||0)), val=round2(Number(s.shares||0)*Number(s.current_price||0)); return '<tr class="tap-row" data-inv="'+esc(s.name)+'" onclick="openHoldingModal(this.dataset.inv)"><td>'+esc(s.name)+'</td><td class="num">'+fmt(s.shares)+'</td><td class="num">'+fmt(s.avg_cost)+'</td><td class="num">'+fmt(cost)+'</td><td class="num">'+fmt(s.current_price)+'</td><td class="num">'+fmt(val)+'</td><td class="num">'+fmt(val-cost)+'</td></tr>'; }).join('')
     + '<tr><td><b>Total active</b></td><td></td><td></td><td class="num"><b>'+fmt(C.invCost)+'</b></td><td></td><td class="num"><b>'+fmt(C.invVal)+'</b></td><td class="num"><b>'+fmt(gain)+'</b></td></tr></table></div>'
     : '<div class="empty">Holding data not migrated yet.</div>';
-  $('#portfolioTrend').innerHTML = '<div class="empty">Portfolio trend coming in Phase 3 (after Price History migration).</div>';
+  const pts = PRICE_HISTORY.map(p => ({ ...p, isLive: false }));
+  if (S.investments && S.investments.length) {
+    const shantaVal = round2(S.investments.filter(x => /shanta/i.test(x.name || '')).reduce((a, x) => a + Number(x.shares || 0) * Number(x.current_price || 0), 0));
+    const sharesVal = round2(S.investments.filter(x => !/shanta/i.test(x.name || '')).reduce((a, x) => a + Number(x.shares || 0) * Number(x.current_price || 0), 0));
+    const liveTotal = round2(sharesVal + shantaVal);
+    if (liveTotal > 0) {
+      const todayKey = dstr(todayDhaka());
+      const livePt = { date: todayKey, shares: sharesVal, shanta: shantaVal, total: liveTotal, isLive: true };
+      const idx = pts.findIndex(p => p.date === todayKey);
+      if (idx >= 0) pts[idx] = livePt;
+      else pts.push(livePt);
+    }
+  }
+  /* Masum (11 Dec 2026): week / month / year filter for the trend. The range
+     filters the recorded points by date; if a range leaves fewer than 2
+     points, show everything instead so the chart never goes empty. */
+  const rangeDays = { '1W': 7, '1M': 30, '1Y': 365 }[S.trendRange || 'all'];
+  let chartPts = pts;
+  if (rangeDays && pts.length) {
+    const lastD = new Date(pts[pts.length - 1].date);
+    const cutoff = new Date(lastD); cutoff.setDate(cutoff.getDate() - rangeDays);
+    const filtered = pts.filter(p => new Date(p.date) >= cutoff);
+    if (filtered.length >= 2) chartPts = filtered;
+  }
+  const firstPt = chartPts[0], lastPt = chartPts[chartPts.length - 1];
+  const diff = round2(lastPt.total - firstPt.total);
+  const diffPct = firstPt.total > 0 ? (Math.round((diff / firstPt.total) * 10000) / 100).toFixed(2) : '0.00';
+  const sign = diff >= 0 ? '+' : '-';
+  const W = 600, H = 185, padL = 48, padR = 54, padT = 28, padB = 32;
+  const vals = chartPts.map(p => p.total);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const spanV = (maxV - minV) || 1;
+  const stepX = chartPts.length > 1 ? (W - padL - padR) / (chartPts.length - 1) : 0;
+  const coords = chartPts.map((p, i) => ({
+    x: round2(padL + i * stepX),
+    y: round2(padT + (1 - (p.total - minV) / spanV) * (H - padT - padB)),
+    pt: p
+  }));
+  const poly = coords.map(c => c.x + ',' + c.y).join(' ');
+  const hasLive = chartPts.some(p => p.isLive);
+  const noteTxt = (S.trendRange && S.trendRange !== 'all' ? 'Showing the last ' + ({'1W':'week','1M':'month','1Y':'year'})[S.trendRange] + ' (' + chartPts.length + ' of ' + pts.length + ' points). ' : '')
+    + (hasLive
+    ? '7 recorded points (30 Nov - 9 Dec 2026) plus today\'s live value. Missing dates have no data and are not shown.'
+    : '7 recorded points (30 Nov - 9 Dec 2026). Missing dates have no data and are not shown.');
+  const svgHtml = '<div class="pt-svg-wrap"><svg class="pt-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">'
+    + '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="var(--line)" stroke-width="1"/>'
+    + '<polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="' + poly + '"/>'
+    + coords.map(c => {
+        const dt = shortDate(c.pt.date) + (c.pt.isLive ? ' (Live)' : '');
+        const col = c.pt.isLive ? 'var(--amber)' : 'var(--teal)';
+        return '<circle cx="' + c.x + '" cy="' + c.y + '" r="4.5" fill="' + col + '" stroke="#fff" stroke-width="1.5"/>'
+          + '<text x="' + c.x + '" y="' + (c.y - 9) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">' + fmt(c.pt.total) + '</text>'
+          + '<text x="' + c.x + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + esc(dt) + '</text>';
+      }).join('')
+    + '</svg></div>';
+  const tblHtml = '<div class="table-wrap"><table><tr><th>Date</th><th class="num">Shares</th><th class="num">Shanta</th><th class="num">Total</th></tr>'
+    + chartPts.slice().reverse().map(p => '<tr><td>' + esc(shortDate(p.date)) + (p.isLive ? ' <span class="badge inv">Live</span>' : '') + '</td><td class="num">' + fmt(p.shares) + '</td><td class="num">' + fmt(p.shanta) + '</td><td class="num"><b>' + fmt(p.total) + '</b></td></tr>').join('')
+    + '</table></div>';
+  const rangeBtns = '<div class="pt-ranges">' + [['all','All'],['1W','1W'],['1M','1M'],['1Y','1Y']].map(([k,label]) => '<button type="button" class="pt-range' + ((S.trendRange||'all')===k ? ' on' : '') + '" onclick="setTrendRange(\'' + k + '\')">' + label + '</button>').join('') + '</div>';
+  $('#portfolioTrend').innerHTML =
+    rangeBtns
+    + '<div class="pt-head"><span class="note" style="margin:0">' + esc(shortDate(firstPt.date)) + ' to ' + esc(shortDate(lastPt.date)) + '</span>'
+    + '<span class="pt-change ' + (diff >= 0 ? 'up' : 'dn') + '">' + sign + fmt(Math.abs(diff)) + ' BDT (' + sign + Math.abs(Number(diffPct)).toFixed(2) + '%)</span></div>'
+    + svgHtml
+    + '<div class="pt-note">' + esc(noteTxt) + '</div>'
+    + tblHtml;
   const sipDay = Number(settingsGet('sip_day','15'))||15, sipAmt = Number(settingsGet('sip_amount','2000'))||2000, sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
   let up = C.upcomingDivs.map(d=>'<div class="pill tap" data-co="'+esc(d.company)+'" onclick="openDividendModal(this.dataset.co)"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
   up += '<div class="pill tap" onclick="openSipModal()"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
   if(C.upcomingDivs.length) up = '<div class="pill tap" onclick="openDividendModal()"><span>Total dividends coming</span><b>'+fmt(C.upcomingDivs.reduce((a,d)=>a+Number(d.amount||0),0))+'</b></div>' + up;
   $('#comingUp').innerHTML = up;
 }
+/* Masum (11 Dec 2026): Portfolio Value Trend range filter (All / 1W / 1M / 1Y).
+   Re-renders the Invest tab with the selected range. */
+function setTrendRange(r){
+  S.trendRange = r;
+  renderInvestTab(compute());
+}
 function renderLoans(C){
-  const docFor = name => { const rows=S.loans.filter(l=>l.person===name&&l.doc_url).sort((a,b)=>String(b.date).localeCompare(String(a.date))); return rows.length?rows[0].doc_url:null; };
-  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill tap" data-person="'+esc(p.name)+'" onclick="openPersonModal(this.dataset.person)"><span>'+esc(p.name)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Photo</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">Nobody.</div>';
+  const norm = s => String(s||'').trim().toLowerCase();
+  const docFor = name => { const k=norm(name); const rows=S.loans.filter(l=>norm(l.person)===k&&docRef(l)).sort((a,b)=>String(b.date).localeCompare(String(a.date))); return rows.length?docRef(rows[0]):null; };
+  const list = arr => arr.length ? arr.map(p=>{ const doc=docFor(p.name); return '<div class="pill tap" data-person="'+esc(p.name)+'" onclick="openPersonModal(this.dataset.person)"><span>'+esc(p.name)+(doc?' <a class="doc" href="javascript:void(0)" onclick="event.stopPropagation();openReceipt(\''+esc(doc).replace(/'/g,'\\\'')+'\')">Photo</a>':'')+'</span><b>'+fmt(p.amount)+'</b></div>'; }).join('') : '<div class="empty">Nobody.</div>';
   $('#owedList').innerHTML = list(C.owedList) + (C.owedList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>':'');
   $('#oweList').innerHTML = list(C.oweList) + (C.oweList.length?'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.oweTotal)+'</b></div><div class="note">Net: '+(C.netOwe>0?'you owe '+fmt(C.netOwe):'you are owed '+fmt(Math.abs(C.netOwe)))+'</div><div class="note">Loan movements this month are tracked in the Loan section.</div>':'');
 }
@@ -850,7 +1071,7 @@ const MARKET_SNAPSHOT = {
     {label:'DSEX', value:5614.95, change:'-6.68 (-0.12%)'},
     {label:'DSES', value:1078.31, change:'+0.71 (+0.07%)'},
     {label:'DS30', value:2109.59, change:'+2.00 (+0.10%)'},
-    {label:'Turnover', value:12105.54, change:'mn, 336.95 mn shares traded'}
+    {label:'Turnover', value:12105.54, change:'336.95 mn shares traded'}
   ],
   watchlist: [
     {symbol:'BRACBANK', price:67, sessions:481, verdict:'Worth watching', halal:false, reason:'Price 0.65% below SMA20 67.44, 0.49% above SMA50 66.67, up 2.13% in 1 month. P/E 7.35, EPS rising (4.73 to 9.12). News positive.'},
@@ -939,7 +1160,7 @@ function computeTicker(C){
   const sipDay = Number(settingsGet('sip_day','15'))||15;
   const sipAmt = Number(settingsGet('sip_amount','2000'))||2000;
   const sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
-  const paidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===today.slice(0,7));
+  const paidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===today.slice(0,7) && /sip|shanta/i.test((r.category||'')+' '+(r.details||'')));
   if(!paidThisMonth){
     let sd = new Date(t.getFullYear(), t.getMonth(), sipDay);
     if(dstr(sd)<today) sd = new Date(t.getFullYear(), t.getMonth()+1, sipDay);
@@ -978,7 +1199,7 @@ function openTickerModal(){
 
 /* ================= modals ================= */
 function openModal(html){
-  $('#modalRoot').innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button>'+html+'</div></div>';
+  $('#modalRoot').innerHTML = '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg></button>'+html+'</div></div>';
 }
 function openFabMenu(){
   $('#modalRoot').innerHTML = '<div class="fabmenu-bg" onclick="if(event.target===this)closeModal()"></div><div class="fabmenu"><div class="pm-row">'
@@ -1021,11 +1242,13 @@ function openKpiModal(id, C){
   } else if(id==='rate'){
     h='<h2>Savings rate per month</h2>'+[...S.months].reverse().map(k=>{ const inc=S.income.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const ex=S.expenses.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const iv=S.investTx.filter(r=>String(r.date).slice(0,7)===k).reduce((a,r)=>a+Number(r.amount||0),0); const sv=inc-ex-iv; return '<div class="pill"><span>'+monthLabel(k)+' (income '+fmt(inc)+')</span><b>'+(inc>0?Math.round(sv/inc*1000)/10:0)+'%</b></div>'; }).join('');
   } else if(id==='cash'){
-    h='<h2>Cash in Hand</h2>'+S.accounts.filter(a=>!/city bank/i.test(a.name)).map(a=>'<div class="pill"><span>'+esc(a.name)+'</span><b>'+fmt(a.balance)+'</b></div>').join('')+'<div class="pill"><span><b>Total (daan excluded)</b></span><b>'+fmt(C.cashInHand)+'</b></div>';
+    h='<h2>Cash in Hand</h2>'+S.accounts.filter(a=>!/city bank/i.test(a.name) && !/epl|shanta/i.test(a.name)).map(a=>'<div class="pill"><span>'+esc(a.name)+'</span><b>'+fmt(a.balance)+'</b></div>').join('')+'<div class="pill"><span><b>Total (daan and broker cash excluded)</b></span><b>'+fmt(C.cashInHand)+'</b></div>';
   } else if(id==='allbal'){
-    h='<h2>All Time Balance</h2><div class="pill"><span>Total income</span><b>'+fmt(C.allInc)+'</b></div><div class="pill"><span>Total expense</span><b>'+fmt(C.allExp)+'</b></div><div class="pill"><span>Total invested</span><b>'+fmt(C.allInv)+'</b></div><div class="pill"><span><b>Balance</b></span><b>'+fmt(C.allBal)+'</b></div>';
+    h='<h2>All-Time Cash Flow</h2><div class="note">Income minus expense minus invested. This is a cash-flow remainder, not net worth: loans, Daan and opening balances are not included.</div><div class="pill"><span>Total income</span><b>'+fmt(C.allInc)+'</b></div><div class="pill"><span>Total expense</span><b>'+fmt(C.allExp)+'</b></div><div class="pill"><span>Total invested</span><b>'+fmt(C.allInv)+'</b></div><div class="pill"><span><b>Balance</b></span><b>'+fmt(C.allBal)+'</b></div>';
   } else if(id==='invval'){
-    h='<h2>Holdings Detail</h2>'+S.investments.map(s=>'<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+')</span><b>'+fmt(Number(s.shares||0)*Number(s.current_price||0))+'</b></div>').join('');
+    /* GPT Round 4: show "Price missing" instead of 0.00 when the price is
+       unknown, so a missing price is never mistaken for a worthless holding. */
+    h='<h2>Holdings Detail</h2>'+S.investments.map(s=>{ const p = (s.current_price==null||s.current_price==='') ? 'Price missing' : fmt(Number(s.shares||0)*Number(s.current_price||0)); return '<div class="pill"><span>'+esc(s.name)+' ('+fmt(s.shares)+')</span><b>'+p+'</b></div>'; }).join('');
   } else if(id==='owed'){
     h='<h2>People Who Owe You</h2>'+C.owedList.map(p=>'<div class="pill"><span>'+esc(p.name)+'</span><b>'+fmt(p.amount)+'</b></div>').join('')+'<div class="pill"><span><b>Total</b></span><b>'+fmt(C.owedTotal)+'</b></div>';
   } else if(id==='owe'){
@@ -1053,7 +1276,7 @@ function openKpiModal(id, C){
       +'<div class="pill"><span><b>Total cost</b></span><b>'+fmt(C.invCost)+'</b></div>';
   } else if(id==='invval2'){
     h='<h2>Current Value</h2><div class="note">What each holding is worth now (units x current price / NAV).</div>'
-      +S.investments.map(s=>'<div class="pill"><span>'+esc(s.name)+'</span><b>'+fmt(round2(Number(s.shares||0)*Number(s.current_price||0)))+'</b></div>').join('')
+      +S.investments.map(s=>{ const p = (s.current_price==null||s.current_price==='') ? 'Price missing' : fmt(round2(Number(s.shares||0)*Number(s.current_price||0))); return '<div class="pill"><span>'+esc(s.name)+'</span><b>'+p+'</b></div>'; }).join('')
       +'<div class="pill"><span><b>Total value</b></span><b>'+fmt(C.invVal)+'</b></div>'
       +'<div class="pill"><span>Gain / Loss</span><b>'+fmt(round2(C.invVal-C.invCost))+'</b></div>';
   } else if(id==='invgain'){
@@ -1067,10 +1290,14 @@ function openKpiModal(id, C){
       +'<div class="pill"><span>City Bank balance</span><b>'+fmt(C.cityBal)+'</b></div>'
       +'<div class="pill"><span>Monthly donation (5% of salary '+fmt(C.salary)+')</span><b>'+fmt(C.daanMonthly)+'</b></div>'
       +'<div class="pill"><span>Auto to As-Sunnah</span><b>'+fmt(C.dailyAuto)+' / day</b></div>'
-      +'<div class="pill"><span>Auto-deducted so far</span><b>'+fmt(C.daanAutoTotal)+'</b></div>'
+      /* B3 / F12 (Claude + GPT, 11 Dec 2026): the auto-daan schedule is not
+         a confirmed payment. Show scheduled, paid and pending separately. */
+      +'<div class="pill"><span>Auto-daan scheduled</span><b>'+fmt(C.daanAutoTotal)+'</b></div>'
+      +'<div class="pill"><span>Auto-daan paid (recorded)</span><b>'+fmt(C.daanAutoPaid)+'</b></div>'
+      +'<div class="pill"><span>Auto-daan still to pay</span><b>'+fmt(C.daanAutoPending)+'</b></div>'
       +'<div class="pill"><span>Balance will last about</span><b>'+C.daysCover+' days</b></div>'
       +'<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'
-      +'<div class="pill"><span>Total donated (auto + manual)</span><b>'+fmt(C.daanAutoTotal + C.daanGiven)+'</b></div>'
+      +'<div class="pill"><span>Total donated (recorded)</span><b>'+fmt(C.daanGiven)+'</b></div>'
       +'<h3>Last 5 entries</h3>'+(lastDaan.length?lastDaan.map(d=>'<div class="pill"><span>'+esc(d.date)+' · '+esc(d.type)+(d.section?' · '+esc(d.section):'')+'</span><b>'+fmt(d.amount)+'</b></div>').join(''):'<div class="empty">No daan entries yet.</div>');
   } else if(id==='dsex' || id==='dses' || id==='ds30' || id==='turn'){
     const idxMap = {dsex:0, dses:1, ds30:2, turn:3};
@@ -1131,6 +1358,12 @@ function openHoldingModal(name){
   const sym = String(s.symbol||s.name||'').toUpperCase();
   const snap = MARKET_SNAPSHOT.holdings[sym];
   const div = S.dividends.find(d=>String(d.company||'').toUpperCase()===sym);
+  // Dividend display status (Masum, 10 Dec 2026): the dividends table still says
+  // 'upcoming' for LHB, but the money already arrived (31.45 recorded 8 Dec). The
+  // modal must not show 'upcoming' for a dividend that is already recorded as
+  // Dividend income. Use the same divReceived set that hides it from the
+  // upcoming list, instead of the raw stored status.
+  const divStatus = div ? (compute().divReceived.has(sym) ? 'received' : div.status) : null;
   let h='<h2>'+esc(s.name)+'</h2>'
     +'<div class="pill"><span>Quantity</span><b>'+fmt(s.shares)+'</b></div>'
     +'<div class="pill"><span>Average cost</span><b>'+fmt(s.avg_cost)+'</b></div>'
@@ -1141,7 +1374,7 @@ function openHoldingModal(name){
   if(s.kind) h+='<div class="pill"><span>Type</span><b>'+esc(s.kind)+'</b></div>';
   if(s.note) h+='<div class="note">'+esc(s.note)+'</div>';
   if(snap) h+='<div class="note">Verdict: '+esc(snap.verdict)+' · '+(snap.halal?'Halal':'Not halal')+' · '+esc(snap.reason)+'</div>';
-  if(div) h+='<div class="pill"><span>Dividend ('+esc(div.status)+')</span><b>'+fmt(div.amount)+' on '+esc(div.payment_date)+'</b></div>';
+  if(div) h+='<div class="pill"><span>Dividend ('+esc(divStatus)+')</span><b>'+fmt(div.amount)+' on '+esc(div.payment_date)+'</b></div>';
   if(/shanta/i.test(s.name||'')){
     const sipDay=settingsGet('sip_day','15'), sipAmt=Number(settingsGet('sip_amount','2000'))||2000;
     h+='<div class="note">SIP '+fmt(sipAmt)+' Taka every month, on the '+sipDay+'th.</div>';
@@ -1149,11 +1382,13 @@ function openHoldingModal(name){
   openModal(h);
 }
 function openPersonModal(name){
-  const p = S.loanPeople.find(x=>x.name===name);
-  const rows = S.loans.filter(l=>l.person===name).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const k = String(name||'').trim().toLowerCase();
+  const norm = s => String(s||'').trim().toLowerCase();
+  const p = S.loanPeople.find(x=>norm(x.name)===k);
+  const rows = S.loans.filter(l=>norm(l.person)===k).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const b = {owedToYou:0, youOwe:0};
   if(p){ b.owedToYou=Number(p.opening_owed_to_you||0); b.youOwe=Number(p.opening_you_owe||0); }
-  S.loans.filter(l=>l.person===name).forEach(l=>{ const amt=Number(l.amount||0), t=String(l.type||'').toLowerCase();
+  rows.forEach(l=>{ const amt=Number(l.amount||0), t=String(l.type||'').toLowerCase();
     if(t==='lent') b.owedToYou=round2(b.owedToYou+amt);
     else if(t==='received back') b.owedToYou=round2(b.owedToYou-amt);
     else if(t==='borrowed') b.youOwe=round2(b.youOwe+amt);
@@ -1163,7 +1398,7 @@ function openPersonModal(name){
     +'<div class="pill"><span>They owe you</span><b>'+fmt(b.owedToYou)+'</b></div>'
     +'<div class="pill"><span>You owe them</span><b>'+fmt(b.youOwe)+'</b></div>'
     +'<h3>All movements ('+rows.length+')</h3>'
-    +(rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Amount</th></tr>'+rows.map(l=>'<tr><td>'+esc(dMon(new Date(l.date)))+'</td><td>'+esc(l.type)+(l.note?' · '+esc(l.note):'')+(l.doc_url?' <a class="doc" href="'+esc(l.doc_url)+'" target="_blank" rel="noopener">Photo</a>':'')+'</td><td class="num"><b>'+fmt(l.amount)+'</b></td></tr>').join('')+'</table></div>':'<div class="empty">No loan movements recorded.</div>');
+    +(rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Amount</th></tr>'+rows.map(l=>'<tr><td>'+esc(dMon(new Date(l.date)))+'</td><td>'+esc(l.type)+(l.note?' · '+esc(l.note):'')+(docRef(l)?' <a class="doc" href="javascript:void(0)" onclick="openReceipt(\''+esc(docRef(l)).replace(/'/g,'\\\'')+'\')">Photo</a>':'')+'</td><td class="num"><b>'+fmt(l.amount)+'</b></td></tr>').join('')+'</table></div>':'<div class="empty">No loan movements recorded.</div>');
   openModal(h);
 }
 function openDividendModal(company){
@@ -1208,7 +1443,7 @@ function openMonthModal(key){
 function openSipModal(){
   const sip = S.investments.find(x=>/shanta/i.test(x.name||'')) || {};
   const sipDay=Number(settingsGet('sip_day','15'))||15, sipAmt=Number(settingsGet('sip_amount','2000'))||2000, sipFund=settingsGet('sip_fund','Shanta Amanah Shariah Fund');
-  const paidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===monthKey(todayDhaka()));
+  const paidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===monthKey(todayDhaka()) && /sip|shanta/i.test((r.category||'')+' '+(r.details||'')));
   const t=todayDhaka();
   let next = new Date(t.getFullYear(), t.getMonth(), sipDay);
   if(dstr(next)<dstr(t)) next = new Date(t.getFullYear(), t.getMonth()+1, sipDay);
@@ -1255,8 +1490,8 @@ function openTxModal(i){
     +'<div class="pill"><span>Amount</span><b>'+sign+fmt(r.amount)+'</b></div>'
     +(r.account?'<div class="pill"><span>Account</span><b>'+esc(r.account)+'</b></div>':'')
     +(r.payment_method?'<div class="pill"><span>Payment method</span><b>'+esc(r.payment_method)+'</b></div>':'');
-  const docUrl = r.doc_url || (/^https?:\/\//.test(String(r.note||'').trim()) ? String(r.note).trim() : '');
-  if(docUrl) h+='<div class="pill"><span>Receipt photo</span><b><a class="doc" href="'+esc(docUrl)+'" target="_blank" rel="noopener">Open photo</a></b></div>';
+  const docUrl = docRef(r);
+  if(docUrl) h+='<div class="pill"><span>Receipt photo</span><b><a class="doc" href="javascript:void(0)" onclick="openReceipt(\''+esc(docUrl).replace(/'/g,'\\\'')+'\')">Open photo</a></b></div>';
   if(r.note && !/^https?:\/\//.test(String(r.note).trim())) h+='<div class="note">'+esc(r.note)+'</div>';
   openModal(h);
 }
@@ -1275,7 +1510,7 @@ function openTodayModal(){
   const exp = S.expenses.filter(r=>r.date===today);
   const ti = round2(inc.reduce((a,r)=>a+Number(r.amount||0),0));
   const te = round2(exp.reduce((a,r)=>a+Number(r.amount||0),0));
-  let h='<h2>Today\'s Expense ('+dMon(todayDhaka())+')</h2>'
+  let h='<h2>Today\'s Expense ('+dMon(new Date())+')</h2>'
     +'<span class="daan-pill">Today\'s Income<b>'+fmt(ti)+'</b></span>'
     +'<span class="daan-pill">Today\'s Expense<b>'+fmt(te)+'</b></span>'
     +'<span class="daan-pill">Today\'s Savings<b>'+fmt(round2(ti-te))+'</b></span>';
@@ -1343,14 +1578,53 @@ function onEntryImagePicked(input){
     if(prev) prev.innerHTML = '<img src="'+url+'" style="max-width:100%;border-radius:10px;margin-top:8px" alt="receipt preview"><div class="note">Size: '+Math.round(blob.size/1024)+' KB (was '+Math.round(f.size/1024)+' KB). Check that the text is still clear.</div>';
   }).catch(()=>{ entryImage = f; if(prev) prev.innerHTML = '<div class="note">Image ready to upload.</div>'; });
 }
+/* B9 (Claude, 11 Dec 2026): receipts are now PRIVATE. The bucket is not
+   public anymore, so a stored public URL would stop working and anyone
+   with the link could open it. Store only the storage PATH (not a public
+   URL). Viewing goes through openReceipt(), which creates a short-lived
+   signed URL (1 hour) for the logged-in user only. Old entries that still
+   hold a full public URL keep working: receiptPath() extracts the path
+   from them. */
 async function uploadEntryImage(){
   if(!entryImage) return null;
   const ext = (entryImage.name||'receipt.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
   const path = Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
   const { error } = await sb.storage.from(RECEIPTS_BUCKET).upload(path, entryImage, {contentType: entryImage.type||'image/jpeg', upsert:false});
   if(error) throw error;
-  const { data } = sb.storage.from(RECEIPTS_BUCKET).getPublicUrl(path);
-  return data.publicUrl;
+  return path;
+}
+/* Extract the storage path from a stored value: either a raw path
+   ("1702345678-abc.jpg") or an old full public URL
+   ("https://<project>.supabase.co/storage/v1/object/public/receipts/<path>"). */
+function receiptPath(stored){
+  const s = String(stored||'').trim();
+  if(!s) return '';
+  const m = s.match(/\/receipts\/(.+)$/);
+  if(m) return decodeURIComponent(m[1]);
+  if(/^https?:\/\//i.test(s)) return '';
+  return s;
+}
+/* GPT Round 4 (11 Dec 2026): the B9 fix stored raw storage paths, but the
+   render sites still required an http(s) URL, so new receipt photos never
+   showed. docRef() accepts either a full http(s) URL (old entries, external
+   links) or a safe relative storage path (new uploads). */
+function docRef(r){
+  const d = String((r && r.doc_url) || '').trim();
+  if(d && (/^https?:\/\//i.test(d) || (/^[a-zA-Z0-9._\-\/]+$/.test(d) && !d.includes('..')))) return d;
+  const n = String((r && r.note) || '').trim();
+  return /^https?:\/\//i.test(n) ? n : '';
+}
+async function openReceipt(stored){
+  const s = String(stored||'').trim();
+  const path = receiptPath(s);
+  if(path){
+    const { data, error } = await sb.storage.from(RECEIPTS_BUCKET).createSignedUrl(path, 3600);
+    if(error || !data || !data.signedUrl){ toast('Could not open the receipt: '+(error?error.message:'unknown error')); return; }
+    window.open(data.signedUrl, '_blank', 'noopener');
+    return;
+  }
+  if(/^https?:\/\//i.test(s)){ window.open(s, '_blank', 'noopener'); return; }
+  toast('Receipt link is not available.');
 }
 function openEntryMenu(){
   openFabMenu();
@@ -1404,8 +1678,11 @@ function renderEntryForm(){
       +'<label>Document link (if any)</label><input id="f_doc" placeholder="https://...">';
   } else if(entryType==='daan'){
     h = '<label>Date</label><input type="date" id="f_date" value="'+today+'">'
-      +'<label>Type</label><select id="f_type"><option value="deposit">Deposit</option><option value="donation">Donation</option><option value="fee">Fee</option></select>'
-      +'<label>Source (account)</label><select disabled><option>City Bank (Donation Fund)</option></select>'
+      +'<label>Type</label><select id="f_type" onchange="document.getElementById(\'f_from_row\').style.display = this.value===\'deposit\' ? \'\' : \'none\'"><option value="deposit">Deposit</option><option value="donation">Donation</option><option value="fee">Fee</option></select>'
+      /* B2 (Claude, 11 Dec 2026): a Deposit must come FROM a real account.
+         Before, a deposit credited City Bank without debiting anything, so
+         the same money counted twice when also recorded as a Transfer. */
+      +'<div id="f_from_row"><label>From account (where the money comes from) *</label><select id="f_account" required>'+optSrc(ACCT_NAMES().filter(n=>n!=='City Bank'))+'</select></div>'
       +'<label>Amount</label><input id="f_amount" type="number" step="0.01" min="0" placeholder="0.00">'
       +'<label>Section</label><input id="f_details" placeholder="e.g. As-Sunnah / Skill Development">'
       +'<label>Note</label><input id="f_note">';
@@ -1414,13 +1691,11 @@ function renderEntryForm(){
   h += '<button class="btn-primary" type="submit">Save Entry</button>';
   form.innerHTML = h;
 }
-async function updateAccount(name, delta){
-  const a = S.accounts.find(x=>x.name===name);
-  if(!a) throw new Error('Account not found: '+name);
-  const nb = round2(Number(a.balance||0)+delta);
-  const { error } = await sb.from('accounts').update({balance:nb, updated_at:new Date().toISOString()}).eq('id', a.id);
-  if(error) throw error;
-  a.balance = nb;
+function syncLocalAccountBalance(name, newBalance){
+  const a = S.accounts.find(x => x.name === name);
+  if(a && newBalance != null){
+    a.balance = round2(newBalance);
+  }
 }
 async function submitEntry(e){
   e.preventDefault();
@@ -1428,66 +1703,141 @@ async function submitEntry(e){
   btn.disabled = true;
   try{
     const date = $('#f_date').value;
-    const amount = Number($('#f_amount').value);
-    if(!date || !(amount>0)){ toast('Please check the date and amount.'); btn.disabled=false; return; }
+    const amount = round2(Number($('#f_amount').value));
+    if(!date || !(amount > 0)){ toast('Please check the date and amount.'); btn.disabled = false; return; }
+
     let imgUrl = null;
     if(entryImage){
       try{ imgUrl = await uploadEntryImage(); }
-      catch(err){ toast('Photo upload failed: '+err.message+'. Entry is saving without a photo.'); }
+      catch(err){ toast('Photo upload failed: ' + err.message + '. Entry is saving without a photo.'); }
     }
-    if(entryType==='expense'){
-      const category=$('#f_category').value, details=$('#f_details').value.trim(), method=$('#f_method').value, account=$('#f_account').value;
-      if(!account){ toast('Please choose a source (account).'); btn.disabled=false; return; }
-      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled=false; return; }
-      const one = $('#f_onetime').checked, doc=imgUrl||($('#f_doc').value.trim()||null);
-      const { error } = await sb.from('expenses').insert({date, category, details, amount, payment_method:method, account, is_one_time:one, doc_url:doc});
+
+    if(entryType === 'expense'){
+      const category = $('#f_category').value;
+      const details = $('#f_details').value.trim();
+      const method = $('#f_method').value;
+      const account = $('#f_account').value;
+      if(!account){ toast('Please choose a source (account).'); btn.disabled = false; return; }
+      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled = false; return; }
+      const one = $('#f_onetime').checked;
+      const doc = imgUrl || ($('#f_doc').value.trim() || null);
+
+      const { data, error } = await sb.rpc('add_expense', {
+        p_date: date,
+        p_category: category,
+        p_details: details,
+        p_amount: amount,
+        p_payment_method: method,
+        p_account: account,
+        p_is_one_time: one,
+        p_doc_url: doc
+      });
       if(error) throw error;
-      await updateAccount(account, -amount);
-    } else if(entryType==='income'){
-      const category=$('#f_category').value.trim(), details=$('#f_details').value.trim(), account=$('#f_account').value;
-      if(!account){ toast('Please choose a source (account).'); btn.disabled=false; return; }
-      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled=false; return; }
-      const { error } = await sb.from('income').insert({date, category, details, amount, account, note: imgUrl});
+      if(data) syncLocalAccountBalance(account, data.new_balance);
+
+    } else if(entryType === 'income'){
+      const category = $('#f_category').value.trim();
+      const details = $('#f_details').value.trim();
+      const account = $('#f_account').value;
+      if(!account){ toast('Please choose a source (account).'); btn.disabled = false; return; }
+      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled = false; return; }
+
+      const { data, error } = await sb.rpc('add_income', {
+        p_date: date,
+        p_category: category,
+        p_details: details,
+        p_amount: amount,
+        p_payment_method: '',
+        p_account: account,
+        p_note: imgUrl || ''
+      });
       if(error) throw error;
-      await updateAccount(account, amount);
-    } else if(entryType==='transfer'){
-      const from=$('#f_from').value, to=$('#f_to').value, note0=$('#f_details').value.trim();
-      const note = imgUrl ? (note0 ? note0+' '+imgUrl : imgUrl) : note0;
-      if(!from || !to){ toast('Please choose both the from and to accounts.'); btn.disabled=false; return; }
-      if(!acctExists(from) || !acctExists(to)){ toast('Account not found.'); btn.disabled=false; return; }
-      if(from===to){ toast('The two accounts must be different.'); btn.disabled=false; return; }
-      const { error } = await sb.from('transfers').insert({date, from_account:from, to_account:to, amount, note});
+      if(data) syncLocalAccountBalance(account, data.new_balance);
+
+    } else if(entryType === 'transfer'){
+      const from = $('#f_from').value;
+      const to = $('#f_to').value;
+      const note0 = $('#f_details').value.trim();
+      const note = imgUrl ? (note0 ? note0 + ' ' + imgUrl : imgUrl) : note0;
+      if(!from || !to){ toast('Please choose both the from and to accounts.'); btn.disabled = false; return; }
+      if(!acctExists(from) || !acctExists(to)){ toast('Account not found.'); btn.disabled = false; return; }
+      if(from === to){ toast('The two accounts must be different.'); btn.disabled = false; return; }
+
+      const { data, error } = await sb.rpc('add_transfer', {
+        p_date: date,
+        p_from_account: from,
+        p_to_account: to,
+        p_amount: amount,
+        p_details: note
+      });
       if(error) throw error;
-      await updateAccount(from, -amount);
-      await updateAccount(to, amount);
-    } else if(entryType==='loan'){
-      const type=$('#f_type').value, person=$('#f_person').value.trim(), account=$('#f_account').value, note=$('#f_details').value.trim(), doc=imgUrl||($('#f_doc').value.trim()||null);
-      if(!person){ toast('Please enter the person\'s name.'); btn.disabled=false; return; }
-      if(!account){ toast('Please choose a source (account).'); btn.disabled=false; return; }
-      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled=false; return; }
-      const { error } = await sb.from('loans').insert({date, type, person, amount, account, note, doc_url:doc});
-      if(error) throw error;
-      if(!S.loanPeople.some(p=>p.name===person)){
-        await sb.from('loan_people').insert({name:person, opening_owed_to_you:0, opening_you_owe:0});
+      if(data){
+        syncLocalAccountBalance(from, data.from_balance);
+        syncLocalAccountBalance(to, data.to_balance);
       }
-      const lt = String(type).toLowerCase();
-      const delta = (lt==='lent'||lt==='repayment') ? -amount : amount;
-      await updateAccount(account, delta);
-    } else if(entryType==='daan'){
-      const type=$('#f_type').value, section=$('#f_details').value.trim(), note0=$('#f_note').value.trim();
-      const note = imgUrl ? (note0 ? note0+' '+imgUrl : imgUrl) : note0;
-      if(!acctExists('City Bank')){ toast('City Bank account not found, so the donation cannot be saved.'); btn.disabled=false; return; }
-      const { error } = await sb.from('daan_fund').insert({date, type, amount, section, note});
+
+    } else if(entryType === 'loan'){
+      const type = $('#f_type').value;
+      const person = $('#f_person').value.trim();
+      const account = $('#f_account').value;
+      const note = $('#f_details').value.trim();
+      const doc = imgUrl || ($('#f_doc').value.trim() || null);
+      if(!person){ toast('Please enter the person\'s name.'); btn.disabled = false; return; }
+      if(!account){ toast('Please choose a source (account).'); btn.disabled = false; return; }
+      if(!acctExists(account)){ toast('This account was not found.'); btn.disabled = false; return; }
+
+      const { data, error } = await sb.rpc('add_loan', {
+        p_date: date,
+        p_person: person,
+        p_type: type,
+        p_amount: amount,
+        p_account: account,
+        p_note: note,
+        p_doc_url: doc
+      });
       if(error) throw error;
-      const delta = type==='deposit' ? amount : -amount;
-      await updateAccount('City Bank', delta);
+      if(data) syncLocalAccountBalance(account, data.new_balance);
+
+    } else if(entryType === 'daan'){
+      const type = $('#f_type').value;
+      const section = $('#f_details').value.trim();
+      const note0 = $('#f_note').value.trim();
+      const note = imgUrl ? (note0 ? note0 + ' ' + imgUrl : imgUrl) : note0;
+      if(!acctExists('City Bank')){ toast('City Bank account not found, so the donation cannot be saved.'); btn.disabled = false; return; }
+      /* B2 (Claude, 11 Dec 2026): a Deposit debits the chosen source
+         account and credits City Bank. Donations and fees only touch
+         City Bank. */
+      const fromAcct = type === 'deposit' ? $('#f_account').value : null;
+      if(type === 'deposit' && (!fromAcct || !acctExists(fromAcct))){ toast('Please choose the account the deposit comes from.'); btn.disabled = false; return; }
+
+      const { data, error } = await sb.rpc('add_daan', {
+        p_date: date,
+        p_type: type,
+        p_amount: amount,
+        p_section: section,
+        p_note: note,
+        p_from_account: fromAcct
+      });
+      if(error) throw error;
+      if(data){
+        syncLocalAccountBalance('City Bank', data.new_balance);
+        /* GPT Round 4: the RPC also returns the source balance, so sync it
+           locally instead of relying only on the final loadAll(). */
+        if(data.from_account && data.from_balance != null) syncLocalAccountBalance(data.from_account, data.from_balance);
+      }
     }
+
     toast('Entry saved.');
     entryImage = null;
     closeModal();
-    await loadAll();
-  }catch(err){ toast('Failed: '+err.message); }
-  btn.disabled=false;
+    /* B1/F03 (Claude, 11 Dec 2026): the entry is already saved at this
+       point. If the refresh fails, say so, but do NOT report the save
+       itself as failed. */
+    try{ await loadAll(); }catch(e){ toast('Entry saved, but the screen could not refresh: '+e.message); }
+  }catch(err){
+    toast('Failed: ' + err.message);
+  }
+  btn.disabled = false;
 }
 
 /* ================= settings modals ================= */
@@ -1497,16 +1847,54 @@ function openBudgetSettings(){
   }).join('');
   openModal('<h2>Budget Settings</h2><div class="note">If the switch is on, that category counts as a once-a-month expense: no pace warning, but it still counts in the budget. You can change the budget amount here.</div>'+rows+'<h3>Add a new category</h3><label>Name</label><input id="newCatName" placeholder="e.g. Gifts & Donations"><label>Monthly budget</label><input id="newCatBudget" type="number" min="0" value="0"><button class="btn-primary" onclick="saveBudgetSettings()">Save</button>');
 }
+// Salary & Daan (Masum, 10 Dec 2026): the monthly Daan is 5% of salary.
+// When the salary is changed here, the monthly Daan target updates automatically.
+function updateSalaryDaanPreview(){
+  const inp = $('#salaryInput');
+  const prev = $('#salaryDaanPreview');
+  if(!inp || !prev) return;
+  const sal = round2(Number(inp.value)||0);
+  prev.textContent = sal>0 ? 'Monthly Daan (5% of salary): '+fmt(round2(sal*0.05))+' Taka.' : 'Enter your monthly salary to see the Daan amount.';
+}
+async function saveSalary(){
+  const btn = $('#saveSalaryBtn');
+  if(btn) btn.disabled = true;
+  const inp = $('#salaryInput');
+  const sal = round2(Number(inp && inp.value)||0);
+  if(!(sal>0)){ toast('Please enter a valid salary amount.'); if(btn) btn.disabled = false; return; }
+  const { error } = await sb.from('settings').upsert({key:'salary', value:String(sal)}, {onConflict:'key'});
+  if(btn) btn.disabled = false;
+  if(error){ toast('Failed to save salary: '+error.message); return; }
+  S.settings['salary'] = String(sal);
+  toast('Salary saved. Monthly Daan is now '+fmt(round2(sal*0.05))+' Taka.');
+  closeModal();
+  await loadAll();
+}
 async function saveBudgetSettings(){
+  // Gemini audit 2.3: snapshot the budget in effect NOW for every past month
+  // (before the current month), so a budget change cannot retroactively
+  // rewrite a past month's carry-over. The current month keeps using the live
+  // budgetTotal. Only months without a snapshot are written.
+  try{
+    let hist = {};
+    try{ hist = JSON.parse(settingsGet('budget_history','{}')||'{}'); }catch(e){ hist = {}; }
+    const curKey = monthKey(todayDhaka());
+    const curTotal = round2(S.categories.filter(c=>c.kind!=='income').reduce((a,c)=>a+Number(c.monthly_budget||0),0));
+    let changed = false;
+    S.months.filter(k=>k!==curKey).forEach(k=>{ if(!(k in hist)){ hist[k]=curTotal; changed=true; } });
+    if(changed) await sb.from('settings').upsert({key:'budget_history', value:JSON.stringify(hist)}, {onConflict:'key'});
+  }catch(e){ console.error('budget_history snapshot failed', e); }
   const ups=[];
   $$('#modalRoot [data-fixed]').forEach(t=>{ ups.push(sb.from('categories').update({is_fixed:t.checked}).eq('id', t.dataset.fixed)); });
-  $$('#modalRoot [data-budget]').forEach(inp=>{ const v=Number(inp.value)||0; ups.push(sb.from('categories').update({monthly_budget:v}).eq('id', inp.dataset.budget)); });
+  $$('#modalRoot [data-budget]').forEach(inp=>{ const v=Math.max(0, Number(inp.value)||0); ups.push(sb.from('categories').update({monthly_budget:v}).eq('id', inp.dataset.budget)); });
   const newName = ($('#newCatName')||{}).value ? $('#newCatName').value.trim() : '';
   if(newName){
-    const nb = Number(($('#newCatBudget')||{}).value)||0;
+    const nb = Math.max(0, Number(($('#newCatBudget')||{}).value)||0);
     ups.push(sb.from('categories').insert({name:newName, monthly_budget:nb, is_fixed:false, kind:'expense', sort_order:99}));
   }
-  await Promise.all(ups);
+  const results = await Promise.all(ups);
+  const failed = results.find(r=>r && r.error);
+  if(failed){ toast('Failed to save: '+failed.error.message); return; }
   closeModal(); toast('Budget settings saved.'); await loadAll();
 }
 /* ================= app settings (report / backup / about) ================= */
@@ -1519,7 +1907,12 @@ function downloadFile(name, content, type){
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function csvCell(v){
-  const s = String(v==null?'':v);
+  let s = String(v==null?'':v);
+  /* B13 (Claude, 11 Dec 2026): neutralise CSV formula injection. A cell
+     starting with =, +, - or @ can run as a formula when opened in Excel.
+     GPT Round 4: also guard tab and carriage-return, which can hide a
+     formula prefix after trimming. */
+  if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
 }
 function downloadMonthReport(){
@@ -1561,6 +1954,10 @@ function downloadMonthReport(){
   toast('Downloading report.');
 }
 function exportAllData(){
+  /* B1/F03 (Claude + GPT, 11 Dec 2026): never export from a failed or
+     partial load. A backup made from empty tables could wipe real data
+     on restore. */
+  if(!S.loaded){ toast('Data has not finished loading yet. Please wait and try again.'); return; }
   const data = {
     app: "Masum Personal Finance",
     version: 1,
@@ -1570,10 +1967,49 @@ function exportAllData(){
     income: S.income, invest_tx: S.investTx, transfers: S.transfers,
     loans: S.loans, loan_people: S.loanPeople, daan_fund: S.daan,
     investments: S.investments, dividends: S.dividends, notes: S.notes,
-    special_days: S.specialDays, market_analysis: S.market, settings: S.settings
+    special_days: S.specialDays, market_analysis: S.market,
+    /* B4 (GPT, 11 Dec 2026): share_prices and market_history are part of
+       a full backup now. */
+    share_prices: S.sharePrices, market_history: S.marketHistory, settings: S.settings
   };
   downloadFile('finance-backup-'+dstr(todayDhaka())+'.json', JSON.stringify(data, null, 2), 'application/json');
   toast('Downloading backup.');
+}
+// Validate a backup file completely before importBackupFile deletes anything.
+// Returns an error string, or null when the backup looks safe to restore.
+function validateBackup(data, tables){
+  if(data.version !== undefined && data.version !== 1) return 'unsupported backup version '+data.version;
+  const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+  const isNum = n => typeof n==='number' && isFinite(n);
+  for(const t of tables){
+    if(!Array.isArray(data[t])) continue;
+    for(let i=0;i<data[t].length;i++){
+      const r = data[t][i];
+      if(!r || typeof r!=='object' || Array.isArray(r)) return t+' row '+(i+1)+' is not an object';
+      if(typeof r.id!=='string' || !r.id) return t+' row '+(i+1)+' has no id';
+      if(t==='accounts' && (typeof r.name!=='string' || !r.name || !isNum(Number(r.balance)))) return t+' row '+(i+1)+' needs a name and a numeric balance';
+      if((t==='expenses'||t==='income') && (!isDate(r.date) || !isNum(Number(r.amount)) || Number(r.amount)<=0 || typeof r.account!=='string' || !r.account)) return t+' row '+(i+1)+' needs a valid date, a positive amount and an account';
+      if(t==='expenses' && (typeof r.category!=='string' || !r.category)) return t+' row '+(i+1)+' needs a category';
+      if(t==='transfers' && (!isDate(r.date) || !isNum(Number(r.amount)) || Number(r.amount)<=0 || !r.from_account || !r.to_account || r.from_account===r.to_account)) return t+' row '+(i+1)+' needs a valid date, a positive amount and two different accounts';
+      if(t==='loans' && (!isDate(r.date) || !isNum(Number(r.amount)) || Number(r.amount)<=0 || typeof r.person!=='string' || !r.person || typeof r.type!=='string' || !['Lent','Received Back','Borrowed','Repayment'].includes(r.type))) return t+' row '+(i+1)+' needs a valid date, a positive amount, a person and a valid loan type';
+      if(t==='daan_fund' && (!isDate(r.date) || !isNum(Number(r.amount)) || Number(r.amount)<=0 || !['deposit','donation','fee'].includes(r.type))) return t+' row '+(i+1)+' needs a valid date, a positive amount and a valid daan type';
+      /* F07 (GPT, 11 Dec 2026): the schema allows a NULL symbol, avg_cost
+         and current_price for an investment, but the old validator rejected
+         any row without them. Align the validator with the schema. */
+      if(t==='investments' && (typeof r.name!=='string' || !r.name || r.shares==null || !isNum(Number(r.shares)) || (r.avg_cost!=null && !isNum(Number(r.avg_cost))) || (r.current_price!=null && !isNum(Number(r.current_price))) || (r.symbol!=null && typeof r.symbol!=='string'))) return t+' row '+(i+1)+' has invalid investment data';
+      if(t==='invest_tx' && (!isDate(r.date) || !isNum(Number(r.amount)) || Number(r.amount)<=0 || typeof r.category!=='string' || !r.category)) return t+' row '+(i+1)+' needs a valid date, positive amount and category';
+      if(t==='loan_people' && (typeof r.name!=='string' || !r.name)) return t+' row '+(i+1)+' needs a name';
+      if(t==='categories' && (typeof r.name!=='string' || !r.name)) return t+' row '+(i+1)+' needs a name';
+      if(t==='notes' && (typeof r.title!=='string' || !r.title)) return t+' row '+(i+1)+' needs a title';
+      if(t==='special_days' && (!isDate(r.date) || typeof r.title!=='string' || !r.title)) return t+' row '+(i+1)+' needs a valid date and a title';
+      if(t==='dividends' && (typeof r.company!=='string' || !r.company || !isNum(Number(r.amount)) || Number(r.amount)<=0 || !['upcoming','received'].includes(r.status))) return t+' row '+(i+1)+' needs a company, a positive amount and a valid status';
+      if(t==='market_analysis' && (typeof r.symbol!=='string' || !r.symbol)) return t+' row '+(i+1)+' needs a symbol';
+      /* B4 (GPT, 11 Dec 2026): validate the two tables added to the backup. */
+      if(t==='share_prices' && (!isDate(r.date) || typeof r.symbol!=='string' || !r.symbol || !isNum(Number(r.price)))) return t+' row '+(i+1)+' needs a valid date, a symbol and a price';
+      if(t==='market_history' && (!isDate(r.date) || typeof r.symbol!=='string' || !r.symbol)) return t+' row '+(i+1)+' needs a valid date and a symbol';
+    }
+  }
+  return null;
 }
 async function importBackupFile(input){
   const f = input.files && input.files[0];
@@ -1581,27 +2017,33 @@ async function importBackupFile(input){
   let data;
   try{ data = JSON.parse(await f.text()); }
   catch(e){ toast('Could not read the file. Please choose a JSON backup file.'); input.value=''; return; }
-  const tables = ['accounts','categories','expenses','income','invest_tx','transfers','loans','loan_people','daan_fund','investments','dividends','notes','special_days','market_analysis'];
+  /* B4 / F04 (Claude + GPT, 11 Dec 2026): the backup now includes
+     share_prices and market_history too (they were missing before, so a
+     "full" backup was not actually full). */
+  const tables = ['accounts','categories','expenses','income','invest_tx','transfers','loans','loan_people','daan_fund','investments','dividends','notes','special_days','market_analysis','share_prices','market_history'];
   const ok = data && typeof data==='object' && tables.some(t=>Array.isArray(data[t]));
   if(!ok){ toast('This does not look like a valid backup file.'); input.value=''; return; }
+  // Gemini audit 1.3: validate the WHOLE backup before deleting anything. The
+  // old code deleted table-by-table and inserted after, so a bad row halfway
+  // through left earlier tables wiped and later tables untouched. Refuse a
+  // malformed backup up front instead of destroying live data mid-restore.
+  const bad = validateBackup(data, tables);
+  if(bad){ toast('Backup is not safe to restore: '+bad); input.value=''; return; }
+  /* B4 (Claude, 11 Dec 2026): empty-core-table guard. A backup whose
+     accounts or categories list is empty would wipe the live data to
+     nothing. Refuse it. */
+  if(Array.isArray(data.accounts) && data.accounts.length===0){ toast('Backup is not safe to restore: it has no accounts.'); input.value=''; return; }
+  if(Array.isArray(data.categories) && data.categories.length===0){ toast('Backup is not safe to restore: it has no categories.'); input.value=''; return; }
   const counts = tables.filter(t=>Array.isArray(data[t])).map(t=>t+': '+data[t].length).join(', ');
   if(!confirm('Restore data from backup? All current data will be deleted and replaced with the backup data.\n\n'+counts)){ input.value=''; return; }
   try{
-    for(const t of tables){
-      if(!Array.isArray(data[t])) continue;
-      const rows = data[t].map(r=>{ const c={...r}; delete c.created_at; delete c.updated_at; return c; });
-      const del = await sb.from(t).delete().neq('id','00000000-0000-0000-0000-000000000000');
-      if(del.error) throw new Error(t+' failed to delete: '+del.error.message);
-      if(rows.length){
-        const ins = await sb.from(t).insert(rows);
-        if(ins.error) throw new Error(t+' failed to write: '+ins.error.message);
-      }
-    }
-    if(data.settings && typeof data.settings==='object'){
-      for(const [k,v] of Object.entries(data.settings)){
-        await sb.from('settings').upsert({key:k, value:String(v)}, {onConflict:'key'});
-      }
-    }
+    /* B4 / F04 / Gemini Fix 4 (11 Dec 2026): ONE atomic server call. The
+       restore_backup RPC deletes and re-inserts every table inside a
+       single database transaction, and fully replaces settings. If any
+       step fails, nothing is changed. The old code deleted table by
+       table from the browser and could leave the database half-wiped. */
+    const { data: res, error } = await sb.rpc('restore_backup', { p_backup: data });
+    if(error) throw error;
     toast('Backup restored.');
     closeModal();
     await loadAll();
@@ -1616,6 +2058,11 @@ function openSettings(){
     +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="downloadMonthReport()">Download monthly report (CSV) - '+esc(monthLabel(S.selectedMonth))+'</button>'
     +'<h3>Budget</h3>'
     +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="openBudgetSettings()">Budget Settings</button>'
+    +'<h3>Salary & Daan</h3>'
+    +'<label>Monthly salary (Taka)</label><input id="salaryInput" type="number" min="0" step="1" value="'+esc(String(Number(settingsGet('salary','28000'))||28000))+'" oninput="updateSalaryDaanPreview()">'
+    +'<div class="note" id="salaryDaanPreview"></div>'
+    +'<button class="btn-primary" id="saveSalaryBtn" style="width:100%;margin-bottom:8px" onclick="saveSalary()">Save salary</button>'
+    +'<div class="note">The monthly Daan is 5% of your salary. When you change the salary here, the monthly Daan target updates automatically.</div>'
     +'<h3>Data Backup</h3>'
     +'<button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="exportAllData()">Export all data (JSON)</button>'
     +'<label>Restore from a backup file</label><input type="file" id="importFile" accept=".json,application/json" onchange="importBackupFile(this)">'
@@ -1625,8 +2072,10 @@ function openSettings(){
     +'<button class="btn-ghost" style="width:100%;margin-bottom:8px" onclick="doLogout()">Log Out</button>'
     +'<h3>About the App</h3>'
     +'<div class="note">Masum\'s Personal Finance • Version 1.0<br>Logged in as: '+esc(ADMIN_EMAIL)+'<br>Data is stored in Supabase and loads live.</div>');
+  updateSalaryDaanPreview();
 }
 function openNotes(){
+  editingNoteId = null;
   const q = ($('#noteSearch')?$('#noteSearch').value:'').toLowerCase();
   const list = S.notes.filter(n=>!q || (n.title+' '+n.body).toLowerCase().includes(q));
   openModal('<h2>Important Notes</h2><input id="noteSearch" placeholder="Search..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
@@ -1637,17 +2086,27 @@ function openNotes(){
   const ns = $('#noteSearch');
   if(ns && q){ ns.focus(); try{ ns.setSelectionRange(ns.value.length, ns.value.length); }catch(e){} }
 }
+let editingNoteId = null;
 async function editNote(id){
   const n = S.notes.find(x=>x.id===id); if(!n) return;
+  editingNoteId = id;
   $('#noteTitle').value=n.title; $('#noteBody').value=n.body;
   $('#noteTitle').scrollIntoView();
 }
 async function saveNote(){
   const title=$('#noteTitle').value.trim(), body=$('#noteBody').value.trim();
   if(!title){ toast('Enter a title.'); return; }
-  const ex = S.notes.find(n=>n.title===title);
-  if(ex) await sb.from('notes').update({body, updated_at:new Date().toISOString()}).eq('id', ex.id);
-  else await sb.from('notes').insert({title, body});
+  let err = null;
+  if(editingNoteId){
+    const r = await sb.from('notes').update({title, body, updated_at:new Date().toISOString()}).eq('id', editingNoteId);
+    err = r.error;
+    editingNoteId = null;
+  } else {
+    const ex = S.notes.find(n=>n.title===title);
+    if(ex){ const r = await sb.from('notes').update({body, updated_at:new Date().toISOString()}).eq('id', ex.id); err = r.error; }
+    else { const r = await sb.from('notes').insert({title, body}); err = r.error; }
+  }
+  if(err){ toast('Failed to save note: '+err.message); return; }
   toast('Note saved.'); await loadAll(); openNotes();
 }
 function openProfile(){
@@ -1665,7 +2124,8 @@ function openProfile(){
 async function saveProfile(){
   const vals = { profile_name:$('#pf_name').value.trim(), profile_dob:$('#pf_dob').value, profile_phone:$('#pf_phone').value.trim(), profile_email:$('#pf_email').value.trim() };
   for(const [k,v] of Object.entries(vals)){
-    await sb.from('settings').upsert({key:k, value:v}, {onConflict:'key'});
+    const { error } = await sb.from('settings').upsert({key:k, value:v}, {onConflict:'key'});
+    if(error){ toast('Failed to save profile: '+error.message); return; }
   }
   toast('Profile saved.'); closeModal(); await loadAll();
 }
@@ -1690,7 +2150,6 @@ function switchTab(name){
 function init(){
   if(!initSb()) return;
   $('#loginBtn').onclick = doLogin;
-  $('#signupBtn').onclick = doSignup;
   $('#loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
   $('#refreshBtn').onclick = ()=>doRefresh();
   $('#monthSel').onchange = e=>{ S.selectedMonth=e.target.value; renderAll(); };
@@ -1703,6 +2162,10 @@ function init(){
   document.addEventListener('touchstart', e=>{ ptrLastY = e.touches[0].clientY; }, {passive:true});
   document.addEventListener('touchmove', e=>{
     const y = e.touches[0].clientY;
+    // Gemini audit 3.3: do not block scrolling inside a modal. When a modal is
+    // open the background page is at scrollY 0, so a downward drag inside the
+    // modal would wrongly lock the modal's own scroll.
+    if(e.target && e.target.closest && e.target.closest('.modal-bg')){ ptrLastY = y; return; }
     if(window.scrollY <= 0 && y > ptrLastY){ e.preventDefault(); }
     ptrLastY = y;
   }, {passive:false});
