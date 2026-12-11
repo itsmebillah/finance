@@ -460,6 +460,7 @@ async function doLogin(){
 /* B1/F03 (Claude + GPT, 11 Dec 2026): if the initial load fails, show a
    clear error banner instead of an empty-looking dashboard. */
 async function enterApp(){
+  disarmAutoLock();
   $('#loginScreen').classList.add('hidden');
   $('#app').classList.remove('hidden');
   try{
@@ -471,6 +472,17 @@ async function enterApp(){
     toast('Data load failed: '+err.message);
   }
 }
+/* Auto-lock (Masum, 11 Dec 2026): lock when the screen turns off or the
+   app is closed. visibilitychange hidden fires on screen-off and on
+   switching away from the app; pagehide fires when the app/tab closes.
+   The flag is written synchronously so the lock holds even if the async
+   signOut cannot finish while the page is hidden. */
+function armAutoLock(){
+  try{ localStorage.setItem('mf_locked','1'); }catch(e){}
+  try{ sb.auth.signOut(); }catch(e){}
+}
+function autoLockArmed(){ try{ return localStorage.getItem('mf_locked')==='1'; }catch(e){ return false; } }
+function disarmAutoLock(){ try{ localStorage.removeItem('mf_locked'); }catch(e){} }
 async function doLogout(){
   await sb.auth.signOut();
   S.user = null;
@@ -2195,10 +2207,16 @@ function init(){
   $('#mLogout').onclick = ()=>{ doLogout(); };
   $$('.tabs button, .bottomnav button').forEach(b=>{ b.onclick=()=>switchTab(b.dataset.tab); });
   $('#fabAdd').onclick = ()=>openEntryMenu();
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) armAutoLock(); });
+  window.addEventListener('pagehide', armAutoLock);
   sb.auth.getSession().then(({data})=>{
-    if(data.session){ S.user=data.session.user; enterApp(); }
+    if(autoLockArmed()){
+      disarmAutoLock();
+      if(data.session){ sb.auth.signOut(); }
+      /* locked: stay on the login screen, PIN required */
+    } else if(data.session){ S.user=data.session.user; enterApp(); }
   });
-  sb.auth.onAuthStateChange((_ev, session)=>{ if(session && !S.user){ S.user=session.user; enterApp(); } });
+  sb.auth.onAuthStateChange((_ev, session)=>{ if(session && !S.user && !autoLockArmed()){ S.user=session.user; enterApp(); } });
 }
 init();
 </script>
