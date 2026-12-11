@@ -1032,7 +1032,11 @@ function renderInvestTab(C){
   const tblHtml = '<div class="table-wrap"><table><tr><th>Date</th><th class="num">Shares</th><th class="num">Shanta</th><th class="num">Total</th></tr>'
     + chartPts.slice().reverse().map(p => '<tr><td>' + esc(shortDate(p.date)) + (p.isLive ? ' <span class="badge inv">Live</span>' : '') + '</td><td class="num">' + fmt(p.shares) + '</td><td class="num">' + fmt(p.shanta) + '</td><td class="num"><b>' + fmt(p.total) + '</b></td></tr>').join('')
     + '</table></div>';
-  const rangeBtns = '<div class="pt-ranges">' + [['all','All'],['1W','1W'],['1M','1M'],['1Y','1Y']].map(([k,label]) => '<button type="button" class="pt-range' + ((S.trendRange||'all')===k ? ' on' : '') + '" onclick="setTrendRange(\'' + k + '\')">' + label + '</button>').join('') + '</div>';
+  /* Masum (11 Dec 2026): total portfolio P&L (vs total cost) as a small pill
+     in the range-button row, right side. Same amount + % style as the
+     period-change pill below it. */
+  const totPct = C.invCost>0 ? (Math.abs(gain)/C.invCost*100).toFixed(2) : '0.00';
+  const rangeBtns = '<div class="pt-ranges">' + [['all','All'],['1W','1W'],['1M','1M'],['1Y','1Y']].map(([k,label]) => '<button type="button" class="pt-range' + ((S.trendRange||'all')===k ? ' on' : '') + '" onclick="setTrendRange(\'' + k + '\')">' + label + '</button>').join('') + '<span class="pt-change ' + (gain>=0 ? 'up' : 'dn') + '" style="margin-left:auto">Total ' + (gain>=0 ? '+' : '-') + fmt(Math.abs(gain)) + ' BDT (' + (gain>=0 ? '+' : '-') + totPct + '%)</span></div>';
   $('#portfolioTrend').innerHTML =
     rangeBtns
     + '<div class="pt-head"><span class="note" style="margin:0">' + esc(shortDate(firstPt.date)) + ' to ' + esc(shortDate(lastPt.date)) + '</span>'
@@ -1040,6 +1044,12 @@ function renderInvestTab(C){
     + svgHtml
     + '<div class="pt-note">' + esc(noteTxt) + '</div>'
     + tblHtml;
+  /* Masum (11 Dec 2026): open the trend at the latest point. The chart is
+     wider than the card, so on load it showed the oldest (Nov) end and he
+     had to swipe to the latest. Scroll the chart wrap to the far right
+     after every render (initial open, tab switch, range change). */
+  const ptw = document.querySelector('#portfolioTrend .pt-svg-wrap');
+  if (ptw) { ptw.scrollLeft = ptw.scrollWidth; requestAnimationFrame(function(){ ptw.scrollLeft = ptw.scrollWidth; }); }
   const sipDay = Number(settingsGet('sip_day','15'))||15, sipAmt = Number(settingsGet('sip_amount','2000'))||2000, sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
   let up = C.upcomingDivs.map(d=>'<div class="pill tap" data-co="'+esc(d.company)+'" onclick="openDividendModal(this.dataset.co)"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
   up += '<div class="pill tap" onclick="openSipModal()"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
