@@ -700,7 +700,24 @@ function compute(){
   /* F09 (GPT, 11 Dec 2026): track each dividend by its own status. The old
      code hid ALL upcoming dividends for a company once any dividend income
      mentioned that company, so a second upcoming dividend vanished. */
-  const upcomingDivs = S.dividends.filter(d=>d.status==='upcoming');
+  /* Auto-received (Masum, 14 Dec 2026): a dividend stops showing as
+     upcoming once a Dividend income row for that company is recorded near
+     its payment date (90 days before to 30 days after, since BEFTN can land
+     early). Per-row date window, so next year's dividend for the same
+     company is not hidden by this year's income. */
+  const divAutoReceived = d=>{
+    const code=String(d.company||'').trim(); if(!code) return false;
+    const pay=new Date(d.payment_date); if(isNaN(pay)) return false;
+    const re=new RegExp('\\b'+code.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');
+    return S.income.some(r=>{
+      if(String(r.category||'').toLowerCase()!=='dividend') return false;
+      if(!re.test(String(r.details||''))) return false;
+      const rd=new Date(r.date); if(isNaN(rd)) return false;
+      const diff=(rd-pay)/86400000;
+      return diff>=-90 && diff<=30;
+    });
+  };
+  const upcomingDivs = S.dividends.filter(d=>d.status==='upcoming' && !divAutoReceived(d));
   // pace (current month only) - PERSONAL-ONLY (V34): fixed categories never alert.
   let pace=null, paceAlerts=[];
   if(isCur){
