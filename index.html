@@ -1087,7 +1087,10 @@ function renderInvestTab(C){
   if (ptw) { ptw.scrollLeft = ptw.scrollWidth; requestAnimationFrame(function(){ ptw.scrollLeft = ptw.scrollWidth; }); }
   const sipDay = Number(settingsGet('sip_day','15'))||15, sipAmt = Number(settingsGet('sip_amount','2000'))||2000, sipFund = settingsGet('sip_fund','Shanta Amanah Shariah Fund');
   let up = C.upcomingDivs.map(d=>'<div class="pill tap" data-co="'+esc(d.company)+'" onclick="openDividendModal(this.dataset.co)"><span>Dividend: '+esc(d.company)+'</span><b>'+fmt(d.amount)+' on '+esc(d.payment_date)+'</b></div>').join('');
-  up += '<div class="pill tap" onclick="openSipModal()"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
+  /* Auto-hide (Masum, 14 Dec 2026): any upcoming item disappears once its
+     work is done. SIP pill hides once this month's SIP is recorded. */
+  const sipPaidThisMonth = S.investTx.some(r=>String(r.date||'').slice(0,7)===dstr(todayDhaka()).slice(0,7) && /sip|shanta/i.test((r.category||'')+' '+(r.details||'')));
+  if(!sipPaidThisMonth) up += '<div class="pill tap" onclick="openSipModal()"><span>SIP: '+esc(sipFund)+'</span><b>'+fmt(sipAmt)+' on the '+sipDay+'th</b></div>';
   if(C.upcomingDivs.length) up = '<div class="pill tap" onclick="openDividendModal()"><span>Total dividends coming</span><b>'+fmt(C.upcomingDivs.reduce((a,d)=>a+Number(d.amount||0),0))+'</b></div>' + up;
   $('#comingUp').innerHTML = up;
 }
