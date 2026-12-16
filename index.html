@@ -189,6 +189,29 @@ a.doc{color:var(--teal);font-weight:600;text-decoration:none}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 26px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1c2733;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .empty{color:var(--muted);font-size:14px;padding:8px 0}
+/* ---------- Important Notes ---------- */
+.notes-head{background:linear-gradient(120deg,#0f2a43 0%,#0b4f5c 55%,#6c5ce7 130%);color:#fff;border-radius:14px;padding:16px 18px;margin:-4px 0 12px;box-shadow:0 6px 18px rgba(15,42,67,.25)}
+.notes-head h2{font-size:20px;padding-right:30px}
+.notes-head p{margin:5px 0 0;font-size:12.5px;color:#cfe3ee;line-height:1.5}
+#noteSearch{border-radius:999px;padding:11px 16px;border-color:#cfe0ea;background:#f7fbfd}
+#noteSearch:focus{border-color:var(--teal);background:#fff}
+.note-card{border-radius:16px;padding:16px 16px 14px;margin:12px 0;border:1px solid rgba(15,42,67,.07);border-left:6px solid var(--nc,#14919b);background:linear-gradient(135deg,var(--nbg,#e6f4f5) 0%,#ffffff 72%);box-shadow:0 4px 14px rgba(15,42,67,.10)}
+.note-card h3{font-size:17px;color:var(--nc,#0e7c86);margin-bottom:10px;overflow-wrap:anywhere}
+.note-line{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.72);border:1px solid rgba(15,42,67,.06);border-radius:11px;padding:8px 8px 8px 12px;margin:7px 0}
+.note-line .nl-text{flex:1;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.note-line .nl-label{color:var(--muted);font-weight:600}
+.note-line .nl-value{color:var(--ink);font-weight:700;cursor:pointer;border-radius:6px;padding:1px 3px;margin:-1px -3px;transition:background .15s ease}
+.note-line .nl-value:hover{background:rgba(20,145,155,.14)}
+.note-line .nl-value:active{background:rgba(20,145,155,.28)}
+.copy-btn{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--nc,#14919b);color:var(--nc,#0e7c86);background:#fff;font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;cursor:pointer;transition:all .15s ease}
+.copy-btn:hover{background:var(--nc,#14919b);color:#fff}
+.copy-btn:active{transform:scale(.94)}
+.copy-btn.copied{background:var(--green);border-color:var(--green);color:#fff}
+.note-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note-actions .btn-ghost{border-radius:999px;padding:8px 16px}
+.note-actions .copy-all{border-color:var(--nc,#14919b);color:var(--nc,#0e7c86);font-weight:800}
+.note-actions .copy-all:hover{background:var(--nc,#14919b);color:#fff}
+.note-actions .copy-all.copied{background:var(--green);border-color:var(--green);color:#fff}
 .acct-bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
 .acct-bar .a-name{width:170px;flex:none}
 .acct-bar .a-track{flex:1;height:14px;background:#eef1f5;border-radius:99px;overflow:hidden}
@@ -2122,13 +2145,83 @@ function openSettings(){
     +'<div class="note">Masum\'s Personal Finance • Version 1.0<br>Logged in as: '+esc(ADMIN_EMAIL)+'<br>Data is stored in Supabase and loads live.</div>');
   updateSalaryDaanPreview();
 }
+const NOTE_COLORS = [
+  ['#0e7c86','#e2f2f3'], ['#6c5ce7','#efedfd'], ['#d6336c','#fdeef4'],
+  ['#b7791f','#fdf3e0'], ['#1565c0','#e8f1fc'], ['#1f9d63','#e6f5ec'],
+  ['#e4572e','#fdeee8']
+];
+function noteLines(body){
+  return String(body||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean);
+}
+function noteLineParts(line){
+  const i = line.indexOf(':');
+  if(i>0 && i<=45){
+    const value = line.slice(i+1).trim();
+    if(value) return { label: line.slice(0,i).trim(), value };
+  }
+  return { label:'', value: line };
+}
+async function copyText(text, btn){
+  let ok = false;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  }catch(e){ ok = false; }
+  if(!ok){
+    // Fallback for older browsers / non-secure contexts.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    ta.remove();
+  }
+  if(btn && ok){
+    const old = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ Copied';
+    setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML = old; }, 1400);
+  }
+  toast(ok ? 'Copied ✓' : 'Copy failed. Long-press the text to copy.');
+  return ok;
+}
+function copyNoteLine(id, idx, btn){
+  const n = S.notes.find(x=>String(x.id)===String(id)); if(!n) return;
+  const line = noteLines(n.body)[idx]; if(line==null) return;
+  copyText(noteLineParts(line).value, btn);
+}
+function copyNoteAll(id, btn){
+  const n = S.notes.find(x=>String(x.id)===String(id)); if(!n) return;
+  copyText(n.title + '\n' + noteLines(n.body).join('\n'), btn);
+}
+function noteCard(n, i){
+  const c = NOTE_COLORS[i % NOTE_COLORS.length];
+  const lines = noteLines(n.body).map((line, idx)=>{
+    const p = noteLineParts(line);
+    const label = p.label ? '<span class="nl-label">'+esc(p.label)+': </span>' : '';
+    return '<div class="note-line"><div class="nl-text">'+label
+      + '<span class="nl-value" title="Tap to copy" data-note-id="'+esc(n.id)+'" onclick="copyNoteLine(this.dataset.noteId,'+idx+',this.parentElement.nextElementSibling)">'+esc(p.value)+'</span></div>'
+      + '<button class="copy-btn" data-note-id="'+esc(n.id)+'" onclick="copyNoteLine(this.dataset.noteId,'+idx+',this)">⧉ Copy</button></div>';
+  }).join('');
+  return '<div class="note-card" style="--nc:'+c[0]+';--nbg:'+c[1]+'"><h3>'+esc(n.title)+'</h3>'
+    + (lines || '<div class="empty">No details.</div>')
+    + '<div class="note-actions"><button class="btn-ghost copy-all" data-note-id="'+esc(n.id)+'" onclick="copyNoteAll(this.dataset.noteId,this)">⧉ Copy all</button>'
+    + '<button class="btn-ghost" onclick="editNote(\''+n.id+'\')">Edit</button></div></div>';
+}
 function openNotes(){
   editingNoteId = null;
   const q = ($('#noteSearch')?$('#noteSearch').value:'').toLowerCase();
   const list = S.notes.filter(n=>!q || (n.title+' '+n.body).toLowerCase().includes(q));
-  openModal('<h2>Important Notes</h2><input id="noteSearch" placeholder="Search..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
-    + (list.length ? list.map(n=>'<div class="card" style="margin:10px 0"><h3>'+esc(n.title)+'</h3><div class="note">'+esc(n.body).replace(/;/g,'<br>')+'</div><button class="btn-ghost" style="margin-top:8px" onclick="editNote(\''+n.id+'\')">Edit</button></div>').join('') : '<div class="empty">No notes.</div>')
-    + '<h3>New note / update</h3><label>Title</label><input id="noteTitle"><label>Details (use ; for separate lines)</label><textarea id="noteBody" rows="3"></textarea><button class="btn-primary" onclick="saveNote()">Save</button>');
+  openModal('<div class="notes-head"><h2>Important Notes</h2><p>Tap any value, or its Copy button, to copy it.</p></div>'
+    + '<input id="noteSearch" placeholder="Search..." value="'+esc($('#noteSearch')?$('#noteSearch').value:'')+'" oninput="openNotes()">'
+    + (list.length ? list.map((n,i)=>noteCard(n,i)).join('') : '<div class="empty">No notes.</div>')
+    + '<h3 style="margin-top:18px">New note / update</h3><label>Title</label><input id="noteTitle"><label>Details (use ; for separate lines)</label><textarea id="noteBody" rows="3"></textarea><button class="btn-primary" onclick="saveNote()">Save</button>');
   // Re-rendering the modal on every keystroke destroys the search input, so
   // restore focus (cursor at the end) or the user can only type one letter.
   const ns = $('#noteSearch');
