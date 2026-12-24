@@ -777,6 +777,25 @@ async function loadTable(name, order){
   }
   return rows;
 }
+function applySnapshotPrices(){
+  /* Mail statement prices (BRAC EPL 24 Dec mail, statement as on 27 Dec
+     2026; Shanta NAV as on 26 Dec) override older database current_price
+     in memory so every tab shows the same price. A database row updated
+     after the snapshot date wins. Database itself is not changed here. */
+  try{
+    (S.investments||[]).forEach(row=>{
+      const sym=String(row.symbol||row.name||'').toUpperCase();
+      const share=(typeof MARKET_SNAPSHOT!=='undefined') ? MARKET_SNAPSHOT.shares.find(d=>d.symbol===sym) : null;
+      if(share && share.priceDateISO && String(row.updated_at||'').slice(0,10)<=share.priceDateISO){
+        row.current_price=share.price; row.price_date=share.priceDateISO; row.price_source=share.priceSource; return;
+      }
+      const fund=(typeof MARKET_SNAPSHOT!=='undefined') ? MARKET_SNAPSHOT.funds.find(f=>f.navDateISO && f.match.test(row.name||'')) : null;
+      if(fund && String(row.updated_at||'').slice(0,10)<=fund.navDateISO){
+        row.current_price=fund.nav; row.price_date=fund.navDateISO; row.price_source='Shanta mail (24 Dec)';
+      }
+    });
+  }catch(e){ console.error('snapshot prices', e); }
+}
 async function loadAll(){
   S.loaded = false;
   const [accounts, categories, expenses, income, investTx, transfers, loans,
@@ -798,6 +817,7 @@ async function loadAll(){
   S.specialDays=specialDays; S.market=market; S.sharePrices=sharePrices; S.marketHistory=marketHistory;
   S.snapshots=snapshots;
   S.settings={}; settingsRows.forEach(r => S.settings[r.key]=r.value);
+  applySnapshotPrices();
   S.loaded = true;
   buildMonths();
   renderAll();
@@ -1385,7 +1405,7 @@ function renderLoans(C){
 // database price rows are newer than this snapshot, renderMarket uses
 // those prices instead, so the daily cron can keep the tab current.
 const MARKET_SNAPSHOT = {
-  date: '24 Dec 2026',
+  date: '24-27 Dec 2026',
   dateISO: '2026-12-24',
   indexDate: '9 Dec 2026, 18:00',
   indices: [
@@ -1409,14 +1429,14 @@ const MARKET_SNAPSHOT = {
     OLYMPIC: {verdict:'Hold', halal:true, halalLabel:'Halal: AAOIFI + S&P', reason:'Stable food company. Dividend yield is low and MSCI screen does not pass.'}
   },
   shares: [
-    {symbol:'SQURPHARMA', name:'Square Pharmaceuticals', sector:'Pharma', price:213.90, changePct:0.28, eps:31.24, epsLabel:'EPS FY26', pe:6.83, dps:13.00, yieldPct:6.09, range52:'198.00 - 236.00', halalClass:'purify', halalLabel:'Purification needed', halalNote:'HalalStock: AAOIFI, S&P, MSCI screen pass করে না। Dividend purification 6.71% হিসাব রাখুন।', verdict:'সবচেয়ে সস্তা quality share। Profit growth শক্ত, P/E কম।', nextHint:'December buy plan', trendScore:5, trendLabel:'Profit growth শক্ত'},
-    {symbol:'MARICO', name:'Marico Bangladesh', sector:'Consumer', price:2542.00, changePct:0.06, eps:206.09, epsLabel:'EPS FY26', pe:12.33, dps:207.50, yieldPct:8.17, range52:'2,531.00 - 2,946.50', halalClass:'halal', halalLabel:'Halal strict pass', halalNote:'HalalStock: AAOIFI, S&P, MSCI, তিনটাতেই strict pass।', verdict:'Dividend yield বেশি, company স্থির। দাম বেশি বলে অল্প share জমবে।', nextHint:'January buy plan', trendScore:3, trendLabel:'Profit স্থির'},
-    {symbol:'BERGERPBL', name:'Berger Paints Bangladesh', sector:'Paints', price:1514.80, changePct:0.09, eps:76.83, epsLabel:'EPS FY26', pe:19.70, dps:52.50, yieldPct:3.47, range52:'1,335.90 - 1,550.50', halalClass:'halal', halalLabel:'Halal strict pass', halalNote:'HalalStock: AAOIFI, S&P, MSCI, তিনটাতেই strict pass।', verdict:'Strong company, কিন্তু দাম আর P/E বেশি। ধীরে অল্প করে কিনুন।', nextHint:'Rotation-এ পরে', trendScore:3, trendLabel:'Profit স্থির'},
-    {symbol:'LHB', name:'LafargeHolcim Bangladesh', sector:'Cement', price:49.00, changePct:0.00, eps:4.40, epsLabel:'EPS FY25', pe:11.14, dps:4.00, yieldPct:8.16, range52:'46.60 - 62.40', halalClass:'halal', halalLabel:'Halal strict pass', halalNote:'HalalStock: AAOIFI, S&P, MSCI, তিনটাতেই strict pass।', verdict:'Dividend yield সবচেয়ে বেশি। Profit ওঠানামা খেয়াল রাখতে হবে।', nextHint:'Hold, rotation-এ add', trendScore:-4, trendLabel:'2026-এ profit কমেছে, সতর্কতা'},
-    {symbol:'OLYMPIC', name:'Olympic Industries', sector:'Food', price:142.50, changePct:-0.14, eps:10.00, epsLabel:'EPS FY26', pe:14.27, dps:3.50, yieldPct:2.45, range52:'132.90 - 170.50', halalClass:'partial', halalLabel:'Halal: AAOIFI + S&P', halalNote:'HalalStock: AAOIFI ও S&P strict pass, MSCI pass করে না।', verdict:'Stable food company, কিন্তু dividend yield কম।', nextHint:'Hold, rotation-এ add', trendScore:2, trendLabel:'Profit মোটামুটি স্থির'}
+    {symbol:'SQURPHARMA', name:'Square Pharmaceuticals', sector:'Pharma', price:214.00, priceDateISO:'2026-12-27', priceSource:'BRAC EPL statement mail (24 Dec)', changePct:0.05, eps:31.24, epsLabel:'EPS FY26', pe:6.83, dps:13.00, yieldPct:6.07, range52:'198.00 - 236.00', halalClass:'purify', halalLabel:'Purification needed', halalNote:'HalalStock: AAOIFI, S&P, MSCI screen pass করে না। Dividend purification 6.71% হিসাব রাখুন।', verdict:'সবচেয়ে সস্তা quality share। Profit growth শক্ত, P/E কম।', nextHint:'December buy plan', trendScore:5, trendLabel:'Profit growth শক্ত'},
+    {symbol:'MARICO', name:'Marico Bangladesh', sector:'Consumer', price:2542.00, priceDateISO:'2026-12-24', priceSource:'snapshot (mail-e nei)', changePct:0.06, eps:206.09, epsLabel:'EPS FY26', pe:12.33, dps:207.50, yieldPct:8.17, range52:'2,531.00 - 2,946.50', halalClass:'halal', halalLabel:'Halal strict pass', halalNote:'HalalStock: AAOIFI, S&P, MSCI, তিনটাতেই strict pass।', verdict:'Dividend yield বেশি, company স্থির। দাম বেশি বলে অল্প share জমবে।', nextHint:'January buy plan', trendScore:3, trendLabel:'Profit স্থির'},
+    {symbol:'BERGERPBL', name:'Berger Paints Bangladesh', sector:'Paints', price:1514.80, priceDateISO:'2026-12-24', priceSource:'snapshot (mail-e nei)', changePct:0.09, eps:76.83, epsLabel:'EPS FY26', pe:19.70, dps:52.50, yieldPct:3.47, range52:'1,335.90 - 1,550.50', halalClass:'halal', halalLabel:'Halal strict pass', halalNote:'HalalStock: AAOIFI, S&P, MSCI, তিনটাতেই strict pass।', verdict:'Strong company, কিন্তু দাম আর P/E বেশি। ধীরে অল্প করে কিনুন।', nextHint:'Rotation-এ পরে', trendScore:3, trendLabel:'Profit স্থির'},
+    {symbol:'LHB', name:'LafargeHolcim Bangladesh', sector:'Cement', price:48.90, priceDateISO:'2026-12-27', priceSource:'BRAC EPL statement mail (24 Dec)', changePct:-0.20, eps:4.40, epsLabel:'EPS FY25', pe:11.14, dps:4.00, yieldPct:8.18, range52:'46.60 - 62.40', halalClass:'halal', halalLabel:'Halal strict pass', halalNote:'HalalStock: AAOIFI, S&P, MSCI, তিনটাতেই strict pass।', verdict:'Dividend yield সবচেয়ে বেশি। Profit ওঠানামা খেয়াল রাখতে হবে।', nextHint:'Hold, rotation-এ add', trendScore:-4, trendLabel:'2026-এ profit কমেছে, সতর্কতা'},
+    {symbol:'OLYMPIC', name:'Olympic Industries', sector:'Food', price:143.80, priceDateISO:'2026-12-27', priceSource:'BRAC EPL statement mail (24 Dec)', changePct:0.91, eps:10.00, epsLabel:'EPS FY26', pe:14.27, dps:3.50, yieldPct:2.43, range52:'132.90 - 170.50', halalClass:'partial', halalLabel:'Halal: AAOIFI + S&P', halalNote:'HalalStock: AAOIFI ও S&P strict pass, MSCI pass করে না।', verdict:'Stable food company, কিন্তু dividend yield কম।', nextHint:'Hold, rotation-এ add', trendScore:2, trendLabel:'Profit মোটামুটি স্থির'}
   ],
   funds: [
-    {key:'shanta', name:'Shanta Amanah Shariah Fund', match:/shanta/i, nav:10.67, navDate:'23 Dec 2026', monthly:2000, return2y:5.41, return3y:-2.51, returnSince:4.52, note:'ReturnKoto: last 2 years 5.41%/yr, last 3 years -2.51%/yr, since Feb 2019 4.52%/yr. Dividend reinvested হিসাবে।'},
+    {key:'shanta', name:'Shanta Amanah Shariah Fund', match:/shanta/i, nav:10.685, navDate:'26 Dec 2026, effective 27 Dec (Shanta mail 24 Dec)', navDateISO:'2026-12-26', monthly:2000, return2y:5.41, return3y:-2.51, returnSince:4.52, note:'ReturnKoto: last 2 years 5.41%/yr, last 3 years -2.51%/yr, since Feb 2019 4.52%/yr. Dividend reinvested হিসাবে।'},
     {key:'edge', name:'EDGE Al-Amin Shariah Consumer Fund', match:/edge/i, nav:11.30, navDate:'23 Dec 2026', monthly:2000, return2y:8.06, return3y:6.19, returnSince:4.28, note:'ReturnKoto: Shariah fund-গুলোর মধ্যে last 2 years-এ সেরা, 8.06%/yr. Dividend 2025-এ 0.30, 2026-এ 0.35 Taka/unit.'}
   ]
 };
@@ -1445,8 +1465,9 @@ function mktLatestDbPrice(symbol){
 function mktShareView(def){
   const holding=mktFindInvestment(def.symbol);
   const db=mktLatestDbPrice(def.symbol);
-  const useDb = !!(db && db.date>MARKET_SNAPSHOT.dateISO);
-  const holdingFresh = !!(holding && Number(holding.current_price)>0 && String(holding.updated_at||'').slice(0,10)>MARKET_SNAPSHOT.dateISO);
+  const snapDateISO = def.priceDateISO || MARKET_SNAPSHOT.dateISO;
+  const useDb = !!(db && db.date>snapDateISO);
+  const holdingFresh = !!(holding && Number(holding.current_price)>0 && String(holding.updated_at||'').slice(0,10)>snapDateISO && !holding.price_source);
   const price = useDb ? db.price : (holdingFresh ? Number(holding.current_price) : def.price);
   const changePct = useDb && db.changePct!=null ? db.changePct : def.changePct;
   const qty = holding ? Number(holding.shares||0) : 0;
@@ -1454,7 +1475,7 @@ function mktShareView(def){
   const cost = avgCost==null ? 0 : round2(qty*avgCost);
   const value = round2(qty*price);
   const gain = round2(value-cost);
-  return {def:def, holding:holding, price:price, changePct:changePct, priceDate:useDb?db.date:(holdingFresh?String(holding.updated_at||'').slice(0,10):MARKET_SNAPSHOT.dateISO), priceSource:(useDb||holdingFresh)?'database':'snapshot', qty:qty, avgCost:avgCost, cost:cost, value:value, gain:gain, gainPct:(cost>0?gain/cost*100:0), expectedDiv:round2(qty*def.dps)};
+  return {def:def, holding:holding, price:price, changePct:changePct, priceDate:useDb?db.date:(holdingFresh?String(holding.updated_at||'').slice(0,10):snapDateISO), priceSource:(useDb||holdingFresh)?'database':(def.priceSource||'snapshot'), qty:qty, avgCost:avgCost, cost:cost, value:value, gain:gain, gainPct:(cost>0?gain/cost*100:0), expectedDiv:round2(qty*def.dps)};
 }
 
 /* Everything below is computed live from database state on every render:
@@ -1829,7 +1850,7 @@ function openMarketShareModal(symbol){
   const nextPlan=mktNextBuyPlan(views,monthKeyNow,{brokerCash:brokerCash,shareMonthly:shareMonthly});
   const isNext=nextPlan.symbol===d.symbol;
   const liveRow=(S.market||[]).find(r=>String(r.symbol||'').toUpperCase()===d.symbol);
-  const chgTxt=(v.changePct>0?'+':'')+mktPct(v.changePct)+' today';
+  const chgTxt=(v.changePct>0?'+':'')+mktPct(v.changePct)+' · '+(v.priceDate||'');
   let h='<h2>'+esc(d.symbol)+' · '+esc(d.name)+'</h2>'
     +'<div class="cap">'+esc(d.sector)+' · price '+esc(v.priceSource)+(v.priceDate?' '+esc(v.priceDate):'')+(isNext?' · Next buy ('+esc(nextPlan.label)+')':'')+'</div>'
     +'<div class="pill"><span>Price</span><b>'+fmt(v.price)+' Taka · '+esc(chgTxt)+'</b></div>'
@@ -1970,7 +1991,7 @@ function renderMarket(C){
   $('#marketHoldings').innerHTML = views.map(v=>{
     const d=v.def;
     const chgCls = v.changePct>0 ? 'up' : (v.changePct<0 ? 'down' : 'flat');
-    const chgTxt = (v.changePct>0?'+':'')+mktPct(v.changePct)+' today';
+    const chgTxt = (v.changePct>0?'+':'')+mktPct(v.changePct)+' · '+(v.priceDate||'');
     const isNext = planSymbol===d.symbol;
     const holdingShort = v.qty>0
       ? '<b>'+fmt(v.qty)+' shares</b> · value <b>'+fmt(v.value)+'</b> · '+mktSigned(v.gain)
