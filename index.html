@@ -413,6 +413,41 @@ td{overflow-wrap:anywhere}
   .banner .b-btns button{flex:1 1 130px;white-space:normal}
 }
 
+
+/* Compact Market cards + See more popup (Masum, 24 Dec 2026 night):
+   share cards were very long and reaching the bottom took lots of
+   scrolling. Cards now show a short summary only; tapping See more
+   opens the full details in a popup. Same pattern for Dividend Goal,
+   Denmohor SIP, Buy Plan and Market Summary. Critical numbers
+   (portfolio value, goal progress, next buy, next milestone) stay
+   visible in the summary. */
+.mkt-share{padding:13px 14px;border-radius:14px}
+.mkt-share-compact-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mkt-share-compact-top>div{min-width:0}
+.mkt-price-wrap{text-align:right;flex:none}
+.mkt-price-wrap .mkt-price{margin-top:0;font-size:22px}
+.mkt-company{min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt-badges{margin:8px 0 0}
+.mkt-compact-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);margin-top:10px;padding-top:9px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.mkt-compact-row b{color:var(--ink)}
+.mkt-see-more{flex:none;font-weight:900;color:var(--teal-d);font-size:12.5px;white-space:nowrap}
+button.mkt-see-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:12px;padding:11px 13px;border:1px solid #cfe0ea;border-radius:12px;background:linear-gradient(120deg,#e6f4f5,#fff8ec);color:var(--navy);font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;text-align:left}
+button.mkt-see-btn:active{transform:scale(.99)}
+.mkt-fund-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:linear-gradient(135deg,#f4fbfb,#fff 70%)}
+.mkt-fund-row h3{font-size:14.5px;color:var(--navy)}
+.mkt-fund-row .sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.mkt-modal-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.modal .close{width:38px;height:38px;z-index:2;background:#fff;box-shadow:0 2px 10px rgba(15,42,67,.16)}
+.modal-bg{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+@media (max-width:560px){
+  .mkt-share-grid{gap:10px}
+  .mkt-company{white-space:normal}
+  .mkt-price-wrap .mkt-price{font-size:20px}
+  #tab-market{padding-bottom:128px}
+  .modal-bg{align-items:flex-start;padding:12px 8px calc(24px + env(safe-area-inset-bottom))}
+  .modal{border-radius:18px}
+}
+
 /* tappable rows/pills: everything shows details on tap */
 .tap-row{cursor:pointer}
 .bar-row.tap-row:hover .bar-track, .acct-bar.tap-row:hover .a-track{background:#dbe3ea}
@@ -583,7 +618,7 @@ body.has-ticker footer{padding-bottom:110px}
     <div id="marketHero"></div>
     <div class="kpis four" id="marketKpis"></div>
     <div class="mkt-section-head">
-      <div><h2>আপনার fixed 5 shares</h2><p id="marketShareNote">একই 5টা share, প্রতি মাসে plan অনুযায়ী কেনা। নতুন share entry দিলে card নিজে যোগ হবে।</p></div>
+      <div><h2>আপনার fixed 5 shares</h2><p id="marketShareNote">ছোট card, See more চাপলে popup-এ full details। নতুন share entry দিলে card নিজে যোগ হবে।</p></div>
       <span class="mkt-badge plan" id="marketPlanBadge">Monthly share buying</span>
     </div>
     <div class="mkt-share-grid" id="marketHoldings"></div>
@@ -1386,6 +1421,7 @@ const MARKET_SNAPSHOT = {
   ]
 };
 let MARKET_CALC = {symbol:null, amount:null};
+let MKT_DETAILS = {}; /* full section HTML for See more popups, rebuilt every renderMarket */
 function mktPct(v, digits){ return (Number(v)||0).toFixed(digits==null?2:digits)+'%'; }
 function mktSigned(v){ const n=Number(v)||0; return (n>=0?'+ ':'- ')+fmt(Math.abs(n)); }
 function mktFindInvestment(symbol){
@@ -1770,6 +1806,64 @@ function updateMarketCalc(){
   out.innerHTML='<b>'+esc(def.symbol)+': '+fmt0(shares)+' shares</b> কিনতে পারবেন প্রায় '+fmt(spent)+' Taka দিয়ে। হাতে থাকবে '+fmt(leftover)+' Taka।<br>Price ধরা হয়েছে '+fmt(view.price)+' Taka ('+esc(view.priceSource)+(view.priceDate?', '+esc(view.priceDate):'')+')। '+divText+' Commission, tax আর price change এখানে ধরা হয়নি, dividend guaranteed না।';
 }
 
+
+/* Compact Market popups (Masum, 24 Dec 2026 night): summary cards stay
+   short, full details open here. Data is recomputed / re-rendered from
+   live state, so entry changes show up in the popup too. */
+function openMarketDetail(key){
+  const d=MKT_DETAILS[key];
+  if(!d){ toast('Details এখনো load হয়নি।'); return; }
+  openModal('<h2>'+esc(d.title)+'</h2><div class="cap">See more · full details</div>'+d.html);
+  if(key==='buy') updateMarketCalc();
+}
+function openMarketShareModal(symbol){
+  const sym=String(symbol||'').toUpperCase();
+  const views=mktAllShareViews();
+  const v=views.find(x=>x.def.symbol===sym);
+  if(!v){ toast('Share পাওয়া যায়নি।'); return; }
+  const d=v.def;
+  const shareMonthly=mktSettingNum('share_monthly_amount',5000);
+  const brokerAcct=(S.accounts||[]).find(a=>/brac epl/i.test(a.name||''));
+  const brokerCash=brokerAcct?Number(brokerAcct.balance||0):0;
+  const monthKeyNow=dstr(todayDhaka()).slice(0,7);
+  const nextPlan=mktNextBuyPlan(views,monthKeyNow,{brokerCash:brokerCash,shareMonthly:shareMonthly});
+  const isNext=nextPlan.symbol===d.symbol;
+  const liveRow=(S.market||[]).find(r=>String(r.symbol||'').toUpperCase()===d.symbol);
+  const chgTxt=(v.changePct>0?'+':'')+mktPct(v.changePct)+' today';
+  let h='<h2>'+esc(d.symbol)+' · '+esc(d.name)+'</h2>'
+    +'<div class="cap">'+esc(d.sector)+' · price '+esc(v.priceSource)+(v.priceDate?' '+esc(v.priceDate):'')+(isNext?' · Next buy ('+esc(nextPlan.label)+')':'')+'</div>'
+    +'<div class="pill"><span>Price</span><b>'+fmt(v.price)+' Taka · '+esc(chgTxt)+'</b></div>'
+    +'<div class="mkt-badges"><span class="mkt-badge '+esc(d.halalClass)+'">'+esc(d.halalLabel)+'</span><span class="mkt-badge plan">'+esc(d.nextHint)+'</span>'+(isNext?'<span class="mkt-badge next">Next buy</span>':'')+'</div>'
+    +'<div class="mkt-modal-metrics">'
+    +(d.eps!=null
+      ? '<div class="mkt-metric"><span>'+esc(d.epsLabel)+'</span><b>'+fmt(d.eps)+'</b></div>'
+        +'<div class="mkt-metric"><span>P/E</span><b>'+fmt(d.pe)+'x</b></div>'
+        +'<div class="mkt-metric"><span>Dividend / share</span><b>'+fmt(d.dps)+'</b></div>'
+        +'<div class="mkt-metric"><span>Dividend yield</span><b>'+mktPct(d.yieldPct)+'</b></div>'
+      : '<div class="mkt-metric"><span>Dividend / share</span><b>'+(d.dps>0?fmt(d.dps):'data নেই')+'</b></div>'
+        +'<div class="mkt-metric"><span>Dividend yield</span><b>'+(d.yieldPct>0?mktPct(d.yieldPct):'data নেই')+'</b></div>')
+    +(d.range52?'<div class="mkt-metric"><span>52-week range</span><b>'+esc(d.range52)+'</b></div>':'')
+    +'</div>';
+  if(v.qty>0){
+    h+='<div class="pill"><span>Holding</span><b>'+fmt(v.qty)+' shares</b></div>'
+      +'<div class="pill"><span>Avg cost</span><b>'+(v.avgCost==null?'not recorded':fmt(v.avgCost)+' Taka')+'</b></div>'
+      +'<div class="pill"><span>Total cost</span><b>'+fmt(v.cost)+' Taka</b></div>'
+      +'<div class="pill"><span>Current value</span><b>'+fmt(v.value)+' Taka</b></div>'
+      +'<div class="pill"><span>Gain / Loss</span><b>'+mktSigned(v.gain)+' ('+(v.gainPct>=0?'+':'')+mktPct(v.gainPct,1)+')</b></div>'
+      +'<div class="pill"><span>Expected dividend</span><b>'+(v.expectedDiv>0?fmt(v.expectedDiv)+' Taka/year':'data নেই')+'</b></div>';
+  }else{
+    h+='<div class="pill"><span>Holding</span><b>এখনো কেনা হয়নি</b></div>'
+      +'<div class="note">Plan অনুযায়ী এই share-টাও portfolio-তে আসবে। কেনার entry দিলেই quantity, cost, value আর expected dividend এখানে auto দেখাবে।</div>';
+  }
+  if(isNext){
+    h+='<div class="pill"><span>Next buy</span><b>'+esc(nextPlan.label)+' · available '+fmt(nextPlan.available!=null?nextPlan.available:shareMonthly)+' Taka · প্রায় '+fmt0(nextPlan.shares||0)+' shares</b></div>';
+  }
+  h+='<div class="mkt-verdict"><b>Verdict:</b> '+esc(d.verdict)+'<br><span class="note">'+esc(d.halalNote)
+    +(liveRow?'<br>Daily database verdict: '+esc(verdictEn(liveRow.verdict))+'.':'')
+    +'</span></div>';
+  openModal(h);
+}
+
 function verdictEn(v){
   const s=String(v||'');
   if(/নজরে রাখার মতো/.test(s)) return 'Worth watching';
@@ -1808,7 +1902,7 @@ function renderMarket(C){
     holdingsCost:shareCost, expectedDivMonth:expectedDivMonth,
     currentValue:round2(shareValue+brokerCash), monthKeyNow:monthKeyNow});
   const projYears = sc => sc.months==null ? 'হিসাব হচ্ছে না' : sc.years+' years ('+sc.months+' months)';
-  $('#marketGoal').innerHTML =
+  const goalFullHtml =
     '<div class="pill"><span>Goal: মাসে dividend</span><b>'+fmt0(proj.goal)+' Taka</b></div>'
     +'<div class="pill"><span>এখন expected dividend</span><b>'+fmt(expectedDivMonth)+' Taka/month · goal-এর '+mktPct(goalPct,2)+'</b></div>'
     +'<div class="mkt-bar"><i style="width:'+Math.max(1,goalPct)+'%"></i></div>'
@@ -1838,6 +1932,14 @@ function renderMarket(C){
     +proj.milestones.map(m=>'<div class="mkt-step '+m.status+'"><span>মাসে '+fmt0(m.monthly)+' Taka · '+(m.status==='done'?'হয়ে গেছে':m.status==='next'?'পরের ধাপ':'সামনে')+'</span><b>'+(m.status==='done'?'হয়ে গেছে':m.months==null?'হিসাব হচ্ছে না':esc(m.eta))+'</b><small>দরকারি portfolio প্রায় '+mktBig(m.required)+'।'+(m.status==='done'?' এই ধাপ পার হয়ে গেছেন।':' আর প্রায় '+(m.months==null?'-':m.months+' months ('+m.years+' years)')+', portfolio gap প্রায় '+mktBig(m.gap)+'।')+'</small></div>').join('')
     +'</div>'
     +'<div class="note">এটা estimate, guaranteed না। Milestone তারিখ growth 10%/year, dividend reinvest করা আর yield মোটামুটি একই থাকা ধরে হিসাব। দাম, dividend, আপনার entry আর goal setting বদলালে এই card নিজে update হবে।</div>';
+  MKT_DETAILS.goal={title:'Dividend Goal Projection',html:goalFullHtml};
+  $('#marketGoal').innerHTML =
+    '<div class="pill"><span>Goal: মাসে dividend</span><b>'+fmt0(proj.goal)+' Taka</b></div>'
+    +'<div class="pill"><span>এখন expected dividend</span><b>'+fmt(expectedDivMonth)+' Taka/month · goal-এর '+mktPct(goalPct,2)+'</b></div>'
+    +'<div class="mkt-bar"><i style="width:'+Math.max(1,goalPct)+'%"></i></div>'
+    +'<div class="pill" style="margin-top:10px"><span>পরের milestone ধাপ</span><b>'+(proj.nextMilestone?'মাসে '+fmt0(proj.nextMilestone.monthly)+' Taka · '+esc(proj.nextMilestone.eta):'সব ধাপ হয়ে গেছে')+'</b></div>'
+    +'<div class="pill"><span>আপনার আসল average investment</span><b>'+fmt0(proj.avgMonthly)+' Taka/month</b></div>'
+    +'<button type="button" class="mkt-see-btn" onclick="openMarketDetail(\'goal\')"><span>See more · সব milestone আর scenario</span><span>›</span></button>';
   const nextPlan = mktNextBuyPlan(views, monthKeyNow, {brokerCash:brokerCash, shareMonthly:shareMonthly});
   const planSymbol = nextPlan.symbol;
   const planView = views.find(v=>v.def.symbol===planSymbol) || null;
@@ -1869,35 +1971,21 @@ function renderMarket(C){
     const chgCls = v.changePct>0 ? 'up' : (v.changePct<0 ? 'down' : 'flat');
     const chgTxt = (v.changePct>0?'+':'')+mktPct(v.changePct)+' today';
     const isNext = planSymbol===d.symbol;
-    const holdingHtml = v.qty>0
-      ? '<b>'+fmt(v.qty)+' shares</b> আছে। Avg cost '+(v.avgCost==null?'not recorded':fmt(v.avgCost))+', value <b>'+fmt(v.value)+'</b>, gain/loss <b>'+mktSigned(v.gain)+' ('+(v.gainPct>=0?'+':'')+mktPct(v.gainPct,1)+')</b>.<br>Expected dividend: <b>'+(v.expectedDiv>0?fmt(v.expectedDiv)+' Taka/year':'data নেই')+'</b>.'
-      : '<b>এখনো কেনা হয়নি।</b> Plan অনুযায়ী এই share-টাও portfolio-তে আসবে।';
-    const liveRow = live.find(r=>String(r.symbol||'').toUpperCase()===d.symbol);
-    const liveNote = liveRow ? '<br>Daily database verdict: '+esc(verdictEn(liveRow.verdict))+'.' : '';
-    const tap = v.holding ? 'data-inv="'+esc(v.holding.name)+'" onclick="openHoldingModal(this.dataset.inv)"' : 'data-sym="'+esc(d.symbol)+'" onclick="openWatchModal(this.dataset.sym)"';
-    return '<button type="button" class="mkt-share'+(isNext?' next-buy':'')+'" '+tap+'>'
-      +'<div class="mkt-share-top"><div><div class="mkt-symbol">'+esc(d.symbol)+'</div><div class="mkt-company">'+esc(d.name)+' · '+esc(d.sector)+'</div></div>'+(isNext?'<span class="mkt-badge next">Next buy</span>':'')+'</div>'
-      +'<div class="mkt-price">'+fmt(v.price)+'</div><div class="mkt-change '+chgCls+'">'+esc(chgTxt)+' · '+esc(v.priceSource==='database'?'database '+v.priceDate:'snapshot')+'</div>'
-      +'<div class="mkt-badges"><span class="mkt-badge '+esc(d.halalClass)+'">'+esc(d.halalLabel)+'</span><span class="mkt-badge plan">'+esc(d.nextHint)+'</span></div>'
-      +'<div class="mkt-metrics">'
-      +(d.eps!=null
-        ? '<div class="mkt-metric"><span>'+esc(d.epsLabel)+'</span><b>'+fmt(d.eps)+'</b></div>'
-          +'<div class="mkt-metric"><span>P/E</span><b>'+fmt(d.pe)+'x</b></div>'
-          +'<div class="mkt-metric"><span>Dividend / share</span><b>'+fmt(d.dps)+'</b></div>'
-          +'<div class="mkt-metric"><span>Dividend yield</span><b>'+mktPct(d.yieldPct)+'</b></div>'
-        : '<div class="mkt-metric"><span>Quantity</span><b>'+fmt(v.qty)+'</b></div>'
-          +'<div class="mkt-metric"><span>Avg cost</span><b>'+(v.avgCost==null?'not recorded':fmt(v.avgCost))+'</b></div>'
-          +'<div class="mkt-metric"><span>Value</span><b>'+fmt(v.value)+'</b></div>'
-          +'<div class="mkt-metric"><span>Gain / Loss</span><b>'+mktSigned(v.gain)+'</b></div>')
-      +'</div>'
-      +'<div class="mkt-holding">'+holdingHtml+'</div>'
-      +'<div class="mkt-verdict"><b>Verdict:</b> '+esc(d.verdict)+'<br><span class="note">'+esc(d.halalNote)+liveNote+'</span></div>'
+    const holdingShort = v.qty>0
+      ? '<b>'+fmt(v.qty)+' shares</b> · value <b>'+fmt(v.value)+'</b> · '+mktSigned(v.gain)
+      : '<b>এখনো কেনা হয়নি</b> · '+esc(d.nextHint);
+    const yieldShort = d.yieldPct>0 ? 'Yield <b>'+mktPct(d.yieldPct)+'</b>' : 'Yield data নেই';
+    return '<button type="button" class="mkt-share'+(isNext?' next-buy':'')+'" data-sym="'+esc(d.symbol)+'" onclick="openMarketShareModal(this.dataset.sym)" aria-label="'+esc(d.symbol)+' details, See more">'
+      +'<div class="mkt-share-compact-top"><div><div class="mkt-symbol">'+esc(d.symbol)+(isNext?' <span class="mkt-badge next">Next buy</span>':'')+'</div><div class="mkt-company">'+esc(d.name)+' · '+esc(d.sector)+'</div></div>'
+      +'<div class="mkt-price-wrap"><div class="mkt-price">'+fmt(v.price)+'</div><div class="mkt-change '+chgCls+'">'+esc(chgTxt)+'</div></div></div>'
+      +'<div class="mkt-badges"><span class="mkt-badge '+esc(d.halalClass)+'">'+esc(d.halalLabel)+'</span><span class="mkt-badge plan">'+yieldShort.replace(/<\/?b>/g,'')+'</span></div>'
+      +'<div class="mkt-compact-row"><span>'+holdingShort+'</span><span class="mkt-see-more">See more ›</span></div>'
       +'</button>';
   }).join('');
 
   const monthsNoReturn=mktMonthsToTarget(denmohorValue,sipMonthly,0,denmohorTarget);
   const monthsAt6=mktMonthsToTarget(denmohorValue,sipMonthly,0.06,denmohorTarget);
-  $('#marketSip').innerHTML =
+  const sipFullHtml =
     '<div class="pill"><span>Denmohor saved so far</span><b>'+fmt(denmohorValue)+' / '+fmt(denmohorTarget)+'</b></div>'
     +'<div class="mkt-bar"><i style="width:'+Math.max(1,denmohorPct)+'%"></i></div>'
     +'<div class="note">'+mktPct(denmohorPct,1)+' complete. মাসে '+fmt0(sipMonthly)+' Taka করে দিলে return ছাড়া প্রায় '+monthsNoReturn+' months, আর বছরে 6% return ধরলে প্রায় '+monthsAt6+' months লাগতে পারে। এটা estimate, guaranteed না।</div>'
@@ -1918,6 +2006,13 @@ function renderMarket(C){
             +'<div class="mkt-metric"><span>Gain / Loss</span><b>'+mktSigned(round2(v.value-v.cost))+'</b></div>')
         +'</div><div class="note">NAV date: '+esc(f.navDate)+'. '+esc(f.note)+'</div></div>';
     }).join('');
+  MKT_DETAILS.sip={title:'Denmohor SIP',html:sipFullHtml};
+  $('#marketSip').innerHTML =
+    '<div class="pill"><span>Denmohor saved so far</span><b>'+fmt(denmohorValue)+' / '+fmt(denmohorTarget)+'</b></div>'
+    +'<div class="mkt-bar"><i style="width:'+Math.max(1,denmohorPct)+'%"></i></div>'
+    +'<div class="note">'+mktPct(denmohorPct,1)+' complete · মাসে মোট '+fmt0(sipMonthly)+' Taka SIP</div>'
+    + fundViews.map(v=>'<div class="mkt-fund-row"><div><h3>'+esc(v.def.name)+'</h3><div class="sub">'+fmt(v.units)+' units · NAV '+fmt(v.nav)+' · মাসে '+fmt0(v.def.monthly)+' Taka</div></div><div class="mkt-fund-value"><b>'+fmt(v.value)+'</b><span>current value</span></div></div>').join('')
+    +'<button type="button" class="mkt-see-btn" onclick="openMarketDetail(\'sip\')"><span>See more · fund details</span><span>›</span></button>';
 
   if(!MARKET_CALC.symbol || !views.some(v=>v.def.symbol===MARKET_CALC.symbol)) MARKET_CALC.symbol=planSymbol;
   if(MARKET_CALC.amount==null) MARKET_CALC.amount=plannedAmount;
@@ -1960,7 +2055,7 @@ function renderMarket(C){
     : '';
   const monthInvested = round2((S.investTx||[]).filter(r=>String(r.date||'').slice(0,7)===monthKeyNow).reduce((a,r)=>a+Number(r.amount||0),0));
   const lastInvest = (S.investTx||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
-  $('#marketBuy').innerHTML =
+  const buyFullHtml =
     '<div class="mkt-plan-steps">'
     +'<div class="mkt-step active"><span>Rotation pick · '+esc(nextPlan.label)+'</span><b>'+esc(planSymbol)+'</b><small>'+esc(nextPlan.reason)+' Carryover সহ available '+fmt(plannedAmount)+' Taka দিয়ে প্রায় '+fmt0(plannedShares)+' shares, leftover প্রায় '+fmt(nextPlan.leftover||0)+' Taka পরের মাসে যাবে।</small></div>'
     +'<div class="mkt-step"><span>Analysis pick</span><b>'+esc(analysisPick?analysisPick.symbol:'-')+'</b><small>'+(analysisPick?esc(analysisPick.reasons.slice(0,3).join(', ')):'')+'</small></div>'
@@ -1975,12 +2070,19 @@ function renderMarket(C){
     +'</select></div><div><label for="mktCalcAmount">Amount (Taka)</label><input id="mktCalcAmount" type="number" min="0" step="100" inputmode="numeric" value="'+esc(MARKET_CALC.amount)+'" oninput="updateMarketCalc()"></div>'
     +'<div class="mkt-calc-result" id="mktCalcResult"></div></div>'
     +'<div class="note">Calculator database-এর latest price ব্যবহার করে, না থাকলে dated snapshot price। কেনার আগে BRAC EPL app-এ live price দেখে নিন।</div>';
-  updateMarketCalc();
+  MKT_DETAILS.buy={title:'Buy Plan + Calculator',html:buyFullHtml};
+  $('#marketBuy').innerHTML =
+    '<div class="mkt-plan-steps">'
+    +'<div class="mkt-step active"><span>Rotation pick · '+esc(nextPlan.label)+'</span><b>'+esc(planSymbol)+'</b><small>Carryover সহ available '+fmt(plannedAmount)+' Taka · প্রায় '+fmt0(plannedShares)+' shares · leftover '+fmt(nextPlan.leftover||0)+' Taka</small></div>'
+    +'<div class="mkt-step"><span>Analysis pick</span><b>'+esc(analysisPick?analysisPick.symbol:'-')+'</b><small>'+(analysisPick?esc(analysisPick.reasons.slice(0,2).join(', ')):'')+'</small></div>'
+    +'<div class="mkt-step"><span>Every month</span><b>'+fmt(shareMonthly)+' rotation</b><small>Square, Marico, Berger, LHB, Olympic</small></div>'
+    +'</div>'
+    +'<button type="button" class="mkt-see-btn" onclick="openMarketDetail(\'buy\')"><span>See more · 12 months rotation + calculator</span><span>›</span></button>';
 
   const idx = MARKET_SNAPSHOT.indices;
   const latestLive = useLive ? live.map(r=>String(r.updated_at||'')).sort().pop() : '';
   const wl = useLive ? live.map(r=>({symbol:r.symbol, price:null, sessions:r.sessions, verdict:verdictEn(r.verdict), halal:!!r.is_halal, reason:String(r.verdict||'')})) : MARKET_SNAPSHOT.watchlist;
-  $('#marketSummary').innerHTML =
+  const summaryFullHtml =
     '<div class="pill tap" onclick="openKpiModal(\'dsex\',compute())"><span>DSEX ('+esc(MARKET_SNAPSHOT.indexDate)+')</span><b>'+fmt(idx[0].value)+' · '+esc(idx[0].change)+'</b></div>'
     +'<div class="pill tap" onclick="openKpiModal(\'dses\',compute())"><span>DSES</span><b>'+fmt(idx[1].value)+' · '+esc(idx[1].change)+'</b></div>'
     +'<div class="pill tap" onclick="openKpiModal(\'ds30\',compute())"><span>DS30</span><b>'+fmt(idx[2].value)+' · '+esc(idx[2].change)+'</b></div>'
@@ -1999,6 +2101,12 @@ function renderMarket(C){
     }).join('') : '<div class="empty">No watchlist data.</div>')
     +'</details>'
     +'<div class="mkt-sources" style="margin-top:12px">Sources, checked 23-24 Dec 2026: <a href="https://stocknama.com/" target="_blank" rel="noopener">StockNama</a> for price, EPS, P/E and dividend; <a href="https://halalstock.bd/" target="_blank" rel="noopener">HalalStock</a> for AAOIFI, S&amp;P and MSCI screening; <a href="https://returnkoto.com/" target="_blank" rel="noopener">ReturnKoto</a> for fund NAV and return. Past return future return guarantee করে না।</div>';
+  MKT_DETAILS.summary={title:'Market Summary',html:summaryFullHtml};
+  $('#marketSummary').innerHTML =
+    '<div class="pill"><span>DSEX ('+esc(MARKET_SNAPSHOT.indexDate)+')</span><b>'+fmt(idx[0].value)+' · '+esc(idx[0].change)+'</b></div>'
+    +'<div class="pill"><span>Upcoming dividends</span><b>'+(upcomingDivs.length?fmt(upcomingDivTotal)+' Taka · next '+esc(upcomingDivs[0].company)+' '+esc(upcomingDivs[0].payment_date):'none recorded')+'</b></div>'
+    +'<div class="pill"><span>এই মাসে investment entry</span><b>'+fmt(monthInvested)+' Taka</b></div>'
+    +'<button type="button" class="mkt-see-btn" onclick="openMarketDetail(\'summary\')"><span>See more · index, watchlist আর sources</span><span>›</span></button>';
 }
 function shortDate(ds){
   const d=new Date(String(ds||'')+'T00:00:00');
