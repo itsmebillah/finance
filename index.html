@@ -1480,7 +1480,11 @@ function mktMonthLabel(monthKey){
    buying a different share, or missing a month, shifts the rotation
    sensibly instead of skipping a share. Buys before the anchor month are
    old holdings and do not move the rotation. */
-function mktRotationPlan(views, monthKeyNow, count){
+function mktRotationPlan(views, monthKeyNow, count, opts){
+  opts=opts||{};
+  const shareMonthly=Number(opts.shareMonthly)>0?Number(opts.shareMonthly):5000;
+  const brokerCash=Number(opts.brokerCash)||0;
+  const priceOf=s=>{ const v=views.find(x=>x.def.symbol===s); return v?Number(v.price)||0:0; };
   const order=views.filter(v=>!v.def.extra).map(v=>v.def.symbol);
   const startMonth=monthKeyNow<MKT_ROTATION_ANCHOR?MKT_ROTATION_ANCHOR:monthKeyNow;
   const buys=[];
@@ -1495,33 +1499,63 @@ function mktRotationPlan(views, monthKeyNow, count){
   if(currentBuys.length) nextSymbol=afterSymbol(currentBuys[currentBuys.length-1].symbol);
   else if(buys.length) nextSymbol=afterSymbol(buys[buys.length-1].symbol);
   else nextSymbol=order[0];
+  /* Carryover (Masum, 24 Dec 2026): money left after a month's buy auto
+     adds to next month's balance. Current month available is the BRAC EPL
+     cash already in the account (it already includes money put in, so the
+     monthly amount is not added again). If cash is below one monthly
+     amount, this month's money has not been put in yet, so available is
+     cash carryover + monthly. Later months: available = previous leftover
+     + monthly, shares = floor(available / price), leftover carries on.
+     A done month uses the actual entry amount and the actual account cash
+     as its leftover, so nothing is double counted. */
   const rows=[];
   let cursor=nextSymbol;
+  let carryover=null;
   for(let i=0;i<(count||12);i++){
     const month=mktMonthAdd(startMonth,i);
     if(i===0 && currentBuys.length){
+      const amount=round2(currentBuys.reduce((a,b)=>a+b.amount,0));
+      carryover=round2(Math.max(0,brokerCash));
       rows.push({month:month,label:mktMonthLabel(month),symbol:currentBuys.map(b=>b.symbol).join(' + '),
         symbols:currentBuys.map(b=>b.symbol),status:'done',
-        amount:round2(currentBuys.reduce((a,b)=>a+b.amount,0)),
+        amount:amount,available:round2(amount+carryover),carryIn:null,
+        price:priceOf(currentBuys[currentBuys.length-1].symbol),shares:null,
+        cost:amount,leftover:carryover,
         date:currentBuys[currentBuys.length-1].date});
     }else{
+      let available, carryIn;
+      if(i===0){
+        if(brokerCash>=shareMonthly){ available=round2(brokerCash); carryIn=null; }
+        else { carryIn=round2(Math.max(0,brokerCash)); available=round2(carryIn+shareMonthly); }
+      }else{
+        carryIn=carryover;
+        available=round2(carryIn+shareMonthly);
+      }
+      const price=priceOf(cursor);
+      const shares=price>0?Math.floor(available/price):0;
+      const cost=round2(shares*price);
+      carryover=round2(available-cost);
       rows.push({month:month,label:mktMonthLabel(month),symbol:cursor,symbols:[cursor],
-        status:i===0?'current':'upcoming',amount:null,date:''});
+        status:i===0?'current':'upcoming',amount:null,date:'',
+        available:available,carryIn:carryIn,price:price,shares:shares,
+        cost:cost,leftover:carryover});
       cursor=afterSymbol(cursor);
     }
   }
   return rows;
 }
-function mktNextBuyPlan(views, monthKeyNow){
-  const rows=mktRotationPlan(views,monthKeyNow,3);
+function mktNextBuyPlan(views, monthKeyNow, opts){
+  const rows=mktRotationPlan(views,monthKeyNow,3,opts);
   const first=rows[0];
   if(first.status==='done'){
     const next=rows[1];
     return {symbol:next.symbol,label:next.label,reason:'এই মাসের কেনা entry recorded আছে। Rotation অনুযায়ী পরের মাসে এটা।',
-      scheduled:true,afterSymbol:rows[2]?rows[2].symbol:null,month:next.month,doneThisMonth:true};
+      scheduled:true,afterSymbol:rows[2]?rows[2].symbol:null,month:next.month,doneThisMonth:true,
+      available:next.available,carryIn:next.carryIn,shares:next.shares,cost:next.cost,leftover:next.leftover};
   }
   return {symbol:first.symbol,label:first.label,reason:'Rotation অনুযায়ী এই মাসে এটা কেনার কথা। কেনার entry দিলেই plan নিজে এগিয়ে যাবে।',
-    scheduled:true,afterSymbol:rows[1]?rows[1].symbol:null,month:first.month,doneThisMonth:false};
+    scheduled:true,afterSymbol:rows[1]?rows[1].symbol:null,month:first.month,doneThisMonth:false,
+    available:first.available,carryIn:first.carryIn,shares:first.shares,cost:first.cost,leftover:first.leftover};
 }
 /* Analysis suggestion (Masum, 24 Dec 2026): ignoring rotation, which of
    the fixed 5 looks best to buy now. Simple transparent score from live
@@ -1642,16 +1676,16 @@ function renderMarket(C){
   const brokerCash = brokerAcct ? Number(brokerAcct.balance||0) : 0;
   const todayKey = dstr(todayDhaka());
   const monthKeyNow = todayKey.slice(0,7);
-  const nextPlan = mktNextBuyPlan(views, monthKeyNow);
+  const nextPlan = mktNextBuyPlan(views, monthKeyNow, {brokerCash:brokerCash, shareMonthly:shareMonthly});
   const planSymbol = nextPlan.symbol;
   const planView = views.find(v=>v.def.symbol===planSymbol) || null;
-  const plannedAmount = brokerCash>0 ? brokerCash : shareMonthly;
-  const plannedShares = planView && planView.price>0 ? Math.floor(plannedAmount/planView.price) : 0;
+  const plannedAmount = nextPlan.available!=null ? nextPlan.available : shareMonthly;
+  const plannedShares = nextPlan.shares!=null ? nextPlan.shares : (planView && planView.price>0 ? Math.floor(plannedAmount/planView.price) : 0);
   const plannedDiv = planView ? round2(plannedShares*planView.def.dps) : 0;
   const upcomingDivs = mktUpcomingDividends();
   const upcomingDivTotal = round2(upcomingDivs.reduce((a,d)=>a+Number(d.amount||0),0));
   const heroNote = planView
-    ? 'Next buy: <b>'+esc(planView.def.symbol)+'</b> ('+esc(nextPlan.label)+')। '+(brokerCash>0?'BRAC EPL cash '+fmt(brokerCash)+' Taka দিয়ে':'মাসের '+fmt(shareMonthly)+' Taka দিয়ে')+' প্রায় '+fmt0(plannedShares)+' shares হলে বছরে আরও প্রায় '+fmt(plannedDiv)+' Taka dividend যোগ হতে পারে। কেনার entry দিলেই এই হিসাব নিজে বদলে যাবে।'
+    ? 'Next buy: <b>'+esc(planView.def.symbol)+'</b> ('+esc(nextPlan.label)+')। '+('carryover সহ available '+fmt(plannedAmount)+' Taka দিয়ে')+' প্রায় '+fmt0(plannedShares)+' shares হলে বছরে আরও প্রায় '+fmt(plannedDiv)+' Taka dividend যোগ হতে পারে। কেনার entry দিলেই এই হিসাব নিজে বদলে যাবে।'
     : 'প্রতি মাসে '+fmt(shareMonthly)+' Taka এই fixed 5 shares-এর মধ্যেই rotation করে কিনুন।';
   $('#marketHero').innerHTML =
     '<div class="mkt-hero"><div class="mkt-hero-top"><div><div class="mkt-eyebrow">Market Analysis</div><h2>আপনার dividend portfolio</h2><p>Fixed 5 shares, মাসে '+fmt0(shareMonthly)+' Taka share buying, আর Shanta + EDGE SIP দিয়ে denmohor saving। Entry দিলেই সব card auto update হবে।</p></div><span class="mkt-date">Snapshot: '+esc(MARKET_SNAPSHOT.date)+'</span></div>'
@@ -1725,38 +1759,39 @@ function renderMarket(C){
 
   if(!MARKET_CALC.symbol || !views.some(v=>v.def.symbol===MARKET_CALC.symbol)) MARKET_CALC.symbol=planSymbol;
   if(MARKET_CALC.amount==null) MARKET_CALC.amount=plannedAmount;
-  const rotationRows=mktRotationPlan(views,monthKeyNow,12);
+  const rotationRows=mktRotationPlan(views,monthKeyNow,12,{brokerCash:brokerCash,shareMonthly:shareMonthly});
   const analysisRanking=mktAnalysisRanking(views);
   const analysisPick=analysisRanking[0];
   const analysisView=analysisPick?analysisPick.view:null;
-  const analysisShares=analysisView&&analysisView.price>0?Math.floor(shareMonthly/analysisView.price):0;
+  const analysisShares=analysisView&&analysisView.price>0?Math.floor(plannedAmount/analysisView.price):0;
   const samePick=analysisPick&&analysisPick.symbol===planSymbol;
-  const rotationHtml='<div class="mkt-rotation-head"><div><h3>Rotation wise: কোন মাসে কোনটা</h3><p>Fixed order: Square, Marico, Berger, LHB, Olympic. মাসে '+fmt(shareMonthly)+' Taka. কেনার entry দিলে ওই মাস done হবে আর rotation নিজে এগিয়ে যাবে। অন্য share কিনলে পরের মাস সেটা অনুযায়ী বদলে যাবে।</p></div></div>'
+  const rotationHtml='<div class="mkt-rotation-head"><div><h3>Rotation wise: কোন মাসে কোনটা</h3><p>Fixed order: Square, Marico, Berger, LHB, Olympic. মাসে '+fmt(shareMonthly)+' Taka. কেনার পর যেটা থেকে যাবে সেটা auto পরের মাসের balance-এ carryover হয়ে যোগ হবে, ওইটা দিয়েও কেনা যাবে। কেনার entry দিলে ওই মাস done হবে আর rotation নিজে এগিয়ে যাবে।</p></div></div>'
     +'<div class="mkt-rotation">'
     +rotationRows.map((r,i)=>{
-      const v=views.find(x=>x.def.symbol===r.symbol);
-      const price=v?v.price:0;
-      const shares=price>0?Math.floor(shareMonthly/price):0;
       const isCurrent=r.status==='current';
-      const badge=r.status==='done'?'কেনা হয়েছে':(isCurrent?'এই মাসে এটা কেনার কথা':(i===1||(rotationRows[0].status==='done'&&i===1)?'এরপর':'Rotation'));
+      const badge=r.status==='done'?'কেনা হয়েছে':(isCurrent?'এই মাসে এটা কেনার কথা':(i===1?'এরপর':'Rotation'));
       let detail='';
-      if(r.status==='done') detail='Entry recorded'+(r.date?', '+esc(r.date):'')+(r.amount?', '+fmt(r.amount)+' Taka':'')+'। পরের মাস rotation অনুযায়ী এগিয়ে গেছে।';
-      else if(isCurrent) detail='মাসের '+fmt(shareMonthly)+' Taka দিয়ে আজকের দাম '+fmt(price)+' Taka হিসাবে প্রায় '+fmt0(shares)+' shares।'
-        +(brokerCash>0&&brokerCash!==shareMonthly?' BRAC EPL cash '+fmt(brokerCash)+' Taka দিয়ে প্রায় '+fmt0(plannedShares)+' shares।':'');
-      else detail='আজকের দাম '+fmt(price)+' Taka হিসাবে প্রায় '+fmt0(shares)+' shares হতে পারে। দাম বদলালে সংখ্যা বদলাবে।';
+      if(r.status==='done'){
+        detail='Entry recorded'+(r.date?', '+esc(r.date):'')+(r.amount?', '+fmt(r.amount)+' Taka':'')+'। BRAC EPL cash এখন '+fmt(r.leftover)+' Taka, এটা পরের মাসের balance-এ carryover হবে। মাসের '+fmt(shareMonthly)+' Taka যোগ হলে পরের মাসে available হবে '+fmt(round2(r.leftover+shareMonthly))+' Taka।';
+      }else{
+        const availNote = r.carryIn==null
+          ? 'Available '+fmt(r.available)+' Taka (BRAC EPL cash)'
+          : 'Available '+fmt(r.available)+' Taka (carryover '+fmt(r.carryIn)+' + monthly '+fmt(shareMonthly)+')';
+        detail=availNote+' · আজকের দাম '+fmt(r.price)+' Taka · প্রায় '+fmt0(r.shares)+' shares · cost প্রায় '+fmt(r.cost)+' Taka · leftover '+fmt(r.leftover)+' Taka পরের মাসে carryover। দাম বদলালে সংখ্যা বদলাবে।';
+      }
       return '<div class="mkt-rot-row '+(r.status==='done'?'done':(isCurrent?'current':''))+'">'
         +'<div class="mkt-rot-main"><div class="mkt-rot-month">'+esc(r.label)+'</div>'
         +'<div class="mkt-rot-symbol">'+esc(r.symbol)+'</div>'
         +'<div class="mkt-rot-detail">'+detail+'</div></div>'
-        +'<div class="mkt-rot-side"><div class="mkt-rot-amount">'+fmt(r.status==='done'&&r.amount?r.amount:shareMonthly)+' Taka</div>'
-        +(r.status!=='done'?'<div class="mkt-rot-shares">প্রায় '+fmt0(shares)+' shares</div>':'')
+        +'<div class="mkt-rot-side"><div class="mkt-rot-amount">'+fmt(r.status==='done'&&r.amount?r.amount:r.available)+' Taka</div>'
+        +(r.status!=='done'?'<div class="mkt-rot-shares">প্রায় '+fmt0(r.shares)+' shares</div><div class="mkt-rot-shares">leftover '+fmt(r.leftover)+'</div>':'<div class="mkt-rot-shares">carryover '+fmt(r.leftover)+'</div>')
         +'<span class="mkt-rot-badge">'+badge+'</span></div></div>';
     }).join('')
     +'</div>';
   const analysisHtml=analysisPick
     ? '<div class="mkt-step active" style="margin-bottom:12px"><span>Analysis suggestion, rotation না মেনে</span><b>'+esc(analysisPick.symbol)+' · score '+fmt(analysisPick.score)+'</b><small>'
       +(samePick?'Rotation আর analysis দুটোই এই মাসে '+esc(planSymbol)+' বলছে। ':'Rotation বলছে '+esc(planSymbol)+', কিন্তু analysis-এ '+esc(analysisPick.symbol)+' এগিয়ে। ')
-      +'কারণ: '+esc(analysisPick.reasons.join(', '))+'। মাসের '+fmt(shareMonthly)+' Taka দিয়ে আজকের দামে প্রায় '+fmt0(analysisShares)+' shares। এটা suggestion মাত্র, সিদ্ধান্ত আপনার। দাম, holding আর avg cost বদলালে score নিজে বদলে যাবে।</small></div>'
+      +'কারণ: '+esc(analysisPick.reasons.join(', '))+'। Carryover সহ available '+fmt(plannedAmount)+' Taka দিয়ে আজকের দামে প্রায় '+fmt0(analysisShares)+' shares। এটা suggestion মাত্র, সিদ্ধান্ত আপনার। দাম, holding আর avg cost বদলালে score নিজে বদলে যাবে।</small></div>'
       +'<div class="note" style="margin-bottom:12px">Analysis ranking: '
       +analysisRanking.map((r,i)=>(i+1)+'. '+esc(r.symbol)+' '+fmt(r.score)).join(' · ')
       +'. Score: dividend yield, P/E, avg cost-এর নিচে কিনা, 52-week range, profit trend আর halal মিলিয়ে।</div>'
@@ -1765,9 +1800,9 @@ function renderMarket(C){
   const lastInvest = (S.investTx||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
   $('#marketBuy').innerHTML =
     '<div class="mkt-plan-steps">'
-    +'<div class="mkt-step active"><span>Rotation pick · '+esc(nextPlan.label)+'</span><b>'+esc(planSymbol)+'</b><small>'+esc(nextPlan.reason)+' Available '+fmt(plannedAmount)+' Taka দিয়ে প্রায় '+fmt0(plannedShares)+' shares।</small></div>'
+    +'<div class="mkt-step active"><span>Rotation pick · '+esc(nextPlan.label)+'</span><b>'+esc(planSymbol)+'</b><small>'+esc(nextPlan.reason)+' Carryover সহ available '+fmt(plannedAmount)+' Taka দিয়ে প্রায় '+fmt0(plannedShares)+' shares, leftover প্রায় '+fmt(nextPlan.leftover||0)+' Taka পরের মাসে যাবে।</small></div>'
     +'<div class="mkt-step"><span>Analysis pick</span><b>'+esc(analysisPick?analysisPick.symbol:'-')+'</b><small>'+(analysisPick?esc(analysisPick.reasons.slice(0,3).join(', ')):'')+'</small></div>'
-    +'<div class="mkt-step"><span>Every month</span><b>'+fmt(shareMonthly)+' rotation</b><small>Square, Marico, Berger, LHB, Olympic. এই 5টার বাইরে না।</small></div>'
+    +'<div class="mkt-step"><span>Every month</span><b>'+fmt(shareMonthly)+' rotation</b><small>Square, Marico, Berger, LHB, Olympic. এই 5টার বাইরে না। Leftover auto carryover হয়ে পরের মাসে যোগ হবে।</small></div>'
     +'</div>'
     +analysisHtml
     +rotationHtml
