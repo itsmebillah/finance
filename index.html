@@ -480,6 +480,7 @@ body.has-ticker footer{padding-bottom:110px}
   <!-- ===== MARKET ===== -->
   <div id="tab-market" class="hidden">
     <div id="marketHero"></div>
+    <div class="kpis four" id="marketKpis"></div>
     <div class="mkt-section-head">
       <div><h2>আপনার fixed 5 shares</h2><p>একই 5টা share, প্রতি মাসে plan অনুযায়ী কেনা। Card-এ tap করলে holding detail দেখা যাবে।</p></div>
       <span class="mkt-badge plan">Monthly share buying: 5,000 Taka</span>
@@ -489,7 +490,6 @@ body.has-ticker footer{padding-bottom:110px}
       <div class="card"><h2>Denmohor SIP</h2><div class="cap">Shanta + EDGE Al-Amin, মাসে মোট 4,000 Taka</div><div id="marketSip"></div></div>
       <div class="card"><h2>Buy Plan + Calculator</h2><div class="cap">কত Taka দিলে কয়টা share আর বছরে কত dividend আসতে পারে</div><div id="marketBuy"></div></div>
     </div>
-    <div class="kpis four" id="marketKpis"></div>
     <div class="card"><h2 id="marketSummaryTitle">Market Summary</h2><div id="marketSummary"></div></div>
   </div>
 </div>
@@ -1351,6 +1351,17 @@ function renderMarket(C){
   const expectedDivMonth = round2(expectedDivYear/12);
   const yieldOnCost = shareCost>0 ? expectedDivYear/shareCost*100 : 0;
   const goalPct = Math.min(100, expectedDivMonth/50000*100);
+  const fundViews = MARKET_SNAPSHOT.funds.map(f=>{
+    const row=(S.investments||[]).find(x=>f.match.test(x.name||''));
+    const units=row ? Number(row.shares||0) : 0;
+    const nav=row && Number(row.current_price)>0 ? Number(row.current_price) : f.nav;
+    const value=round2(units*nav);
+    const cost=row && row.avg_cost!=null && row.avg_cost!=='' ? round2(units*Number(row.avg_cost)) : 0;
+    return {def:f,row:row,units:units,nav:nav,value:value,cost:cost};
+  });
+  const denmohorValue=round2(fundViews.reduce((a,v)=>a+v.value,0));
+  const denmohorTarget=150000;
+  const denmohorPct=Math.min(100,denmohorValue/denmohorTarget*100);
   const brokerAcct = (S.accounts||[]).find(a=>/brac epl/i.test(a.name||''));
   const brokerCash = brokerAcct ? Number(brokerAcct.balance||0) : 0;
   const todayKey = dstr(todayDhaka());
@@ -1364,14 +1375,14 @@ function renderMarket(C){
     : 'প্রতি মাসে 5,000 Taka এই fixed 5 shares-এর মধ্যেই rotation করে কিনুন।';
   $('#marketHero').innerHTML =
     '<div class="mkt-hero"><div class="mkt-hero-top"><div><div class="mkt-eyebrow">Market Analysis</div><h2>আপনার dividend portfolio</h2><p>Fixed 5 shares, মাসে 5,000 Taka share buying, আর Shanta + EDGE SIP দিয়ে denmohor saving। সব হিসাব এক জায়গায়, সহজ করে।</p></div><span class="mkt-date">Snapshot: '+esc(MARKET_SNAPSHOT.date)+'</span></div>'
-    +'<div class="mkt-hero-grid">'
-    +'<div class="mkt-stat"><span>Share value</span><b>'+fmt(shareValue)+'</b><small>Cost '+fmt(shareCost)+'</small></div>'
-    +'<div class="mkt-stat"><span>Gain / Loss</span><b class="'+(shareGain>=0?'mkt-up':'mkt-down')+'">'+mktSigned(shareGain)+'</b><small>'+(shareGain>=0?'+':'')+mktPct(shareGainPct)+' vs cost</small></div>'
-    +'<div class="mkt-stat"><span>Expected dividend</span><b>'+fmt(expectedDivYear)+' / year</b><small>'+fmt(expectedDivMonth)+' / month, yield on cost '+mktPct(yieldOnCost)+'</small></div>'
-    +'<div class="mkt-stat"><span>BRAC EPL cash</span><b>'+fmt(brokerCash)+'</b><small>'+(brokerAcct?esc(brokerAcct.name):'Account not found in database')+'</small></div>'
-    +'</div>'
     +'<div class="mkt-progress"><i style="width:'+Math.max(0.4,goalPct)+'%"></i></div>'
     +'<div class="mkt-progress-note">Goal: মাসে 50,000 Taka dividend. এখন expected '+fmt(expectedDivMonth)+' Taka/month, মানে goal-এর '+mktPct(goalPct,2)+'। '+heroNote+'</div></div>';
+
+  $('#marketKpis').innerHTML =
+    kpiCard('mktportfolio','Share Portfolio',fmt(shareValue),'Cost '+fmt(shareCost)+' · BRAC EPL cash '+fmt(brokerCash),true,'c-navy') +
+    kpiCard('mktgain','Gain / Loss',mktSigned(shareGain),(shareGain>=0?'+':'')+mktPct(shareGainPct)+' vs cost',true,shareGain>=0?'c-green v-green':'c-red v-red') +
+    kpiCard('mktdiv','Expected Dividend',fmt(expectedDivYear)+' / yr',fmt(expectedDivMonth)+' / month · yield on cost '+mktPct(yieldOnCost),true,'c-teal') +
+    kpiCard('mktdenmohor','Denmohor SIP',fmt(denmohorValue),mktPct(denmohorPct,1)+' of '+fmt(denmohorTarget)+' · 4,000/month',true,'c-amber');
 
   $('#marketHoldings').innerHTML = views.map(v=>{
     const d=v.def;
@@ -1399,17 +1410,6 @@ function renderMarket(C){
       +'</button>';
   }).join('');
 
-  const fundViews = MARKET_SNAPSHOT.funds.map(f=>{
-    const row=(S.investments||[]).find(x=>f.match.test(x.name||''));
-    const units=row ? Number(row.shares||0) : 0;
-    const nav=row && Number(row.current_price)>0 ? Number(row.current_price) : f.nav;
-    const value=round2(units*nav);
-    const cost=row && row.avg_cost!=null && row.avg_cost!=='' ? round2(units*Number(row.avg_cost)) : 0;
-    return {def:f,row:row,units:units,nav:nav,value:value,cost:cost};
-  });
-  const denmohorValue=round2(fundViews.reduce((a,v)=>a+v.value,0));
-  const denmohorTarget=150000;
-  const denmohorPct=Math.min(100,denmohorValue/denmohorTarget*100);
   const monthsNoReturn=mktMonthsToTarget(denmohorValue,4000,0,denmohorTarget);
   const monthsAt6=mktMonthsToTarget(denmohorValue,4000,0.06,denmohorTarget);
   $('#marketSip').innerHTML =
@@ -1446,20 +1446,18 @@ function renderMarket(C){
   updateMarketCalc();
 
   const idx = MARKET_SNAPSHOT.indices;
-  $('#marketKpis').innerHTML =
-    kpiCard('dsex','DSEX',fmt(idx[0].value),idx[0].change,true,'c-navy') +
-    kpiCard('dses','DSES',fmt(idx[1].value),idx[1].change,true,'c-teal') +
-    kpiCard('ds30','DS30',fmt(idx[2].value),idx[2].change,true,'c-purple') +
-    kpiCard('turn','Turnover',fmt(idx[3].value)+' mn',idx[3].change,true,'c-amber');
   const latestLive = useLive ? live.map(r=>String(r.updated_at||'')).sort().pop() : '';
   const wl = useLive ? live.map(r=>({symbol:r.symbol, price:null, sessions:r.sessions, verdict:verdictEn(r.verdict), halal:!!r.is_halal, reason:String(r.verdict||'')})) : MARKET_SNAPSHOT.watchlist;
   $('#marketSummary').innerHTML =
-    '<div class="pill"><span>Fixed portfolio</span><b>5 shares</b></div>'
+    '<div class="pill tap" onclick="openKpiModal(\'dsex\',compute())"><span>DSEX ('+esc(MARKET_SNAPSHOT.indexDate)+')</span><b>'+fmt(idx[0].value)+' · '+esc(idx[0].change)+'</b></div>'
+    +'<div class="pill tap" onclick="openKpiModal(\'dses\',compute())"><span>DSES</span><b>'+fmt(idx[1].value)+' · '+esc(idx[1].change)+'</b></div>'
+    +'<div class="pill tap" onclick="openKpiModal(\'ds30\',compute())"><span>DS30</span><b>'+fmt(idx[2].value)+' · '+esc(idx[2].change)+'</b></div>'
+    +'<div class="pill"><span>Fixed portfolio</span><b>5 shares</b></div>'
     +'<div class="pill"><span>Share price snapshot</span><b>'+esc(MARKET_SNAPSHOT.date)+'</b></div>'
     +'<div class="pill"><span>Daily database analysis</span><b>'+(useLive?wl.length+' symbols':'not loaded yet')+'</b></div>'
     +(latestLive?'<div class="pill"><span>Database updated</span><b>'+esc(latestLive.slice(0,10))+'</b></div>':'')
     +'<div class="pill"><span>Market status</span><b>DSE closed Fri-Sat</b></div>'
-    +'<div class="note">Index cards are a dated snapshot from '+esc(MARKET_SNAPSHOT.indexDate)+'. Holdings, cash, units and costs are live from Supabase. Newer database prices replace the snapshot price automatically.</div>'
+    +'<div class="note">DSE index lines are a dated snapshot from '+esc(MARKET_SNAPSHOT.indexDate)+'. Holdings, cash, units and costs are live from Supabase. Newer database prices replace the snapshot price automatically.</div>'
     +'<details class="mkt-details"><summary>Daily watchlist details ('+wl.length+')</summary>'
     +(wl.length ? wl.map(r=>{
       const halalTag = r.halal ? 'Halal' : 'Not halal';
@@ -1636,6 +1634,37 @@ function openKpiModal(id, C){
       +'<div class="pill"><span>Total deposited</span><b>'+fmt(C.daanDeposits)+'</b></div>'
       +'<div class="pill"><span>Total donated (recorded)</span><b>'+fmt(C.daanGiven)+'</b></div>'
       +'<h3>Last 5 entries</h3>'+(lastDaan.length?lastDaan.map(d=>'<div class="pill"><span>'+esc(d.date)+' · '+esc(d.type)+(d.section?' · '+esc(d.section):'')+'</span><b>'+fmt(d.amount)+'</b></div>').join(''):'<div class="empty">No daan entries yet.</div>');
+  } else if(id==='mktportfolio' || id==='mktgain' || id==='mktdiv' || id==='mktdenmohor'){
+    const views=MARKET_SNAPSHOT.shares.map(mktShareView);
+    const sCost=round2(views.reduce((a,v)=>a+v.cost,0)), sVal=round2(views.reduce((a,v)=>a+v.value,0));
+    const sDiv=round2(views.reduce((a,v)=>a+v.expectedDiv,0));
+    const broker=(S.accounts||[]).find(a=>/brac epl/i.test(a.name||''));
+    if(id==='mktportfolio'){
+      h='<h2>Share Portfolio</h2><div class="note">আপনার fixed 5 shares. Holdings আর cost live database থেকে, price snapshot বা নতুন database price থেকে।</div>'
+        +views.map(v=>'<div class="pill"><span>'+esc(v.def.symbol)+' · '+fmt(v.qty)+' shares</span><b>'+fmt(v.value)+'</b></div>').join('')
+        +'<div class="pill"><span><b>Total share value</b></span><b>'+fmt(sVal)+'</b></div>'
+        +'<div class="pill"><span>Total cost</span><b>'+fmt(sCost)+'</b></div>'
+        +'<div class="pill"><span>BRAC EPL cash ready</span><b>'+fmt(broker?Number(broker.balance||0):0)+'</b></div>';
+    } else if(id==='mktgain'){
+      const g=round2(sVal-sCost);
+      h='<h2>Gain / Loss</h2><div class="note">Unrealised gain or loss, মানে এখন বিক্রি করলে যা হতো। Dividend আলাদা।</div>'
+        +views.filter(v=>v.qty>0).map(v=>'<div class="pill"><span>'+esc(v.def.symbol)+'</span><b>'+mktSigned(v.gain)+' ('+(v.gainPct>=0?'+':'')+mktPct(v.gainPct,1)+')</b></div>').join('')
+        +'<div class="pill"><span><b>Total</b></span><b>'+mktSigned(g)+' ('+(sCost>0?mktPct(g/sCost*100):'0.00%')+')</b></div>';
+    } else if(id==='mktdiv'){
+      h='<h2>Expected Dividend</h2><div class="note">Last declared dividend per share ধরে হিসাব। Company dividend বদলাতে পারে, guaranteed না।</div>'
+        +views.map(v=>'<div class="pill"><span>'+esc(v.def.symbol)+' · '+fmt(v.qty)+' x '+fmt(v.def.dps)+'</span><b>'+fmt(v.expectedDiv)+' / year</b></div>').join('')
+        +'<div class="pill"><span><b>Total expected</b></span><b>'+fmt(sDiv)+' / year</b></div>'
+        +'<div class="pill"><span>Per month average</span><b>'+fmt(round2(sDiv/12))+'</b></div>'
+        +'<div class="pill"><span>Yield on cost</span><b>'+(sCost>0?mktPct(sDiv/sCost*100):'0.00%')+'</b></div>'
+        +'<div class="note">Goal মাসে 50,000 Taka dividend. Square dividend-এর purification হিসাব আলাদা রাখুন।</div>';
+    } else {
+      const funds=MARKET_SNAPSHOT.funds.map(f=>{ const row=(S.investments||[]).find(x=>f.match.test(x.name||'')); const units=row?Number(row.shares||0):0; const nav=row&&Number(row.current_price)>0?Number(row.current_price):f.nav; return {name:f.name,units:units,nav:nav,value:round2(units*nav),monthly:f.monthly}; });
+      const total=round2(funds.reduce((a,v)=>a+v.value,0));
+      h='<h2>Denmohor SIP</h2><div class="note">Shanta 2,000 + EDGE Al-Amin 2,000, মাসে মোট 4,000 Taka। Target প্রায় 150,000 Taka।</div>'
+        +funds.map(v=>'<div class="pill"><span>'+esc(v.name)+'<br><small>'+fmt(v.units)+' units · NAV '+fmt(v.nav)+'</small></span><b>'+fmt(v.value)+'</b></div>').join('')
+        +'<div class="pill"><span><b>Saved so far</b></span><b>'+fmt(total)+' ('+mktPct(total/150000*100,1)+')</b></div>'
+        +'<div class="pill"><span>Still to go</span><b>'+fmt(round2(150000-total))+'</b></div>';
+    }
   } else if(id==='dsex' || id==='dses' || id==='ds30' || id==='turn'){
     const idxMap = {dsex:0, dses:1, ds30:2, turn:3};
     const ix = MARKET_SNAPSHOT.indices[idxMap[id]];
