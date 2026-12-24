@@ -319,6 +319,7 @@ button.mkt-share:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,
 .mkt-calc-result{grid-column:1/-1;background:linear-gradient(120deg,#e6f4f5,#fff8ec);border:1px solid #cfe0ea;border-radius:12px;padding:13px 14px;font-size:14px;line-height:1.65}
 .mkt-calc-result b{color:var(--navy)}
 .mkt-goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.mkt-goal-grid .mkt-metric span{white-space:normal;overflow-wrap:break-word;word-break:normal}
 .mkt-goal-scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .mkt-goal-scen .mkt-step.active{background:#eef8f2;border-color:#bfe3cf}
 .mkt-sources{font-size:12.5px;color:var(--muted);line-height:1.65}
@@ -1635,7 +1636,14 @@ function mktMonthsToTarget(current, monthly, annualRate, target){
    of his share investment entries (invest_tx, SIP/fund entries excluded
    because those are denmohor saving) over the last 6 months, with the
    all-time average shown beside it. A new entry of any amount, 3,000 or
-   10,000, changes the average and the years on the next render. */
+   10,000, changes the average and the years on the next render.
+   Correction (24 Dec 2026, Masum spotted it): holdings were seeded /
+   bought before entries existed, so invest_tx total (2,000) was far
+   below holdings cost (5,969) and the card understated the average as
+   1,000/month. Invested base is therefore max(entry total, holdings
+   cost); when holdings cost is higher, the gap is opening/earlier
+   buying with no entry, and the average is invested base divided by
+   months since the first investment entry. No data is invented. */
 function mktShareInvestEntries(entries){
   return (entries||S.investTx||[]).filter(r=>{
     if(!(Number(r.amount||0)>0)) return false;
@@ -1670,10 +1678,22 @@ function mktDividendProjection(views, opts){
   const months6=win.length ? Math.min(6,mktMonthDiff(String(win[0].date).slice(0,7),monthKeyNow)) : 0;
   const avg6=months6>0 ? round2(total6/months6) : 0;
   const totalAll=round2(entries.reduce((a,r)=>a+Number(r.amount||0),0));
-  const monthsAll=entries.length ? mktMonthDiff(String(entries[0].date).slice(0,7),monthKeyNow) : 0;
+  const monthsAll=entries.length ? Math.max(1,mktMonthDiff(String(entries[0].date).slice(0,7),monthKeyNow)) : 0;
   const avgAll=monthsAll>0 ? round2(totalAll/monthsAll) : 0;
-  const usingFallback=!(avg6>0);
-  const avgMonthly=usingFallback ? shareMonthly : avg6;
+  /* Holdings cost is the real invested base when entries are incomplete
+     (seeded/earlier holdings with no buy entry). Never add the two
+     together: a recorded buy raises both, so max() avoids double count. */
+  const holdingsCost=round2(Number(opts.holdingsCost)||0);
+  const investedBase=round2(Math.max(totalAll,holdingsCost));
+  const openingGap=round2(Math.max(0,holdingsCost-totalAll));
+  const monthsInvesting=monthsAll>0 ? monthsAll : (investedBase>0 ? 1 : 0);
+  const avgInvested=monthsInvesting>0 ? round2(investedBase/monthsInvesting) : 0;
+  const entriesIncomplete=openingGap>0;
+  const usingFallback=!(avgInvested>0);
+  /* Incomplete entries: last-6-months entry average understates reality,
+     so project from the corrected invested-base average. Complete
+     entries: keep the recent (last 6 months) pace. */
+  const avgMonthly=usingFallback ? shareMonthly : (entriesIncomplete ? avgInvested : (avg6>0 ? avg6 : avgInvested));
   const scenario=rate=>{
     const months=mktMonthsToTarget(currentValue,avgMonthly,rate,required);
     if(months==null) return {rate:rate,months:null,years:null,pocket:null,final:null};
@@ -1698,7 +1718,11 @@ function mktDividendProjection(views, opts){
   return {goal:goal,avgYield:avgYield,avgYieldPct:avgYield*100,required:required,
     currentValue:currentValue,entries:entries,entryCount:entries.length,
     total6:total6,months6:months6,avg6:avg6,totalAll:totalAll,monthsAll:monthsAll,
-    avgAll:avgAll,avgMonthly:avgMonthly,usingFallback:usingFallback,
+    avgAll:avgAll,holdingsCost:holdingsCost,investedBase:investedBase,
+    openingGap:openingGap,monthsInvesting:monthsInvesting,avgInvested:avgInvested,
+    entriesIncomplete:entriesIncomplete,
+    firstEntryMonth:entries.length?String(entries[0].date).slice(0,7):null,
+    avgMonthly:avgMonthly,usingFallback:usingFallback,
     lastAmounts:entries.slice(-3).map(r=>Number(r.amount||0)),
     scenarios:[0.08,0.10,0.12].map(scenario),increase:increase};
 }
@@ -1753,6 +1777,7 @@ function renderMarket(C){
   const todayKey = dstr(todayDhaka());
   const monthKeyNow = todayKey.slice(0,7);
   const proj = mktDividendProjection(views, {dividendGoal:dividendGoal, shareMonthly:shareMonthly,
+    holdingsCost:shareCost,
     currentValue:round2(shareValue+brokerCash), monthKeyNow:monthKeyNow});
   const projYears = sc => sc.months==null ? 'হিসাব হচ্ছে না' : sc.years+' years ('+sc.months+' months)';
   $('#marketGoal').innerHTML =
@@ -1760,16 +1785,19 @@ function renderMarket(C){
     +'<div class="pill"><span>এখন expected dividend</span><b>'+fmt(expectedDivMonth)+' Taka/month · goal-এর '+mktPct(goalPct,2)+'</b></div>'
     +'<div class="mkt-bar"><i style="width:'+Math.max(1,goalPct)+'%"></i></div>'
     +'<div class="mkt-goal-grid">'
-    +'<div class="mkt-metric"><span>Portfolio এখন</span><b>'+fmt0(shareValue)+'</b></div>'
+    +'<div class="mkt-metric"><span>Share-এ মোট invest (holdings cost)</span><b>'+fmt0(proj.holdingsCost)+'</b></div>'
+    +'<div class="mkt-metric"><span>Portfolio এখন (market value)</span><b>'+fmt0(shareValue)+'</b></div>'
     +'<div class="mkt-metric"><span>BRAC EPL cash সহ</span><b>'+fmt0(proj.currentValue)+'</b></div>'
     +'<div class="mkt-metric"><span>5 share গড় yield</span><b>'+mktPct(proj.avgYieldPct)+'</b></div>'
     +'<div class="mkt-metric"><span>দরকারি portfolio</span><b>'+fmt0(proj.required)+'</b></div>'
     +'</div>'
     +'<div class="note">মাসে '+fmt0(proj.goal)+' মানে বছরে '+fmt0(proj.goal*12)+' Taka dividend। আপনার 5 share-এর গড় yield '+mktPct(proj.avgYieldPct)+' ধরলে মোট portfolio লাগবে প্রায় <b>'+mktBig(proj.required)+'</b>। পুরোটা পকেট থেকে দিতে হবে না, growth আর reinvest করা dividend-ও যোগ হবে।</div>'
-    +'<div class="pill" style="margin-top:10px"><span>আপনার আসল average investment (last 6 months)</span><b>'+fmt0(proj.avgMonthly)+' Taka/month</b></div>'
+    +'<div class="pill" style="margin-top:10px"><span>আপনার আসল average investment'+(proj.entriesIncomplete?' (holdings cost দিয়ে হিসাব)':' (last 6 months)')+'</span><b>'+fmt0(proj.avgMonthly)+' Taka/month</b></div>'
     +(proj.usingFallback
       ? '<div class="note">Share investment entry এখনো পাওয়া যায়নি, তাই plan amount '+fmt0(shareMonthly)+' Taka/month ধরে হিসাব। Entry দিলেই আসল average দিয়ে হিসাব হবে।</div>'
-      : '<div class="note">Last 6 months-এ share investment entry '+fmt0(proj.total6)+' Taka, '+proj.months6+' months-এ গড়ে <b>'+fmt0(proj.avg6)+' Taka/month</b>। All-time: '+fmt0(proj.totalAll)+' Taka, '+proj.monthsAll+' months-এ গড়ে '+fmt0(proj.avgAll)+' Taka/month। শেষ entry গুলো: '+proj.lastAmounts.map(a=>fmt0(a)).join(', ')+' Taka। Amount উল্টাপাল্টা হলেও সমস্যা নেই, এই মাসে 5,000, পরের মাসে 3,000, তারপর 10,000 দিলে average আর বছর নিজে বদলে যাবে। SIP entry এখানে ধরা হয়নি, ওটা denmohor।</div>')
+      : proj.entriesIncomplete
+      ? '<div class="note">আপনার share holdings-এর মোট cost <b>'+fmt0(proj.holdingsCost)+' Taka</b>, কিন্তু share কেনার entry পাওয়া গেছে মাত্র '+fmt0(proj.totalAll)+' Taka। বাকি <b>'+fmt0(proj.openingGap)+' Taka</b>-র কেনা entry-তে নেই, ওটা আগের/opening holding। তাই শুধু entry দিয়ে average কম দেখাচ্ছিল। এখন মোট invest '+fmt0(proj.investedBase)+' Taka ধরে, প্রথম investment থেকে '+proj.monthsInvesting+' months-এ গড়ে <b>'+fmt0(proj.avgInvested)+' Taka/month</b> হিসাব করা হয়েছে, নিচের বছরগুলোও এই average দিয়েই। নতুন কেনার entry দিলে holdings cost আর average নিজে বদলে যাবে। SIP entry এখানে ধরা হয়নি, ওটা denmohor।</div>'
+      : '<div class="note">Share-এ মোট invest (holdings cost) <b>'+fmt0(proj.holdingsCost)+' Taka</b>। Last 6 months-এ share investment entry '+fmt0(proj.total6)+' Taka, '+proj.months6+' months-এ গড়ে <b>'+fmt0(proj.avg6)+' Taka/month</b>। All-time entry: '+fmt0(proj.totalAll)+' Taka, '+proj.monthsAll+' months-এ গড়ে '+fmt0(proj.avgAll)+' Taka/month। শেষ entry গুলো: '+proj.lastAmounts.map(a=>fmt0(a)).join(', ')+' Taka। Amount উল্টাপাল্টা হলেও সমস্যা নেই, এই মাসে 5,000, পরের মাসে 3,000, তারপর 10,000 দিলে average আর বছর নিজে বদলে যাবে। SIP entry এখানে ধরা হয়নি, ওটা denmohor।</div>')
     +'<div class="mkt-goal-scen">'
     +proj.scenarios.map(sc=>'<div class="mkt-step'+(sc.rate===0.10?' active':'')+'"><span>Growth '+Math.round(sc.rate*100)+'%/year ধরলে</span><b>'+projYears(sc)+'</b><small>পকেট থেকে মোট প্রায় '+(sc.pocket==null?'-':mktBig(sc.pocket))+'। Portfolio হবে প্রায় '+(sc.final==null?'-':mktBig(sc.final))+'।</small></div>').join('')
     +'<div class="mkt-step"><span>প্রতি বছর 10% বাড়ালে</span><b>'+projYears(proj.increase)+'</b><small>Growth 10%/year ধরে, monthly amount প্রতি বছর 10% বাড়ালে পকেট থেকে মোট প্রায় '+(proj.increase.pocket==null?'-':mktBig(proj.increase.pocket))+'। Salary বাড়ার সাথে invest বাড়ালে সময় কমে আসবে।</small></div>'
