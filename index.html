@@ -318,6 +318,9 @@ button.mkt-share:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,
 .mkt-calc label{margin:0 0 5px}
 .mkt-calc-result{grid-column:1/-1;background:linear-gradient(120deg,#e6f4f5,#fff8ec);border:1px solid #cfe0ea;border-radius:12px;padding:13px 14px;font-size:14px;line-height:1.65}
 .mkt-calc-result b{color:var(--navy)}
+.mkt-goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.mkt-goal-scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.mkt-goal-scen .mkt-step.active{background:#eef8f2;border-color:#bfe3cf}
 .mkt-sources{font-size:12.5px;color:var(--muted);line-height:1.65}
 .mkt-sources a{color:var(--teal-d);font-weight:700;text-decoration:none}
 .mkt-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
@@ -578,6 +581,7 @@ body.has-ticker footer{padding-bottom:110px}
       <span class="mkt-badge plan" id="marketPlanBadge">Monthly share buying</span>
     </div>
     <div class="mkt-share-grid" id="marketHoldings"></div>
+    <div class="card"><h2>Dividend Goal Projection</h2><div class="cap">মাসে 50,000 Taka dividend পেতে কত invest লাগবে, আর আপনার আসল entry অনুযায়ী কত বছর লাগতে পারে</div><div id="marketGoal"></div></div>
     <div class="mkt-two">
       <div class="card"><h2>Denmohor SIP</h2><div class="cap" id="marketSipCap">Shanta + EDGE Al-Amin SIP</div><div id="marketSip"></div></div>
       <div class="card"><h2>Buy Plan + Calculator</h2><div class="cap">কত Taka দিলে কয়টা share আর বছরে কত dividend আসতে পারে</div><div id="marketBuy"></div></div>
@@ -1626,6 +1630,78 @@ function mktMonthsToTarget(current, monthly, annualRate, target){
   if(r<=0) return Math.ceil((target-current)/monthly);
   return Math.ceil(Math.log((target*r+monthly)/(current*r+monthly))/Math.log(1+r));
 }
+/* Dividend goal projection (Masum, 24 Dec 2026): irregular amounts are
+   fine. The monthly figure is NOT assumed fixed: it is the real average
+   of his share investment entries (invest_tx, SIP/fund entries excluded
+   because those are denmohor saving) over the last 6 months, with the
+   all-time average shown beside it. A new entry of any amount, 3,000 or
+   10,000, changes the average and the years on the next render. */
+function mktShareInvestEntries(entries){
+  return (entries||S.investTx||[]).filter(r=>{
+    if(!(Number(r.amount||0)>0)) return false;
+    const text=((r.category||'')+' '+(r.details||'')).toLowerCase();
+    return !/shanta|edge|sip|fund|amanah|al-?amin|denmohor/.test(text);
+  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+}
+function mktMonthDiff(fromMonth, toMonth){
+  return (Number(toMonth.slice(0,4))-Number(fromMonth.slice(0,4)))*12
+    + (Number(toMonth.slice(5,7))-Number(fromMonth.slice(5,7))) + 1;
+}
+function mktBig(v){
+  const n=Number(v)||0;
+  if(n>=10000000) return fmt0(n)+' Taka (প্রায় '+(n/10000000).toFixed(2)+' crore)';
+  if(n>=100000) return fmt0(n)+' Taka (প্রায় '+(n/100000).toFixed(2)+' lakh)';
+  return fmt0(n)+' Taka';
+}
+function mktDividendProjection(views, opts){
+  opts=opts||{};
+  const goal=Number(opts.dividendGoal)>0?Number(opts.dividendGoal):50000;
+  const shareMonthly=Number(opts.shareMonthly)>0?Number(opts.shareMonthly):5000;
+  const currentValue=Number(opts.currentValue)||0;
+  const monthKeyNow=opts.monthKeyNow||dstr(todayDhaka()).slice(0,7);
+  const fixed=views.filter(v=>!v.def.extra && v.price>0 && v.def.dps>0);
+  const avgYield=fixed.length ? fixed.reduce((a,v)=>a+v.def.dps/v.price,0)/fixed.length : 0;
+  const required=avgYield>0 ? round2(goal*12/avgYield) : 0;
+  const entries=mktShareInvestEntries(opts.entries)
+    .filter(r=>String(r.date||'').slice(0,7)<=monthKeyNow);
+  const windowStart=mktMonthAdd(monthKeyNow,-5);
+  const win=entries.filter(r=>String(r.date||'').slice(0,7)>=windowStart);
+  const total6=round2(win.reduce((a,r)=>a+Number(r.amount||0),0));
+  const months6=win.length ? Math.min(6,mktMonthDiff(String(win[0].date).slice(0,7),monthKeyNow)) : 0;
+  const avg6=months6>0 ? round2(total6/months6) : 0;
+  const totalAll=round2(entries.reduce((a,r)=>a+Number(r.amount||0),0));
+  const monthsAll=entries.length ? mktMonthDiff(String(entries[0].date).slice(0,7),monthKeyNow) : 0;
+  const avgAll=monthsAll>0 ? round2(totalAll/monthsAll) : 0;
+  const usingFallback=!(avg6>0);
+  const avgMonthly=usingFallback ? shareMonthly : avg6;
+  const scenario=rate=>{
+    const months=mktMonthsToTarget(currentValue,avgMonthly,rate,required);
+    if(months==null) return {rate:rate,months:null,years:null,pocket:null,final:null};
+    const r=Math.pow(1+rate,1/12)-1;
+    const final=r>0 ? currentValue*Math.pow(1+r,months)+avgMonthly*(Math.pow(1+r,months)-1)/r
+                    : currentValue+avgMonthly*months;
+    return {rate:rate,months:months,years:Math.round(months/12*10)/10,
+      pocket:round2(avgMonthly*months),final:round2(final)};
+  };
+  /* Same average, but the monthly amount rises 10% every year. */
+  const increase=(()=>{
+    const rate=0.10, r=Math.pow(1+rate,1/12)-1;
+    let bal=currentValue, monthly=avgMonthly, pocket=0, months=0;
+    while(bal<required && months<600){
+      bal=bal*(1+r)+monthly; pocket+=monthly; months++;
+      if(months%12===0) monthly=round2(monthly*1.10);
+    }
+    return {rate:rate,months:bal>=required?months:null,
+      years:bal>=required?Math.round(months/12*10)/10:null,
+      pocket:bal>=required?round2(pocket):null,final:round2(bal)};
+  })();
+  return {goal:goal,avgYield:avgYield,avgYieldPct:avgYield*100,required:required,
+    currentValue:currentValue,entries:entries,entryCount:entries.length,
+    total6:total6,months6:months6,avg6:avg6,totalAll:totalAll,monthsAll:monthsAll,
+    avgAll:avgAll,avgMonthly:avgMonthly,usingFallback:usingFallback,
+    lastAmounts:entries.slice(-3).map(r=>Number(r.amount||0)),
+    scenarios:[0.08,0.10,0.12].map(scenario),increase:increase};
+}
 function updateMarketCalc(){
   const sel=$('#mktCalcSymbol'), amtEl=$('#mktCalcAmount'), out=$('#mktCalcResult');
   if(!sel || !amtEl || !out) return;
@@ -1676,6 +1752,29 @@ function renderMarket(C){
   const brokerCash = brokerAcct ? Number(brokerAcct.balance||0) : 0;
   const todayKey = dstr(todayDhaka());
   const monthKeyNow = todayKey.slice(0,7);
+  const proj = mktDividendProjection(views, {dividendGoal:dividendGoal, shareMonthly:shareMonthly,
+    currentValue:round2(shareValue+brokerCash), monthKeyNow:monthKeyNow});
+  const projYears = sc => sc.months==null ? 'হিসাব হচ্ছে না' : sc.years+' years ('+sc.months+' months)';
+  $('#marketGoal').innerHTML =
+    '<div class="pill"><span>Goal: মাসে dividend</span><b>'+fmt0(proj.goal)+' Taka</b></div>'
+    +'<div class="pill"><span>এখন expected dividend</span><b>'+fmt(expectedDivMonth)+' Taka/month · goal-এর '+mktPct(goalPct,2)+'</b></div>'
+    +'<div class="mkt-bar"><i style="width:'+Math.max(1,goalPct)+'%"></i></div>'
+    +'<div class="mkt-goal-grid">'
+    +'<div class="mkt-metric"><span>Portfolio এখন</span><b>'+fmt0(shareValue)+'</b></div>'
+    +'<div class="mkt-metric"><span>BRAC EPL cash সহ</span><b>'+fmt0(proj.currentValue)+'</b></div>'
+    +'<div class="mkt-metric"><span>5 share গড় yield</span><b>'+mktPct(proj.avgYieldPct)+'</b></div>'
+    +'<div class="mkt-metric"><span>দরকারি portfolio</span><b>'+fmt0(proj.required)+'</b></div>'
+    +'</div>'
+    +'<div class="note">মাসে '+fmt0(proj.goal)+' মানে বছরে '+fmt0(proj.goal*12)+' Taka dividend। আপনার 5 share-এর গড় yield '+mktPct(proj.avgYieldPct)+' ধরলে মোট portfolio লাগবে প্রায় <b>'+mktBig(proj.required)+'</b>। পুরোটা পকেট থেকে দিতে হবে না, growth আর reinvest করা dividend-ও যোগ হবে।</div>'
+    +'<div class="pill" style="margin-top:10px"><span>আপনার আসল average investment (last 6 months)</span><b>'+fmt0(proj.avgMonthly)+' Taka/month</b></div>'
+    +(proj.usingFallback
+      ? '<div class="note">Share investment entry এখনো পাওয়া যায়নি, তাই plan amount '+fmt0(shareMonthly)+' Taka/month ধরে হিসাব। Entry দিলেই আসল average দিয়ে হিসাব হবে।</div>'
+      : '<div class="note">Last 6 months-এ share investment entry '+fmt0(proj.total6)+' Taka, '+proj.months6+' months-এ গড়ে <b>'+fmt0(proj.avg6)+' Taka/month</b>। All-time: '+fmt0(proj.totalAll)+' Taka, '+proj.monthsAll+' months-এ গড়ে '+fmt0(proj.avgAll)+' Taka/month। শেষ entry গুলো: '+proj.lastAmounts.map(a=>fmt0(a)).join(', ')+' Taka। Amount উল্টাপাল্টা হলেও সমস্যা নেই, এই মাসে 5,000, পরের মাসে 3,000, তারপর 10,000 দিলে average আর বছর নিজে বদলে যাবে। SIP entry এখানে ধরা হয়নি, ওটা denmohor।</div>')
+    +'<div class="mkt-goal-scen">'
+    +proj.scenarios.map(sc=>'<div class="mkt-step'+(sc.rate===0.10?' active':'')+'"><span>Growth '+Math.round(sc.rate*100)+'%/year ধরলে</span><b>'+projYears(sc)+'</b><small>পকেট থেকে মোট প্রায় '+(sc.pocket==null?'-':mktBig(sc.pocket))+'। Portfolio হবে প্রায় '+(sc.final==null?'-':mktBig(sc.final))+'।</small></div>').join('')
+    +'<div class="mkt-step"><span>প্রতি বছর 10% বাড়ালে</span><b>'+projYears(proj.increase)+'</b><small>Growth 10%/year ধরে, monthly amount প্রতি বছর 10% বাড়ালে পকেট থেকে মোট প্রায় '+(proj.increase.pocket==null?'-':mktBig(proj.increase.pocket))+'। Salary বাড়ার সাথে invest বাড়ালে সময় কমে আসবে।</small></div>'
+    +'</div>'
+    +'<div class="note">এটা estimate, guaranteed না। Dividend reinvest করা আর yield মোটামুটি একই থাকা ধরা হয়েছে। দাম, dividend, আপনার entry আর goal setting বদলালে এই card নিজে update হবে।</div>';
   const nextPlan = mktNextBuyPlan(views, monthKeyNow, {brokerCash:brokerCash, shareMonthly:shareMonthly});
   const planSymbol = nextPlan.symbol;
   const planView = views.find(v=>v.def.symbol===planSymbol) || null;
