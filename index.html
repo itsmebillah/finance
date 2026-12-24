@@ -322,6 +322,11 @@ button.mkt-share:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,
 .mkt-goal-grid .mkt-metric span{white-space:normal;overflow-wrap:break-word;word-break:normal}
 .mkt-goal-scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .mkt-goal-scen .mkt-step.active{background:#eef8f2;border-color:#bfe3cf}
+.mkt-milestones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.mkt-milestones .mkt-step{min-width:0}
+.mkt-milestones .mkt-step.done{background:#eef8f2;border-color:#bfe3cf}
+.mkt-milestones .mkt-step.next{background:#fff8ec;border-color:#f2c078;box-shadow:0 0 0 1px #f2c078 inset}
+.mkt-milestones .mkt-step.upcoming{opacity:.78}
 .mkt-sources{font-size:12.5px;color:var(--muted);line-height:1.65}
 .mkt-sources a{color:var(--teal-d);font-weight:700;text-decoration:none}
 .mkt-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
@@ -1715,7 +1720,30 @@ function mktDividendProjection(views, opts){
       years:bal>=required?Math.round(months/12*10)/10:null,
       pocket:bal>=required?round2(pocket):null,final:round2(bal)};
   })();
+  /* Milestone ladder (Masum approved 24 Dec 2026): the 50,000/month
+     goal split into steps. Every date is recomputed on each render
+     from the current portfolio, the real average monthly investment
+     (irregular amounts fine) and the fixed-5 average yield, at 10%
+     yearly growth. Nothing is hard-coded. Estimate, not guaranteed. */
+  const expectedDivMonth=Number(opts.expectedDivMonth)||0;
+  const bnMonths=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  let nextFound=false;
+  const milestones=[500,1000,5000,10000,25000,50000].map(m=>{
+    const req=avgYield>0 ? round2(m*12/avgYield) : 0;
+    const done=expectedDivMonth>=m || (req>0 && currentValue>=req);
+    const months=done ? 0 : mktMonthsToTarget(currentValue,avgMonthly,0.10,req);
+    let status='upcoming';
+    if(done) status='done';
+    else if(!nextFound){ status='next'; nextFound=true; }
+    const etaKey=(months!=null && months>0) ? mktMonthAdd(monthKeyNow,months) : monthKeyNow;
+    return {monthly:m,required:req,months:months,
+      years:months==null?null:Math.round(months/12*10)/10,
+      gap:round2(Math.max(0,req-currentValue)),status:status,
+      eta:bnMonths[Number(etaKey.slice(5,7))-1]+' '+etaKey.slice(0,4)};
+  });
+  const nextMilestone=milestones.find(m=>m.status==='next')||null;
   return {goal:goal,avgYield:avgYield,avgYieldPct:avgYield*100,required:required,
+    milestones:milestones,nextMilestone:nextMilestone,expectedDivMonth:expectedDivMonth,
     currentValue:currentValue,entries:entries,entryCount:entries.length,
     total6:total6,months6:months6,avg6:avg6,totalAll:totalAll,monthsAll:monthsAll,
     avgAll:avgAll,holdingsCost:holdingsCost,investedBase:investedBase,
@@ -1777,7 +1805,7 @@ function renderMarket(C){
   const todayKey = dstr(todayDhaka());
   const monthKeyNow = todayKey.slice(0,7);
   const proj = mktDividendProjection(views, {dividendGoal:dividendGoal, shareMonthly:shareMonthly,
-    holdingsCost:shareCost,
+    holdingsCost:shareCost, expectedDivMonth:expectedDivMonth,
     currentValue:round2(shareValue+brokerCash), monthKeyNow:monthKeyNow});
   const projYears = sc => sc.months==null ? 'হিসাব হচ্ছে না' : sc.years+' years ('+sc.months+' months)';
   $('#marketGoal').innerHTML =
@@ -1802,7 +1830,14 @@ function renderMarket(C){
     +proj.scenarios.map(sc=>'<div class="mkt-step'+(sc.rate===0.10?' active':'')+'"><span>Growth '+Math.round(sc.rate*100)+'%/year ধরলে</span><b>'+projYears(sc)+'</b><small>পকেট থেকে মোট প্রায় '+(sc.pocket==null?'-':mktBig(sc.pocket))+'। Portfolio হবে প্রায় '+(sc.final==null?'-':mktBig(sc.final))+'।</small></div>').join('')
     +'<div class="mkt-step"><span>প্রতি বছর 10% বাড়ালে</span><b>'+projYears(proj.increase)+'</b><small>Growth 10%/year ধরে, monthly amount প্রতি বছর 10% বাড়ালে পকেট থেকে মোট প্রায় '+(proj.increase.pocket==null?'-':mktBig(proj.increase.pocket))+'। Salary বাড়ার সাথে invest বাড়ালে সময় কমে আসবে।</small></div>'
     +'</div>'
-    +'<div class="note">এটা estimate, guaranteed না। Dividend reinvest করা আর yield মোটামুটি একই থাকা ধরা হয়েছে। দাম, dividend, আপনার entry আর goal setting বদলালে এই card নিজে update হবে।</div>';
+    +'<div class="pill" style="margin-top:10px"><span>Milestone ধাপ · মাসে dividend</span><b>'+(proj.nextMilestone?'পরের ধাপ: মাসে '+fmt0(proj.nextMilestone.monthly)+' Taka':'সব ধাপ হয়ে গেছে')+'</b></div>'
+    +(proj.nextMilestone
+      ? '<div class="note">পরের ধাপ মাসে <b>'+fmt0(proj.nextMilestone.monthly)+' Taka</b> dividend, এখন expected '+fmt(expectedDivMonth)+' Taka/month। Growth 10%/year আর আপনার average '+fmt0(proj.avgMonthly)+' Taka/month ধরলে আর প্রায় <b>'+(proj.nextMilestone.months==null?'হিসাব হচ্ছে না':proj.nextMilestone.months+' months ('+proj.nextMilestone.years+' years)')+'</b>, মানে প্রায় <b>'+esc(proj.nextMilestone.eta)+'</b> নাগাদ হতে পারে। ওই ধাপের জন্য portfolio লাগবে প্রায় '+mktBig(proj.nextMilestone.required)+', এখন থেকে আরও প্রায় '+mktBig(proj.nextMilestone.gap)+' বাকি।</div>'
+      : '<div class="note">সব milestone ধাপ হয়ে গেছে, এখন expected dividend মাসে '+fmt(expectedDivMonth)+' Taka।</div>')
+    +'<div class="mkt-milestones">'
+    +proj.milestones.map(m=>'<div class="mkt-step '+m.status+'"><span>মাসে '+fmt0(m.monthly)+' Taka · '+(m.status==='done'?'হয়ে গেছে':m.status==='next'?'পরের ধাপ':'সামনে')+'</span><b>'+(m.status==='done'?'হয়ে গেছে':m.months==null?'হিসাব হচ্ছে না':esc(m.eta))+'</b><small>দরকারি portfolio প্রায় '+mktBig(m.required)+'।'+(m.status==='done'?' এই ধাপ পার হয়ে গেছেন।':' আর প্রায় '+(m.months==null?'-':m.months+' months ('+m.years+' years)')+', portfolio gap প্রায় '+mktBig(m.gap)+'।')+'</small></div>').join('')
+    +'</div>'
+    +'<div class="note">এটা estimate, guaranteed না। Milestone তারিখ growth 10%/year, dividend reinvest করা আর yield মোটামুটি একই থাকা ধরে হিসাব। দাম, dividend, আপনার entry আর goal setting বদলালে এই card নিজে update হবে।</div>';
   const nextPlan = mktNextBuyPlan(views, monthKeyNow, {brokerCash:brokerCash, shareMonthly:shareMonthly});
   const planSymbol = nextPlan.symbol;
   const planView = views.find(v=>v.def.symbol===planSymbol) || null;
