@@ -1921,17 +1921,18 @@ function renderMarket(C){
       ? '<div class="note">আপনার share holdings-এর মোট cost <b>'+fmt0(proj.holdingsCost)+' Taka</b>, কিন্তু share কেনার entry পাওয়া গেছে মাত্র '+fmt0(proj.totalAll)+' Taka। বাকি <b>'+fmt0(proj.openingGap)+' Taka</b>-র কেনা entry-তে নেই, ওটা আগের/opening holding। তাই শুধু entry দিয়ে average কম দেখাচ্ছিল। এখন মোট invest '+fmt0(proj.investedBase)+' Taka ধরে, প্রথম investment থেকে '+proj.monthsInvesting+' months-এ গড়ে <b>'+fmt0(proj.avgInvested)+' Taka/month</b> হিসাব করা হয়েছে, নিচের বছরগুলোও এই average দিয়েই। নতুন কেনার entry দিলে holdings cost আর average নিজে বদলে যাবে। SIP entry এখানে ধরা হয়নি, ওটা denmohor।</div>'
       : '<div class="note">Share-এ মোট invest (holdings cost) <b>'+fmt0(proj.holdingsCost)+' Taka</b>। Last 6 months-এ share investment entry '+fmt0(proj.total6)+' Taka, '+proj.months6+' months-এ গড়ে <b>'+fmt0(proj.avg6)+' Taka/month</b>। All-time entry: '+fmt0(proj.totalAll)+' Taka, '+proj.monthsAll+' months-এ গড়ে '+fmt0(proj.avgAll)+' Taka/month। শেষ entry গুলো: '+proj.lastAmounts.map(a=>fmt0(a)).join(', ')+' Taka। Amount উল্টাপাল্টা হলেও সমস্যা নেই, এই মাসে 5,000, পরের মাসে 3,000, তারপর 10,000 দিলে average আর বছর নিজে বদলে যাবে। SIP entry এখানে ধরা হয়নি, ওটা denmohor।</div>')
     +'<div class="mkt-goal-scen">'
-    +proj.scenarios.map(sc=>'<div class="mkt-step'+(sc.rate===0.10?' active':'')+'"><span>Growth '+Math.round(sc.rate*100)+'%/year ধরলে</span><b>'+projYears(sc)+'</b><small>পকেট থেকে মোট প্রায় '+(sc.pocket==null?'-':mktBig(sc.pocket))+'। Portfolio হবে প্রায় '+(sc.final==null?'-':mktBig(sc.final))+'।</small></div>').join('')
-    +'<div class="mkt-step"><span>প্রতি বছর 10% বাড়ালে</span><b>'+projYears(proj.increase)+'</b><small>Growth 10%/year ধরে, monthly amount প্রতি বছর 10% বাড়ালে পকেট থেকে মোট প্রায় '+(proj.increase.pocket==null?'-':mktBig(proj.increase.pocket))+'। Salary বাড়ার সাথে invest বাড়ালে সময় কমে আসবে।</small></div>'
+    +proj.scenarios.map(sc=>'<div class="mkt-step'+(sc.rate===0.10?' active':'')+'"><span>মোট return '+Math.round(sc.rate*100)+'%/year ধরলে</span><b>'+projYears(sc)+'</b><small>পকেট থেকে মোট প্রায় '+(sc.pocket==null?'-':mktBig(sc.pocket))+'। Portfolio হবে প্রায় '+(sc.final==null?'-':mktBig(sc.final))+'।</small></div>').join('')
+    +'<div class="mkt-step"><span>প্রতি বছর 10% বাড়ালে</span><b>'+projYears(proj.increase)+'</b><small>মোট return 10%/year ধরে, monthly amount প্রতি বছর 10% বাড়ালে পকেট থেকে মোট প্রায় '+(proj.increase.pocket==null?'-':mktBig(proj.increase.pocket))+'। Salary বাড়ার সাথে invest বাড়ালে সময় কমে আসবে।</small></div>'
     +'</div>'
+    +'<div class="note"><b>মোট return মানে dividend + দাম বাড়া, দুটো মিলিয়ে।</b> আপনার 5 share-এর গড় dividend yield প্রায় '+mktPct(proj.avgYieldPct)+'। মোট return 10%/year ধরলে বাকি অংশটা আসবে share-এর দাম বাড়া থেকে। যেমন portfolio 1,00,000 Taka হলে dividend আসতে পারে বছরে প্রায় '+fmt0(100000*proj.avgYield)+' Taka, আর দাম বাড়া মিলিয়ে মোট return ধরা হয়েছে বছরে প্রায় 10,000 Taka। Dividend আর দাম বাড়া আলাদা জিনিস, দুটো যোগ করলেই মোট return।</div>'
     +'<div class="pill" style="margin-top:10px"><span>Milestone ধাপ · মাসে dividend</span><b>'+(proj.nextMilestone?'পরের ধাপ: মাসে '+fmt0(proj.nextMilestone.monthly)+' Taka':'সব ধাপ হয়ে গেছে')+'</b></div>'
     +(proj.nextMilestone
-      ? '<div class="note">পরের ধাপ মাসে <b>'+fmt0(proj.nextMilestone.monthly)+' Taka</b> dividend, এখন expected '+fmt(expectedDivMonth)+' Taka/month। Growth 10%/year আর আপনার average '+fmt0(proj.avgMonthly)+' Taka/month ধরলে আর প্রায় <b>'+(proj.nextMilestone.months==null?'হিসাব হচ্ছে না':proj.nextMilestone.months+' months ('+proj.nextMilestone.years+' years)')+'</b>, মানে প্রায় <b>'+esc(proj.nextMilestone.eta)+'</b> নাগাদ হতে পারে। ওই ধাপের জন্য portfolio লাগবে প্রায় '+mktBig(proj.nextMilestone.required)+', এখন থেকে আরও প্রায় '+mktBig(proj.nextMilestone.gap)+' বাকি।</div>'
+      ? '<div class="note">পরের ধাপ মাসে <b>'+fmt0(proj.nextMilestone.monthly)+' Taka</b> dividend, এখন expected '+fmt(expectedDivMonth)+' Taka/month। মোট return 10%/year আর আপনার average '+fmt0(proj.avgMonthly)+' Taka/month ধরলে আর প্রায় <b>'+(proj.nextMilestone.months==null?'হিসাব হচ্ছে না':proj.nextMilestone.months+' months ('+proj.nextMilestone.years+' years)')+'</b>, মানে প্রায় <b>'+esc(proj.nextMilestone.eta)+'</b> নাগাদ হতে পারে। ওই ধাপের জন্য portfolio লাগবে প্রায় '+mktBig(proj.nextMilestone.required)+', এখন থেকে আরও প্রায় '+mktBig(proj.nextMilestone.gap)+' বাকি।</div>'
       : '<div class="note">সব milestone ধাপ হয়ে গেছে, এখন expected dividend মাসে '+fmt(expectedDivMonth)+' Taka।</div>')
     +'<div class="mkt-milestones">'
     +proj.milestones.map(m=>'<div class="mkt-step '+m.status+'"><span>মাসে '+fmt0(m.monthly)+' Taka · '+(m.status==='done'?'হয়ে গেছে':m.status==='next'?'পরের ধাপ':'সামনে')+'</span><b>'+(m.status==='done'?'হয়ে গেছে':m.months==null?'হিসাব হচ্ছে না':esc(m.eta))+'</b><small>দরকারি portfolio প্রায় '+mktBig(m.required)+'।'+(m.status==='done'?' এই ধাপ পার হয়ে গেছেন।':' আর প্রায় '+(m.months==null?'-':m.months+' months ('+m.years+' years)')+', portfolio gap প্রায় '+mktBig(m.gap)+'।')+'</small></div>').join('')
     +'</div>'
-    +'<div class="note">এটা estimate, guaranteed না। Milestone তারিখ growth 10%/year, dividend reinvest করা আর yield মোটামুটি একই থাকা ধরে হিসাব। দাম, dividend, আপনার entry আর goal setting বদলালে এই card নিজে update হবে।</div>';
+    +'<div class="note">এটা estimate, guaranteed না। Milestone তারিখ মোট return 10%/year, dividend reinvest করা আর yield মোটামুটি একই থাকা ধরে হিসাব। দাম, dividend, আপনার entry আর goal setting বদলালে এই card নিজে update হবে।</div>';
   MKT_DETAILS.goal={title:'Dividend Goal Projection',html:goalFullHtml};
   $('#marketGoal').innerHTML =
     '<div class="pill"><span>Goal: মাসে dividend</span><b>'+fmt0(proj.goal)+' Taka</b></div>'
@@ -3236,7 +3237,9 @@ function openProfile(){
     +'<label>Email</label><input id="pf_email" value="'+esc(settingsGet('profile_email',''))+'">'
     +'<button class="btn-primary" onclick="saveProfile()">Save</button>'
     +'<h3 style="margin-top:22px">Change Password</h3>'
-    +'<label>New password (at least 6 characters)</label><input id="pf_newpw" type="password" autocomplete="new-password" placeholder="Enter new password">'
+    +'<label>Current password</label><input id="pf_curpw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter current password">'
+    +'<label>New password (at least 6 characters)</label><input id="pf_newpw" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Enter new password">'
+    +'<label>Confirm new password</label><input id="pf_confirmpw" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Enter new password again">'
     +'<div id="pwMsg" style="font-size:13px;color:var(--red);min-height:18px;margin-top:6px"></div>'
     +'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="changePassword()">Change Password</button>');
 }
@@ -3249,14 +3252,27 @@ async function saveProfile(){
   toast('Profile saved.'); closeModal(); await loadAll();
 }
 async function changePassword(){
+  const cur = $('#pf_curpw').value.trim();
   const pw = $('#pf_newpw').value.trim();
+  const confirmPw = $('#pf_confirmpw').value.trim();
   const msg = $('#pwMsg');
-  if(!pw || pw.length < 6){ msg.style.color='var(--red)'; msg.textContent='Password must be at least 6 characters.'; return; }
+  if(!cur){ msg.style.color='var(--red)'; msg.textContent='Enter your current password.'; return; }
+  if(!pw || pw.length < 6){ msg.style.color='var(--red)'; msg.textContent='New password must be at least 6 characters.'; return; }
+  if(pw !== confirmPw){ msg.style.color='var(--red)'; msg.textContent='New passwords do not match.'; return; }
+  if(pw === cur){ msg.style.color='var(--red)'; msg.textContent='New password must be different from current password.'; return; }
   msg.style.color='var(--muted)'; msg.textContent='Changing...';
+  /* Auto-lock signs the Supabase session out when the app is hidden, but the
+     already-loaded screen can still be visible on return. Re-authenticate
+     with the current password first so updateUser always has a live session
+     (this was the "Auth session missing!" failure, 24 Dec 2026). */
+  const reauth = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: cur });
+  if(reauth.error){ msg.style.color='var(--red)'; msg.textContent='Current password is wrong.'; return; }
+  S.user = reauth.data.user;
+  disarmAutoLock();
   const { error } = await sb.auth.updateUser({ password: pw });
   if(error){ msg.style.color='var(--red)'; msg.textContent='Failed: '+error.message; return; }
-  msg.style.color='var(--green)'; msg.textContent='Password changed.';
-  $('#pf_newpw').value='';
+  msg.style.color='var(--green)'; msg.textContent='Password changed. Use the new password next time you log in.';
+  $('#pf_curpw').value=''; $('#pf_newpw').value=''; $('#pf_confirmpw').value='';
   toast('Password changed.');
 }
 
@@ -3302,7 +3318,19 @@ function init(){
   $('#mLogout').onclick = ()=>{ doLogout(); };
   $$('.tabs button, .bottomnav button').forEach(b=>{ b.onclick=()=>switchTab(b.dataset.tab); });
   $('#fabAdd').onclick = ()=>openEntryMenu();
-  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) armAutoLock(); });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ armAutoLock(); return; }
+    if(autoLockArmed() && !$('#app').classList.contains('hidden')){
+      /* Session was signed out while hidden: show the login screen again
+         instead of leaving the loaded app open without a session. */
+      disarmAutoLock();
+      S.user = null;
+      closeModal();
+      $('#app').classList.add('hidden');
+      $('#loginScreen').classList.remove('hidden');
+      $('#loginPass').value='';
+    }
+  });
   window.addEventListener('pagehide', armAutoLock);
   sb.auth.getSession().then(({data})=>{
     if(autoLockArmed()){
